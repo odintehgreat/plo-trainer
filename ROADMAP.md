@@ -75,9 +75,9 @@ The numbered milestones below remain a capability inventory, not execution order
 - [x] M5.3 — Streets (manual street progression and street/hand contribution separation; board synchronization and legal advancement remain).
 - [x] M5.4 — Legal actions (seat-local fold/check/call/bet/raise validation; action order and round completion pending M5.8).
 - [x] M5.5 — Pot-limit bounds (additional-chip sizing, minimum full raise, stack cap and short all-in allowance; full reopening edge cases pending M5.6).
-- [ ] M5.6 — All-ins/reopening.
+- [x] M5.6 — All-ins/reopening (short raises, cumulative reopening, uncalled returns and all-in seat skipping; continue edge-case validation).
 - [ ] M5.7 — Side pots.
-- [ ] M5.8 — Action order.
+- [x] M5.8 — Action order (dealer-relative turns, round completion and guarded manual advancement; board synchronization remains).
 - [ ] M5.9 — Editable history.
 - [ ] M5.10 — Rake/antes.
 - [ ] M5.11 — Undo/branching.

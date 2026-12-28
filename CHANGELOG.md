@@ -1,3 +1,8 @@
+## 2026-12-28 — M5.6/M5.8 ordered betting
+
+- Added ordered action progression, short-all-in reopening rules, uncalled returns and round completion controls.
+- Added heads-up and multiway fixtures. Previous two CI runs succeeded; new CI pending. Board synchronization and settlement remain pending.
+
 ## 2026-12-28 — M5.4/M5.5 legal actions and pot-limit sizing
 
 - Added seat-local action validation, minimum and maximum aggression sizes, fold state and practice controls.

@@ -88,3 +88,7 @@ Standalone `plometry.ranges` version 1 JSON stores named class-rule arrays, vali
 ## Seat-local betting actions
 
 The betting engine tracks current wager, last full raise, folded status and wager faced at last action. Legal aggression uses additional-chip maximum min(remaining, pot + 2 × amount to call), minimum full raise and short all-in allowance. The practice UI replaces raw transfers with action controls. Turn order, automatic round completion, short-blind and reopening edge cases, board synchronization, uncalled returns and settlement remain unfinished. Do not treat the manual practice ledger as a complete poker game.
+
+## Ordered betting rounds
+
+`playAction` enforces actorId and advances clockwise to seats that still need action, skipping folded/all-in seats. Preflop begins after BB; later streets after dealer. Short all-ins preserve full-raise size, cumulative increases can reopen action, and checked seats may respond to a short opening wager. Completed rounds return unmatched street contributions. `advanceRound` guards manual advancement; the board and settlement are still separate. Low-level applyAction/contribute remain available for fixtures, not ordered gameplay. Further short-blind and short-opening edge-case validation is warranted.
