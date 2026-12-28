@@ -12,6 +12,8 @@ Board intelligence displays the theoretical nuts, known-card-aware player status
 
 On the flop or turn, select a fully known player to see straight and flush draws. Hover or select a draw to highlight contributing cards and available next-card completions; these are not necessarily winning outs. Draw and nut-completion probabilities use the remaining unassigned deck; nut completions reach theoretical board nuts on the next street, not necessarily at showdown.
 
+Hand improvements show next-card redraws and runner-runner probabilities on the flop. Expensive board and draw analysis runs in a separate background worker.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

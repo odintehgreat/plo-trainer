@@ -37,7 +37,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M3.2 — Nuts (board maximum and opponent-specific known-card bounds).
 - [x] M3.3 — Draws/wraps (next-card straight/flush completions, wrap counts and interactive highlights; redraws/backdoors separate).
 - [x] M3.4 — Nut draws (next-card theoretical board nuts among draw completions, exact uniform next-card probabilities; blocker-relative winning outs remain M3.6).
-- [ ] M3.5 — Redraws/backdoors.
+- [x] M3.5 — Redraws/backdoors (next-card rank improvements and runner-runner final-category counts).
 - [ ] M3.6 — Clean/dirty outs.
 - [ ] M3.7 — Blockers.
 - [x] M3.8 — Board texture (pairing, suit distribution and straight possibility).

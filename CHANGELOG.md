@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.5 redraws/backdoors and background analysis
+
+- Added next-card rank improvements and exact unordered runner-runner category counts.
+- Moved expensive board bounds and draw analysis into a cancellable background worker; added regression fixtures. CI and browser performance validation pending.
+
 ## 2026-12-28 — M3.4 nut draws and probabilities
 
 - Added theoretical next-street nut completion subsets and uniform next-card probabilities, with selectable picker highlights.

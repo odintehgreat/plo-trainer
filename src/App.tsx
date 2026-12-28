@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { findDraws } from './engine/draws'
+import { useState } from 'react'
+import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
 import { CardPicker } from './components/CardPicker'
@@ -23,12 +23,9 @@ function App() {
   const boardCount = scenario.board.filter(Boolean).length
   const selectedCard = target ? targetCard(scenario, target) : null
   const [activeDraw, setActiveDraw] = useState<'straight' | 'flush' | 'straight-nut' | 'flush-nut' | null>(null)
-  const draws = useMemo(() => {
-    const hole = scenario.seats.find(seat=>seat.id===selectedId)?.cards.filter((card): card is CardCode=>card!==null) ?? []
-    const board = scenario.board.filter((card): card is CardCode=>card!==null)
-    if(scenario.board.slice(0,board.length).some(card=>card===null)) return []
-    return findDraws(hole,board,assignedCards(scenario))
-  },[scenario,selectedId])
+  const analysis=useIntelligence(scenario,selectedId)
+  const draws=analysis.result?.draws??[]
+  const improvements=analysis.result?.improvements??[]
   const highlightedDraw = draws.find(draw=>draw.kind===activeDraw || `${draw.kind}-nut`===activeDraw)
   const highlightedOuts = activeDraw?.endsWith('-nut') ? highlightedDraw?.nutOuts : highlightedDraw?.outs
 
@@ -121,7 +118,14 @@ function App() {
               <button className="text-button" type="button" disabled={boardCount === 0} onClick={() => { setScenario({ ...scenario, board: Array(5).fill(null) }); setTarget(null) }}>Clear board</button>
             </div>
           </section>
-          <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
+          <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
+          {analysis.pending && <p role="status">Analyzing hands and draws…</p>}
+          {analysis.error && <p role="alert">{analysis.error}</p>}
+          {improvements.length>0 && <section className="table-controls" aria-label="Redraws and backdoors">
+            <strong>{seatName(scenario,selectedId)} · Hand improvements</strong>
+            {improvements.map(item=><p key={item.label}>{item.label}: {item.count}/{item.total} ({(100*item.count/item.total).toFixed(1)}%)</p>)}
+            <p>Runner-runner counts unordered turn/river pairs where neither card alone reaches the target category. Improvements are not necessarily winning hands.</p>
+          </section>}
           {draws.length>0 && <section className="table-controls" aria-label="Draw analysis">
             <strong>{seatName(scenario,selectedId)} · Next-card draws</strong>
             <div className="control-row">{draws.map(draw=><button key={draw.kind} className="text-button" type="button" aria-pressed={activeDraw===draw.kind} onClick={()=>setActiveDraw(draw.kind)} onMouseEnter={()=>setActiveDraw(draw.kind)}>{draw.label} · {draw.outs.length}/{draw.availableCount} ({(100*draw.outs.length/draw.availableCount).toFixed(1)}%)</button>)}
