@@ -21,3 +21,4 @@ jobs:
       - run: npm run build
       - run: npm run benchmark:posterior
       - run: npm run benchmark:future
+      - run: npm run benchmark:evaluator

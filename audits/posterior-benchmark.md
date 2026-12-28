@@ -36,3 +36,8 @@ Continuation equity skips remaining showdown rank evaluations once hero is beate
 ## Evaluator optimization and browser audit
 
 Replaced five-card sorting/group filtering with rank histogram evaluation, preserving category and kicker order; added 20,000 seeded legal-hand parity comparisons against previous implementation. Actual speedup not measured yet. Browser audit: run 52375570546 failed in both engines waiting for Fold; tests now accept already-settled hands (opponents can fold first), seed initial deal, avoid unnecessary fourth deal, and wait for final settlement label before screenshot. Settlement display tracks result identity to avoid stale paid state when review changes hands, and instant review shows final stacks immediately. Previous regression run 52375288500 passed; newer runs pending at inspection. No claim of successful browser validation.
+
+
+## Exhaustive evaluator and multiway layout matrix
+
+Added exhaustive five-card evaluator parity and canonical category frequency verification for all 2,598,960 legal combinations, plus three alternating timed passes of both implementations with checksum validation. CI runs this benchmark; results pending. Added 27 layout cases per browser (2–10 seats at 390/820/1440px), seeded manual mode, checking seat count, pairwise seat/board overlap, horizontal overflow, hero card count and action visibility; screenshots saved even on failure. Existing consecutive-hand and settlement tests retained. Manual mode intentionally exposes cards; stress matrix does not validate opponent secrecy or all multiway settlement paths. Last completed regression run 52375570506 passed; last completed visual run failed, newer runs pending.

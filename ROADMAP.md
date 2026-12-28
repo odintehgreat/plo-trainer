@@ -339,3 +339,8 @@ M17.8/M14.7: measure rank short-circuit and settlement reuse; next improve evalu
 ## Evaluator optimization and browser audit
 
 M17.8/M14.7: benchmark histogram evaluator and expand parity to exhaustive five-card combinations. M16.6: verify corrected browser tests, then add deterministic multiway settlement and overflow checks.
+
+
+## Exhaustive evaluator and multiway layout matrix
+
+M17.8/M14.7: inspect exhaustive parity and measured speed; next validate complete Omaha ranking against independent evaluator. M16.6: resolve measured matrix failures and add multiway side-pot settlement fixture.
