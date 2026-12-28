@@ -1,3 +1,4 @@
+import {showdownTimeline} from '../engine/showdownTimeline'
 import type {HudRow} from '../engine/hudStats'
 import type {BotOverrides,BotStyle} from '../engine/bots'
 import {profileFor} from '../engine/bots'
@@ -27,9 +28,9 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  useEffect(()=>{callback.current=onRevealComplete},[onRevealComplete])
  useEffect(()=>{
  const before=previous.current;previous.current=boardCount
- if(!animate||!hand.result||boardCount-before<=1||window.matchMedia('(prefers-reduced-motion: reduce)').matches){const timer=window.setTimeout(()=>{setReveal(boardCount);callback.current?.()},0);return ()=>window.clearTimeout(timer)}
+ if(!animate||!hand.result||boardCount-before<=1||window.matchMedia('(prefers-reduced-motion: reduce)').matches){const timer=window.setTimeout(()=>{setReveal(boardCount)},0);return ()=>window.clearTimeout(timer)}
  const timers:number[]=[]
- for(let n=Math.max(3,before+1);n<=boardCount;n++)timers.push(window.setTimeout(()=>{setReveal(n);if(n===boardCount)callback.current?.()},(n-Math.max(3,before+1)+1)*450))
+ for(let n=Math.max(3,before+1);n<=boardCount;n++)timers.push(window.setTimeout(()=>{setReveal(n)},(n-Math.max(3,before+1)+1)*450))
  return ()=>timers.forEach(window.clearTimeout)
  },[boardCount,animate,hand.result])
  const delayed=animate&&!!hand.result&&reveal<boardCount
@@ -42,11 +43,20 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const [selectedWinner,setSelectedWinner]=useState<number|null>(null)
  const winners=[...new Set(result?.awards.flatMap(a=>a.winners)??[])]
  const winner=winners.includes(selectedWinner??-1)?selectedWinner:winners[0]
- const combination=winner==null?null:winningCombination(hand,winner)
+ 
  const latest=history.at(-1)
  const [shown,setShown]=useState<number[]>([])
  const order=useMemo(()=>showdownOrder(hand),[hand])
  const staged=!!result&&animate&&!manual&&order.length>0
+ const ready=!staged||order.every(id=>shown.includes(id))
+ const combination=ready&&winner!=null?winningCombination(hand,winner):null
+ const [paid,setPaid]=useState(false)
+ useEffect(()=>{
+ if(!result||!ready)return
+ const timing=showdownTimeline(0,result.awards.length,animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const timer=window.setTimeout(()=>{setPaid(true);callback.current?.()},timing.completeMs)
+ return ()=>window.clearTimeout(timer)
+ },[result,ready,animate])
  useEffect(()=>{
  const timers:number[]=[]
  if(!staged||window.matchMedia('(prefers-reduced-motion: reduce)').matches){timers.push(window.setTimeout(()=>setShown(order),0))}
@@ -85,7 +95,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const active=!result&&betting.actorId===p.id
  const last=history.filter(m=>m.id===p.id&&m.street===betting.street).at(-1)
  const won=winners.includes(p.id)&&(!staged||order.every(id=>shown.includes(id)))
- const final=result?.players.find(q=>q.id===p.id)
+ const final=paid?result?.players.find(q=>q.id===p.id):undefined
  const cards=staged&&order.includes(p.id)&&!shown.includes(p.id)?[null,null,null,null]:visiblePracticeCards(displayHand,p.id,manual)
  return <div key={p.id} data-seat-id={p.id} data-hero={p.id===hero} style={location(p.id)} className={'practice-seat'+(active?' practice-active':'')+(p.folded?' practice-folded':'')+(won?' practice-winner':'')+(!result&&focusId===p.id?' practice-focus':'')} role="group" aria-label={seatName(scenario,p.id)+", "+position(scenario,p.id)+(active?", to act":"")+(p.folded?", folded":"")} aria-current={active?'true':undefined}>
  <div className="practice-seat-title"><strong>{seatName(scenario,p.id)}</strong> <span>{position(scenario,p.id)}</span>{p.id===scenario.dealerId&&<b className="mobile-dealer" aria-label="Dealer">D</b>}</div>
@@ -97,7 +107,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  }
  return <section ref={tableRef} className={'table-section practice-table'+(animate?' practice-motion':'')+(result?' practice-settled':'')} data-seats={scenario.seats.length} aria-label="Live practice poker table"><div className="table-meta"><span>{scenario.seats.length}-PLAYER PLO</span><span>{delayed?'All-in runout':betting.street}</span></div><div className="felt-table"><div className="felt-inner">
  <div className="perimeter-seats">{ordered.map(seat)}<b className="floating-dealer" style={location(scenario.dealerId,34)} aria-label={'Dealer: '+seatName(scenario,scenario.dealerId)}>D</b>{!result&&perimeter.filter(p=>p.street>0).map(p=><div key={p.id} data-wager-id={p.id} className="inward-wager" style={location(p.id,26)} aria-label={seatName(scenario,p.id)+" wager "+p.street}><span className="seat-chip" aria-hidden="true"/>{p.street}</div>)}</div>
- <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?'HAND COMPLETE':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c)||!!draw?.board.includes(c))}/>)}</div><div className="pot-label">{result?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{result&&<div className="practice-awards">{result.awards.map((a,i)=><div key={i}>{i?'Side pot '+i:'Main pot'} · {a.amount} → {a.winners.map(id=>seatName(scenario,id)).join(', ')}</div>)}</div>}</div>
+ <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?paid?'HAND COMPLETE':'SHOWDOWN':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c)||!!draw?.board.includes(c))}/>)}</div><div className="pot-label">{result&&paid?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{result&&ready&&<div className="practice-awards">{result.awards.map((a,i)=><div key={i}>{i?'Side pot '+i:'Main pot'} · {a.amount} → {a.winners.map(id=>seatName(scenario,id)).join(', ')}</div>)}</div>}</div>
  <div className="practice-hero-anchor">{seat(perimeter[0])}</div>
  </div></div>{!result&&!delayed&&boardCount>=3&&<button type="button" aria-pressed={showMade} onClick={()=>setShowMade(v=>!v)}>{showMade?'Hide':'Highlight'} current made hand {heroMade?'· '+heroMade.category:''}</button>}{!hand.result&&[3,4].includes(boardCount)&&<div className="control-row"><button type="button" aria-pressed={drawKind==='straight'} onClick={()=>setDrawKind(v=>v==='straight'?null:'straight')}>Straight draw</button><button type="button" aria-pressed={drawKind==='flush'} onClick={()=>setDrawKind(v=>v==='flush'?null:'flush')}>Flush draw</button>{drawKind&&<p>{draw?draw.label+' · '+draw.outs.length+' next-card completions (not guaranteed winning outs)':'No direct '+drawKind+' draw'}</p>}</div>}</section>
 }

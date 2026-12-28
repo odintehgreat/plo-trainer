@@ -61,8 +61,9 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
    if(raised){row.reraise+=w;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;continue}
    if(next.players.filter(p=>!p.folded).length===1)row.allFold+=w
    const baseline=settleHand({...returnUncalled(next),street:'River',actorId:null},completed)
+   const beforeFuture=next
    if(future&&next.street!=='River'&&next.players.filter(p=>!p.folded&&p.remaining>0).length>=2)next=rolloutFuture(next,completed,style,overrides,strength,seededRandom(seed+i*7919),linesBySeat)
-   const result=future?settleHand({...returnUncalled(next),street:'River',actorId:null},completed):baseline
+   const result=future&&next!==beforeFuture?settleHand({...returnUncalled(next),street:'River',actorId:null},completed):baseline
    row.futureDelta+=w*(result.players.find(p=>p.id===hero)!.stack-baseline.players.find(p=>p.id===hero)!.stack)
    const delta=result.players.find(p=>p.id===hero)!.stack-state.players.find(p=>p.id===hero)!.remaining
    row.ev+=w*delta;row.ev2+=w*delta*delta

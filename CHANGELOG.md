@@ -325,3 +325,8 @@ Response sampling now adapts batch size using prior ESS/proposal ratio after 64 
 ## Adaptive validation and staged showdown
 
 Timed benchmark run 52374955986 passed. At 10 configured/6 live seats, future rollout exceeded 1s budget (~3.0–3.2s) because of 64-proposal floor; removed that floor (one proposal minimum), preserving low-ESS warnings. Single draws yielded ~395 ESS versus ~285 for batch four in 10-seat showdown-only; future batch four yielded ~59 versus ~50 ESS, both low. Added adaptive mode and fixed 512-proposal reference gaps to benchmark; reference is noisy, not ground truth. Showdown opponents reveal clockwise after dealer, folded cards remain hidden, pot award chips stagger by pot index; winner labels wait for reveals, but board highlight and settlement summary may appear earlier. Browser test speed selector changed after both engines timed out selecting speed; verification pending. Deterministic animation fixtures still outstanding.
+
+
+## Continuation efficiency and synchronized settlement
+
+Continuation equity skips remaining showdown rank evaluations once hero is beaten, while preserving all action likelihood weights and random draws. Response EV reuses baseline settlement when no future rollout changes state. Showdown presentation now waits for opponent reveals before highlighting winning combinations and displaying award summary, and delays final stacks/next-hand controls until staggered chip awards finish. Pure timeline test covers side pots and instant mode. Previous regression run 52375288500 passed; browser run 52375288351 failed on speed selector, corrected in prior commit; current browser and benchmark runs pending. Timeline unit tests are not browser animation verification.

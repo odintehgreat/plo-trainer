@@ -25,9 +25,10 @@ export function continuationEquity(hole:CardCode[],board:CardCode[],opponents:nu
  const deal=sample(),hero=bestMadeHand(hole,deal.board)!.rank
  let tied=1,lost=false,log=0
  for(let j=1;j<deal.players.length;j++){
- const h=deal.players[j],rank=bestMadeHand(h,deal.board)!.rank,cmp=compareRanks(rank,hero)
- if(cmp>0)lost=true
- if(cmp===0)tied++
+ const h=deal.players[j]
+ // Once beaten, remaining ranks cannot change the zero showdown share.
+ // Still evaluate every action likelihood to preserve the importance weight.
+ if(!lost){const cmp=compareRanks(bestMadeHand(h,deal.board)!.rank,hero);if(cmp>0)lost=true;else if(cmp===0)tied++}
  const line=lines[j-1]??[]
  if(line.length){for(const o of line)log+=Math.log(actionLikelihood(o,strength(h,o.board,!!o.context.strategy)))}else log+=Math.log(1+(weights[j-1]??0)*strength(h,board,true))
  }

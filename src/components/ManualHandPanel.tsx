@@ -49,13 +49,13 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  localStorage.setItem(sessionKey,JSON.stringify(snapshot))
  }catch{setStorageError('Session could not be saved locally. Keep this tab open to retain progress.')}
  },[hand,history,checkpoints,archive,activeSeed,handNumber,added,style,overrides,manual,continuous,rebuy])
- function continueBots(next:ManualHand,prior:BotMove[]){setRevealing(!!next.result&&!!hand&&!hand.result&&pace!==0&&next.scenario.board.filter(Boolean).length-hand.scenario.board.filter(Boolean).length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);setHand(next);setAmount(actorLegal(next.betting)?.min??0);setHistory(prior)}
+ function continueBots(next:ManualHand,prior:BotMove[]){setRevealing(!!next.result&&!!hand&&!hand.result&&pace!==0&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);setHand(next);setAmount(actorLegal(next.betting)?.min??0);setHistory(prior)}
  useEffect(()=>{
   if(manual||paused||!hand||hand.result||hand.betting.actorId===null||hand.betting.actorId===hand.scenario.heroId)return
   const timer=window.setTimeout(()=>{
    try{
     const result=runBots(hand,style,random.current,pace===0?100:1,overrides)
-    setRevealing(!!result.hand.result&&pace!==0&&result.hand.scenario.board.filter(Boolean).length-hand.scenario.board.filter(Boolean).length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);setHand(result.hand);setHistory(prev=>[...prev,...result.moves]);setAmount(actorLegal(result.hand.betting)?.min??0)
+    setRevealing(!!result.hand.result&&pace!==0&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches);setHand(result.hand);setHistory(prev=>[...prev,...result.moves]);setAmount(actorLegal(result.hand.betting)?.min??0)
    }catch(e){setError(String(e));setPaused(true)}
   },pace)
   return ()=>window.clearTimeout(timer)
@@ -97,7 +97,7 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
 
  {!legal&&!hand.result&&<p>Waiting for your turn…</p>}</aside></div>
  <details><summary>Action history ({history.length})</summary>{history.map((m,i)=><p key={i}>{m.street} · {seatName(hand.scenario,m.id)} · {m.action} {m.amount||''}</p>)}</details>
- {revealing&&<p role="status">Dealing remaining community cards…</p>}{hand.result&&!revealing&&continuous&&<div className="practice-next"><button type="button" onClick={nextDeal}>Deal next hand</button></div>}
+ {revealing&&<p role="status">Completing showdown and pot awards…</p>}{hand.result&&!revealing&&continuous&&<div className="practice-next"><button type="button" onClick={nextDeal}>Deal next hand</button></div>}
  {hand.result&&!revealing&&<HandReview checkpoints={checkpoints} originalStack={hand.result.players.find(p=>p.id===hand.scenario.heroId)!.stack}/>}
  {hand.result&&!revealing&&<details><summary>Settlement</summary>{hand.result.awards.map((p,i)=><p key={i}>{i===0?'Main pot':'Side pot '+i}: {p.amount} → {p.winners.map(id=>seatName(hand.scenario,id)).join(', ')}</p>)}{hand.result.players.map(p=><p key={p.id}>{seatName(hand.scenario,p.id)}: payout {p.payout}, final stack {p.stack}</p>)}</details>}</>}
  {!revealing&&completed.length>0&&<details className="analysis-section"><summary>Session dashboard · {completed.length} retained hands</summary><p>Net chips from retained completed hands, excluding rebuys. Up to 50 earlier hands plus the current hand are retained locally.</p><SessionAnalytics hands={completed}/><HudStats hands={completed}/>{Object.entries(stats).map(([id,s])=><p key={id}>{Number(id)===hand?.scenario.heroId?'Hero':'Seat '+id}: {s.net>0?'+':''}{s.net} chips · {s.hands} hands</p>)}{archive.map(a=><details key={a.number}><summary>Hand {a.number} · hero stack {a.hand.result?.players.find(p=>p.id===a.hand.scenario.heroId)?.stack}</summary><PracticeTable hand={a.hand} history={a.history} manual={false}/><HandReview checkpoints={a.checkpoints} originalStack={a.hand.result!.players.find(p=>p.id===a.hand.scenario.heroId)!.stack}/></details>)}</details>}<LearningJournal/>{storageError&&<p role="alert">{storageError}</p>}{error&&<p role="alert">{error}</p>}</section>

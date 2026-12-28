@@ -329,3 +329,8 @@ M17.8/M14.7: validate adaptive ESS thresholds against timed benchmark results an
 ## Adaptive validation and staged showdown
 
 M17.8/M14.7: compare adaptive benchmark results and improve inner continuation cost. M16.3/M16.5: validate staged reveal and add deterministic side-pot fixtures and animation assertions.
+
+
+## Continuation efficiency and synchronized settlement
+
+M17.8/M14.7: measure rank short-circuit and settlement reuse; next improve evaluator throughput and paired EV uncertainty. M16.3/M16.5: validate synchronized settlement in browser and add deterministic contested fixture.
