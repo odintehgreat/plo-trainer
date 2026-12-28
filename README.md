@@ -41,3 +41,5 @@ Betting practice now exposes fold/check/call/bet/raise and pot-limit sizing boun
 Betting practice now enforces clockwise action order, skips all-in/folded seats, returns uncalled chips and unlocks the next street only after a round completes. Board dealing and settlement remain separate.
 
 Open **Play a practice hand (manual)** to deal a fresh hand using current table settings, control each seat, automatically deal streets and see showdown payouts. All cards are visible for now; automated opponents and coaching are next.
+
+**Play a practice hand** now defaults to hero-only play against randomized legal-action bots, with three aggression styles, concealed opponent cards, action history, immediate pot odds and opponent-action prompts. Manual mode remains available. Bots do not yet evaluate hand strength.

@@ -96,3 +96,7 @@ The betting engine tracks current wager, last full raise, folded status and wage
 ## Manual playable hand and settlement
 
 `manualHand.ts` owns an independent hand snapshot, deals random cards from a shared deck, advances board and betting streets together, runs out all-in boards and settles on folds or river completion. `settlement.ts` builds contribution-tier pots, excludes folded players from eligibility, ranks PLO hands, splits ties with odd chips clockwise from dealer, and returns final stacks. The manual UI shows all cards and controls every seat; it resets stacks each new hand and ignores sandbox card/range selections. Bots, hidden information and persistent bankroll are not implemented. M2.7 pot-weighted equity is separate from settlement.
+
+## Hero-only practice and initial coaching
+
+`bots.ts` chooses stochastic legal actions from public betting state, with three table-wide aggression settings. It never reads private cards. `runBots` advances until hero acts, settlement, or a bounded 100-action batch. ManualHandPanel conceals opponent cards during hero-only play and reveals nonfolded hands at completion; manual mode remains available. Action history is session-local. Immediate pot odds use call/(pot+call), assuming eligibility for the whole pot and no future betting. Action-specific prompts suggest alternative interpretations without asserting inferred ranges. Bot policies are intentionally not hand-aware or strategically calibrated.

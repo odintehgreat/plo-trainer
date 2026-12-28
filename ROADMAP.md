@@ -84,7 +84,7 @@ The numbered milestones below remain a capability inventory, not execution order
 
 ## M6 — Decision mathematics
 
-- [ ] M6.1 — Pot odds.
+- [x] M6.1 — Pot odds (immediate whole-pot break-even threshold; side-pot-adjusted and future-action analysis remain).
 - [ ] M6.2 — Call/fold EV.
 - [ ] M6.3 — Bet/raise EV.
 - [ ] M6.4 — Fold equity.
@@ -142,10 +142,10 @@ The numbered milestones below remain a capability inventory, not execution order
 
 Product priority: deliver a playable two-to-ten-seat training loop as soon as core legal betting is available, with simple simulated opponents and contextual coaching first; refine profiles and inference iteratively rather than waiting for all M7–M9 research.
 
-- [ ] M10.1 — Full hand play (manual visible-card end-to-end hand implemented; automated opponents and hidden cards next).
-- [ ] M10.2 — Configurable bots.
-- [ ] M10.3 — Stochastic legal decisions.
-- [ ] M10.4 — Hidden cards.
+- [x] M10.1 — Full hand play (manual or hero-only play against basic bots).
+- [x] M10.2 — Configurable bots (initial table-wide passive/balanced/aggressive styles; per-seat profiles remain M7).
+- [x] M10.3 — Stochastic legal decisions (public betting state only; hand-aware policies remain future work).
+- [x] M10.4 — Hidden cards (opponent cards concealed until eligible showdown; manual mode optional).
 - [ ] M10.5 — Adjustable table difficulty.
 - [ ] M10.6 — Replay.
 - [ ] M10.7 — Decision checkpoints.
@@ -162,7 +162,7 @@ During play, offer candidate actions with assumptions and prompts about what opp
 - [ ] M11.4 — Explain reasoning.
 - [ ] M11.5 — Reveal assumptions.
 - [ ] M11.6 — Counterfactual branches.
-- [ ] M11.7 — Hints.
+- [x] M11.7 — Hints (initial action-specific interpretation prompts; contextual hand-aware coaching remains).
 - [ ] M11.8 — Post-hand review.
 - [ ] M11.9 — Misconception detection.
 

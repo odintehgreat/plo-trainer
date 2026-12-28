@@ -1,3 +1,8 @@
+## 2026-12-28 — M10.1–M10.4, M6.1 and M11.7 playable coaching prototype
+
+- Added hero-only play, three stochastic bot styles, hidden cards, action history, immediate pot odds and opponent-action prompts.
+- Added seeded multiway completion fixtures. Bots are public-state heuristics, not strategic models; pot odds assume whole-pot eligibility. Previous two CI runs passed; new CI pending.
+
 ## 2026-12-28 — M5.7 and initial M10.1 playable hand
 
 - Added main/side-pot settlement, split payouts and odd-chip allocation; added independent manual hand with synchronized streets and automatic showdown.
