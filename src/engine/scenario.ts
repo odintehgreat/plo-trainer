@@ -143,8 +143,8 @@ export function prepareEquity(scenario: Pick<Scenario, 'seats' | 'board'>): Equi
     return { reason: 'Complete the board in street order (flop, turn, river).' }
   }
   const players = scenario.seats.map(seat => known(seat.cards))
-  if (players.some(hand => hand.length !== 0 && hand.length !== 4)) {
-    return { reason: 'Finish partial hands or clear them to model a random hand.' }
+  if (players.some(hand => hand.length > 4)) {
+    return { reason: 'A PLO hand cannot contain more than four cards.' }
   }
   return { input: { players, board } }
 }

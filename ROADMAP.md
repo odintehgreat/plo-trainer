@@ -2,7 +2,7 @@
 
 ## Vision
 
-A customizable four-card Pot-Limit Omaha laboratory, strategic simulator and interactive coach for two to ten players. Teach mathematical and opponent-dependent reasoning rather than presenting unsupported prescriptions. Current baseline: configurable 2–10-player browser-based equity sandbox, React/TypeScript/Vite and WASM worker, hosted on Cloudflare Pages. Known and fully random hands calculate; partial hands can be edited but require completion or clearing before equity. See ARCHITECTURE.md.
+A customizable four-card Pot-Limit Omaha laboratory, strategic simulator and interactive coach for two to ten players. Teach mathematical and opponent-dependent reasoning rather than presenting unsupported prescriptions. Current baseline: configurable 2–10-player browser-based equity sandbox, React/TypeScript/Vite and WASM worker, hosted on Cloudflare Pages. Known, random and partially known hands calculate. See ARCHITECTURE.md.
 
 This is a living, ambitious roadmap, not a gated execution contract. Milestones may overlap, be reordered, split or discarded. Ordinary implementation is autonomous under AGENTS.md. Prefer useful vertical slices and proportionate validation. No dates or mandatory release gates are implied.
 
@@ -12,7 +12,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M1.2 — Dynamic layout.
 - [x] M1.3 — Add/remove/reposition.
 - [x] M1.4 — Hero/button/positions.
-- [x] M1.5 — Known/unknown/partial cards (editing and fully unknown equity supported; constrained partial-hand equity pending M2.4).
+- [x] M1.5 — Known/unknown/partial cards (including constrained partial-hand equity).
 - [x] M1.6 — Randomization.
 - [x] M1.7 — Card validation.
 - [x] M1.8 — Reusable scenario model.
@@ -23,7 +23,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M2.1 — Multiway equity.
 - [x] M2.2 — Exact enumeration.
 - [x] M2.3 — Monte Carlo.
-- [ ] M2.4 — Partial information, including constrained random completions of partially known hands.
+- [x] M2.4 — Partial information, including constrained random completions of partially known hands.
 - [ ] M2.5 — Dead cards.
 - [x] M2.6 — Wins/ties/equity.
 - [ ] M2.7 — Side pots.

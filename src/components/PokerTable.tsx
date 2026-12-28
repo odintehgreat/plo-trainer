@@ -37,7 +37,7 @@ export function PokerTable({ scenario, target, fourColor, hands, onTarget, onSel
           ))}
         </div>
         <div className={`hand-badge${hero ? ' hero-hand-badge' : ''}`}>
-          {hands?.[index]?.description ?? (count === 0 ? 'Random hand' : count < 4 ? `${count}/4 cards` : 'Known hand')}
+          {hands?.[index]?.description ?? (count === 0 ? 'Random hand' : count < 4 ? `${count}/4 known · rest random` : 'Known hand')}
         </div>
       </div>
     )

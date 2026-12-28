@@ -67,5 +67,6 @@ export function useEquity(scenario: Scenario) {
     reason: preparation.reason,
     calculating: !!input && !response && !fatalError,
     unknownCount: input?.players.filter(hand => hand.length === 0).length ?? 0,
+    partialCount: input?.players.filter(hand => hand.length > 0 && hand.length < 4).length ?? 0,
   }
 }

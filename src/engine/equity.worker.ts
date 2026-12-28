@@ -1,3 +1,4 @@
+import { calculatePartialEquity } from './partialEquity'
 import type { EquityWorkerRequest, EquityWorkerResponse } from './workerTypes'
 import evaluatorWasmUrl from 'pi-poker-eval/pi_poker_eval_bg.wasm?url'
 
@@ -19,7 +20,11 @@ self.onmessage = (event: MessageEvent<EquityWorkerRequest>) => {
   let response: EquityWorkerResponse
   try {
     const requestNumber = id
-    const result = equity({
+    const result = players.some(hand => hand.length > 0 && hand.length < 4)
+      ? calculatePartialEquity({ players, board }, id, completed => equity({
+        variant: 'PLO', ...completed, method: { type: 'auto', maxExact: 20_000, trials: 1, seed: id },
+      }))
+      : equity({
       variant: 'PLO',
       players,
       board,

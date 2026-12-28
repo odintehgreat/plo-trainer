@@ -47,7 +47,7 @@ test('duplicate card rejection and card clearing', () => {
   assert.equal(setCard(scenario, target, 'As'), scenario)
   const cleared = setCard(scenario, target, null)
   assert.equal(cleared.seats[1].cards[0], null)
-  assert.match(prepareEquity(cleared).reason ?? '', /partial/)
+  assert.deepEqual(prepareEquity(cleared).input?.players[1], ['9c', 'Ks', 'Kc'])
   const random = clearHand(cleared, 2)
   assert.deepEqual(prepareEquity(random).input?.players[1], [])
 })

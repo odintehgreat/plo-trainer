@@ -9,9 +9,10 @@ interface Props {
   error?: string | null
   reason?: string
   unknownCount: number
+  partialCount: number
 }
 
-export function EquityPanel({ scenario, result, calculating, error, reason, unknownCount }: Props) {
+export function EquityPanel({ scenario, result, calculating, error, reason, unknownCount, partialCount }: Props) {
   return (
     <section className="equity-panel" aria-label="Equity results" aria-live="polite">
       <div className="equity-heading">
@@ -39,7 +40,7 @@ export function EquityPanel({ scenario, result, calculating, error, reason, unkn
               )
             })}
           </div>
-          <p className="equity-note">{result.equity.runouts.toLocaleString()} {result.equity.exact ? 'runouts' : 'samples'}{unknownCount > 0 ? ` · ${unknownCount} uniformly random ${unknownCount === 1 ? 'hand' : 'hands'}` : ''} · Equal pot shares; no betting or ranges modeled.</p>
+          <p className="equity-note">{result.equity.runouts.toLocaleString()} {result.equity.exact ? 'runouts' : 'samples'}{unknownCount > 0 ? ` · ${unknownCount} uniformly random ${unknownCount === 1 ? 'hand' : 'hands'}` : ''}{partialCount > 0 ? ` · ${partialCount} partially known ${partialCount === 1 ? 'hand' : 'hands'} (missing cards sampled uniformly)` : ''} · Equal pot shares; no betting or ranges modeled.</p>
         </> : null}
     </section>
   )

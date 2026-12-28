@@ -17,14 +17,16 @@ tests/          Scenario and evaluator regression fixtures
 
 ## Runtime boundaries
 
-- `engine/scenario.ts` is the reusable, UI-independent scenario model: two to ten ordered seats with stable IDs, four editable slots per seat, hero/dealer assignments, five board slots, card uniqueness, position labels, and random dealing. Seat order is clockwise; moving a seat preserves its identity and hand. A completely empty hand represents a uniformly random hand; partially filled hands are editable but not yet evaluated.
+- `engine/scenario.ts` is the reusable, UI-independent scenario model: two to ten ordered seats with stable IDs, four editable slots per seat, hero/dealer assignments, five board slots, card uniqueness, position labels, and random dealing. Seat order is clockwise; moving a seat preserves its identity and hand. A completely empty hand represents a uniformly random hand; partially filled hands preserve known cards and sample missing cards.
 - `engine/equity.worker.ts` loads pi-poker-eval's WASM and accepts an ordered list of hands and known board cards. All players' results use the request order. Completely unknown hands are passed as empty arrays; their current made-hand description is not available.
 - `hooks/useEquity.ts` validates and translates scenario changes to worker requests, coalesces pending work, and suppresses stale results. Only one request is active at a time; this does not yet interrupt an active simulation.
 - `components/` renders cards, the configurable table, and per-player equity results. It does not calculate poker results.
 - `App.tsx` composes the workspace and applies user-initiated scenario edits. CSS arranges seats in two bands with the board between them, wrapping on narrower screens; mobile card selection uses a bottom panel.
 
+- `engine/partialEquity.ts` uses seeded sampling without replacement across all hands and board, then aggregates exact completed-board showdowns. Partial-hand requests use 30,000 samples even when exact enumeration might be possible.
+
 ## Calculation scope
 
 Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise 30,000 seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.
 
-Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight checks. The app remains browser-only and hosted through Cloudflare Pages.
+Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight checks. GitHub Actions runs these checks on pushes and pull requests. The app remains browser-only and hosted through Cloudflare Pages.

@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M2.4 partial information and CI
+
+- Added seeded uniform completion of partially known hands and remaining board cards, with shared deck exclusion and per-player showdown aggregation.
+- Added regression fixtures and GitHub Actions workflow for Node 24 tests, lint and build. Local dependency installation unavailable; CI and production deployment not yet verified. Partial-hand requests use simulation rather than exact enumeration.
+
 ## 2026-12-28 — M1 multiway scenario foundation / M2 multiway equity
 
 - Added configurable 2–10-player table with stable seat identities, hero/dealer assignments, clockwise positions, seat addition/removal/reordering, card editing, random hands, and street dealing.
