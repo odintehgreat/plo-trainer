@@ -15,9 +15,11 @@ Make practice feel like playing at a poker table with a coach, not operating a t
 - [ ] M16.3 — Visible action sequence (paced single-action playback, pause/step and instant mode implemented; action/pot pulses and card-deal animations implemented; animated chip travel and separate all-in runout frames pending): show opponent actions one at a time with seat-local bet/call/raise/fold labels, chip contributions and street transitions; offer adjustable pacing and skip/fast-forward. Do not reveal private cards.
 - [ ] M16.4 — Contextual graphical coach (dedicated default practice workspace and adjacent coach implemented; last discussed opponent highlight implemented; detailed coaching card highlights pending): display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
 - [x] M16.5 — Graphical showdown and replay: reveal eligible hands, highlight winning two-hole/three-board combinations, show side-pot awards and stack changes; reuse the table for checkpoint review and alternative branches.
-- [ ] M16.6 — Usability pass: responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
+- [ ] M16.6 — Usability pass (responsive seat wrapping, touch targets and keyboard focus implemented; device/browser validation pending): responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
 
-After M16.1–M16.6, resume side-pot-aware call EV (M2.7/M6.2) and optional decision quizzes (M11.1). Integrate improvements into the graphical experience rather than adding disconnected panels.
+- [x] M16.7 — Continuous table play: carry settled stacks forward, rotate dealer, post blinds, optionally rebuy busted opponents or remove them; stop on hero bust. Session-local, explicit next-hand control.
+
+After M16.1–M16.7, resume side-pot-aware call EV (M2.7/M6.2) and optional decision quizzes (M11.1). Integrate improvements into the graphical experience rather than adding disconnected panels.
 
 ## Priority delivery path — playable coaching prototype
 

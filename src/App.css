@@ -1123,3 +1123,17 @@ p {
 @keyframes practice-pop{from{transform:scale(.85);opacity:.6}to{transform:scale(1);opacity:1}}
 @keyframes practice-deal{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.practice-action-flash,.practice-pot-pulse,.practice-table .community-cards .practice-card{animation:none!important}}
+
+/* Compact table layouts and touch-first practice controls. */
+.practice-table .seat-band{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-width:0}
+.practice-table .practice-seat{box-sizing:border-box;flex:0 1 144px;min-width:112px}
+.practice-table .hole-cards{display:flex;gap:2px;justify-content:center;max-width:100%}
+.practice-table .practice-card{flex-shrink:0}
+.practice-table .practice-hero .practice-seat{flex-basis:200px}
+.practice-panel button,.practice-panel select,.practice-panel input[type=number]{min-height:44px;box-sizing:border-box}
+.practice-panel :is(button,input,select,summary):focus-visible{outline:3px solid #81bce9;outline-offset:3px}
+.practice-next{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}
+.practice-next button{background:#c5e28a;color:#17251a;border:0;border-radius:8px;padding:10px 18px;font-weight:700}
+.practice-actions{display:flex;flex-wrap:wrap;gap:8px}
+.practice-actions button{flex:1 1 auto}
+@media(max-width:600px){.practice-table .practice-seat{flex-basis:calc(50% - 8px);min-width:0;max-width:160px}.practice-table .practice-card{width:24px;height:35px}.practice-table .practice-hero .practice-card,.practice-table .community-cards .practice-card{width:32px;height:46px}.practice-table .felt-inner{gap:10px}.practice-actions label{flex-basis:100%}.practice-panel .control-row{flex-wrap:wrap}.practice-coaching{overflow-x:auto}}

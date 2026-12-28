@@ -192,3 +192,8 @@ Practice is now the default full-width workspace, with a separate Equity sandbox
 ## Graphical showdown and review (M16.5)
 
 PracticeTable now displays settlement awards, final stacks, winning categories and selectable winning combinations (exactly two hole and three board cards). Multiple pot winners can be selected individually. Uncontested wins do not expose opponent cards or evaluate a winning combination. HandReview and CounterfactualBranch reuse the graphical table, with previous/next hero checkpoint navigation. Latest actions and pot changes pulse, newly dealt board cards animate, and the discussed opponent is outlined during hero decisions. Reduced-motion preferences disable these animations. Chip travel, separate all-in runout frames and detailed coach-driven card highlights remain pending.
+
+
+## Continuous practice and usability (M16.6–M16.7)
+
+Continuous practice sessions carry settled stacks forward, rotate the dealer clockwise among surviving seats, and post blinds via beginHand. Busted opponents rebuy for a configurable amount (default 200) or leave when set to zero; hero bust or fewer than two seats stops continuation. Rebuys are tracked as added chips. Next hand is explicit to allow review; previous review is cleared on dealing. New session resets from table setup. Session state is in memory only. Responsive seat wrapping, larger touch targets, visible keyboard focus, accessible seat/card labels and min/mid sizing shortcuts improve usability. Browser/device validation remains pending.
