@@ -242,3 +242,8 @@ Calibration now fits five context weights against VPIP/PFR/3-bet/flop c-bet/fold
 ## Dynamic sizing and posterior coaching
 
 Live practice now has a one-chip-step slider bounded by current legal additional-chip minimum and maximum, synchronized with numeric input and size presets. Pot/max selects rather than immediately commits. The adjacent coach automatically recomputes public posterior range buckets and sequential response estimates for min/mid/max and selected legal size using a debounced cancellable worker. Range bars show preflop heuristic strength or postflop made-hand categories, plus overlapping direct flush-draw frequency; they do not identify bluff intent or straight draws. Effective sample sizes are shown. No private opponent cards enter the worker. Estimates retain the immediate-showdown/fold-to-reraise assumptions; browser validation pending.
+
+
+## Unified action comparison and richer range features
+
+Unified response simulation now includes check or call alongside legal aggressive sizes, using shared posterior proposals and common random numbers. Fold baseline is zero when facing a wager. Every candidate assumes hero folds to any subsequent opponent aggression in the current round and otherwise runs directly to showdown with side-pot settlement; no future betting. Approximate weighted sampling margins are displayed, not solver guarantees. Posterior range bars now include theoretical board nuts, direct straight completions, wraps (>8 available completion cards), ace-high flush draw proxy and conservative missed-turn-draw river proxy (river category below straight). Draws overlap categories; ace-high does not guarantee nut outs. Conditioning toggle provides comparison against uniform holdings. No browser validation yet.
