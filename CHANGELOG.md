@@ -1,3 +1,13 @@
+# Changelog — PLOmetry
+
+Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
+
+## 2026-12-28 — M8.4/M8.7 and M11.6
+
+- Added action-time board, legal context and profile likelihoods shared with simulated bot policy; the coach now conditions actual candidate four-card deals on recorded actions (including folded seats), with uniform comparison and effective sample-size warnings.
+- Added independent retrospective counterfactual branches from hero checkpoints: different first action or size, fresh future cards and bot moves, separate history and settlement, reset without changing the original result.
+- Local validation: 78 automated tests passed, production build passed, lint exited successfully with existing hook-dependency/state warnings. Browser smoke test was blocked by a missing Chromium executable; deployment not independently verified. Importance-sampling uncertainty, real-player calibration, complete replay and action-response EV remain ongoing.
+
 ## 2026-12-28 — Initial M8.4–M8.6 and M10.6/M10.7/M11.8
 
 - Recorded action-time public boards and added sequential texture-aware narrative support for value, draws and bluffs.
@@ -37,10 +47,6 @@
 
 - Added seat-local action validation, minimum and maximum aggression sizes, fold state and practice controls.
 - Prioritized playable coaching vertical slice in ROADMAP and AGENTS. Full round control and settlement remain pending; new CI pending.
-
-# Changelog — PLOmetry
-
-Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
 ## 2026-12-28 — M5.2/M5.3 contributions and streets
 

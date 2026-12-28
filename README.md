@@ -50,4 +50,6 @@ Live coaching now offers heads-up bet/raise sensitivity, pure-bluff thresholds a
 
 Configure individual opponents with archetypes and aggression/fold sliders. Multiway coaching compares legal sizes using adjustable independent response assumptions and equity by caller count; it is a sensitivity exercise, not a solver.
 
-Opponent line interpretation now shows texture-aware value/draw/bluff narrative scores across streets. After a hand, review earlier hero decisions with the original board, betting history and coaching assumptions. Narrative scores are not calibrated probabilities; full board-conditioned equity weighting remains future work.
+Opponent line interpretation now shows texture-aware value/draw/bluff narrative scores across streets. After a hand, review earlier hero decisions with the original board, betting history and coaching assumptions. Narrative scores are not calibrated probabilities. The decision coach separately estimates board-conditioned equity using the practice bots’ modeled action probabilities. Toggle the model off to compare with uniform equity; the effective sample size warns when estimates are unstable. Folded opponents remain hidden and are sampled as latent dead cards.
+
+In **Review your decisions**, select an earlier hero decision and choose **Try a different action**. The alternative retains the original private deal and public history but samples fresh future cards and bot moves. Play the alternative to settlement without changing the original hand. This is retrospective exploration, not a controlled EV comparison.

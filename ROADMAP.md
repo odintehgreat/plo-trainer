@@ -11,7 +11,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 1. Finish core betting: M5.4–M5.8, including legal sizes, all-ins, settlement, action order and synchronized streets.
 2. Deliver M10.1–M10.4 as a vertical slice: deal hidden hands, run simple legal-action bots, complete hands and settle chips at 2–10 seats.
 3. Integrate M6.1–M6.2 and M11.2/M11.4/M11.5/M11.7: pot odds, simplified EV, candidate-action feedback and opponent-action interpretation prompts during play.
-4. Iterate on replay, profiles, range inference and deeper EV using actual prototype experience. Defer exhaustive M7–M9 modeling, advanced research and optional polish until the playable loop exists.
+4. Iterate on replay, profiles, range inference and deeper EV using actual prototype experience. The coach now conditions equity on modeled bot actions and supports counterfactual branches. Next, connect posterior hands to candidate-action response estimates (M6.10/M9.9), then improve reproducibility, calibration and teaching feedback. Defer exhaustive M7–M9 modeling and advanced research until justified by prototype experience.
 
 The numbered milestones below remain a capability inventory, not execution order.
 
@@ -114,13 +114,13 @@ The numbered milestones below remain a capability inventory, not execution order
 ## M8 — Range inference
 
 - [x] M8.1 — Profile priors (illustrative class-weight prior).
-- [x] M8.2 — Action updates (heuristic public-history class tilts).
+- [x] M8.2 — Action updates (public action likelihoods in the practice bot model; legacy class tilts remain illustrative).
 - [ ] M8.3 — Sizing likelihood (initial pot-relative size tilt implemented; calibrated likelihood remains).
-- [ ] M8.4 — Board updates (public board snapshots and texture-aware narrative scores implemented; combination-level equity weighting pending).
+- [x] M8.4 — Board updates (action-time board likelihood applied to actual four-card combinations).
 - [ ] M8.5 — Bluff/value distributions (relative value/draw/bluff narrative support implemented; calibrated distributions pending).
 - [x] M8.6 — Multi-street history (action-time board snapshots and sequential narrative updates).
-- [ ] M8.7 — Bayesian updates.
-- [ ] M8.8 — Uncertainty.
+- [x] M8.7 — Bayesian updates (uniform deal prior reweighted by modeled action likelihoods; self-normalized importance sampling, not real-world calibration).
+- [ ] M8.8 — Uncertainty (effective sample size and low-ESS warning implemented; robust weighted intervals and calibration pending).
 - [ ] M8.9 — Showdown observations.
 - [ ] M8.10 — Visualization.
 
@@ -161,9 +161,9 @@ During play, offer candidate actions with assumptions and prompts about what opp
 - [ ] M11.3 — EV comparison.
 - [ ] M11.4 — Explain reasoning.
 - [ ] M11.5 — Reveal assumptions.
-- [ ] M11.6 — Counterfactual branches.
+- [x] M11.6 — Counterfactual branches (independent retrospective practice branch from a hero checkpoint; fresh future cards and bot randomness, no full EV comparison).
 - [x] M11.7 — Hints (initial action-specific interpretation prompts; contextual hand-aware coaching remains).
-- [x] M11.8 — Post-hand review (recompute coaching at earlier hero decisions without later information; branching pending).
+- [x] M11.8 — Post-hand review (recompute coaching at earlier hero decisions without later information; independent alternatives implemented).
 - [ ] M11.9 — Misconception detection.
 
 ## M12 — Personalized learning

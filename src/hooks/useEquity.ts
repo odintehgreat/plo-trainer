@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { prepareEquity, type Scenario } from '../engine/scenario'
+import { prepareEquity, type Scenario, type EquityInput } from '../engine/scenario'
+import type { ActionInference } from '../engine/actionPolicy'
 import type { EquityWorkerResponse } from '../engine/workerTypes'
 type Result = NonNullable<EquityWorkerResponse['result']>
 type Status = { key: string; result?: Result; error?: string; progress?: number; cached?: boolean; cancelled?: boolean }
-export function useEquity(scenario: Scenario, trials: number) {
+export function useEquity(scenario: Scenario, trials: number, actionInference?:ActionInference) {
   const { seats, board, deadCards } = scenario
   const preparation = useMemo(() => prepareEquity({ seats, board, deadCards }), [seats, board, deadCards])
   const input = preparation.input
-  const key = input ? JSON.stringify([input, trials]) : ''
+  const key = input ? JSON.stringify([input, trials, actionInference]) : ''
   const cache = useRef(new Map<string, Result>())
   const worker = useRef<Worker | null>(null)
   const sequence = useRef(0)
   const [status, setStatus] = useState<Status | null>(null)
   const [retry, setRetry] = useState(0)
   useEffect(() => {
-    if (!input) return
+    if (!key) return
+    const [workerInput,workerTrials,workerInference]=JSON.parse(key) as [EquityInput,number,ActionInference|null]
     const hit = cache.current.get(key)
     if (hit) { cache.current.delete(key); cache.current.set(key, hit); setStatus({ key, result: hit, cached: true }); return }
     const id = ++sequence.current
@@ -26,7 +28,7 @@ export function useEquity(scenario: Scenario, trials: number) {
     instance.onmessage = (event: MessageEvent<EquityWorkerResponse>) => {
       if (worker.current !== instance) return
       const data = event.data
-      if (data.ready) { instance.postMessage({ id, ...input, trials }); return }
+      if (data.ready) { instance.postMessage({ id, ...workerInput, trials:workerTrials, actionInference:workerInference??undefined }); return }
       if (data.id !== id) return
       if (data.progress !== undefined) { setStatus({ key, progress: data.progress }); return }
       if (data.result) {
