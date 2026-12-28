@@ -11,7 +11,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 1. Finish core betting: M5.4–M5.8, including legal sizes, all-ins, settlement, action order and synchronized streets.
 2. Deliver M10.1–M10.4 as a vertical slice: deal hidden hands, run simple legal-action bots, complete hands and settle chips at 2–10 seats.
 3. Integrate M6.1–M6.2 and M11.2/M11.4/M11.5/M11.7: pot odds, simplified EV, candidate-action feedback and opponent-action interpretation prompts during play.
-4. Iterate on replay, profiles, range inference and deeper EV using actual prototype experience. The coach now conditions equity on modeled bot actions and supports counterfactual branches. Next, connect posterior hands to candidate-action response estimates (M6.10/M9.9), then improve reproducibility, calibration and teaching feedback. Defer exhaustive M7–M9 modeling and advanced research until justified by prototype experience.
+4. Iterate on replay, profiles, range inference and deeper EV using actual prototype experience. The coach now conditions equity on modeled bot actions and supports counterfactual branches. Posterior hands now drive candidate-action response estimates and seeded practice is available. Next, improve side-pot-aware call EV (M2.7/M6.2), calibration and teaching feedback. Defer exhaustive M7–M9 modeling and advanced research until justified by prototype experience.
 
 The numbered milestones below remain a capability inventory, not execution order.
 
@@ -93,7 +93,7 @@ The numbered milestones below remain a capability inventory, not execution order
 - [ ] M6.7 — Implied odds.
 - [ ] M6.8 — Realization.
 - [x] M6.9 — Sizing comparison (minimum/midpoint/maximum legal sizes).
-- [x] M6.10 — Multiway responses (independent fold/call subsets, adjustable equity by caller count; correlated responses and side pots pending).
+- [x] M6.10 — Multiway responses (independent sensitivity model plus joint posterior sequential fold/call/raise simulation with side-pot settlement; future betting pending).
 - [ ] M6.11 — Future-street trees.
 - [ ] M6.12 — Sensitivity.
 
@@ -134,7 +134,7 @@ The numbered milestones below remain a capability inventory, not execution order
 - [ ] M9.6 — Isolation/multiway.
 - [ ] M9.7 — Draw profitability.
 - [ ] M9.8 — Reference comparison.
-- [ ] M9.9 — Modeled EV.
+- [x] M9.9 — Modeled EV (initial posterior response-round simulation; folds to reraises, otherwise immediate showdown).
 - [ ] M9.10 — Assumption sensitivity.
 - [ ] M9.11 — Explanations.
 
@@ -149,7 +149,7 @@ Product priority: deliver a playable two-to-ten-seat training loop as soon as co
 - [ ] M10.5 — Adjustable table difficulty.
 - [ ] M10.6 — Replay (hero decision snapshot navigation implemented; full action replay pending).
 - [x] M10.7 — Decision checkpoints (session-local hero snapshots).
-- [ ] M10.8 — Repeatable seeds.
+- [x] M10.8 — Repeatable seeds (practice seed with identical setup and actions; alternative branches remain fresh).
 - [ ] M10.9 — Batch simulation.
 
 ## M11 — Interactive coaching

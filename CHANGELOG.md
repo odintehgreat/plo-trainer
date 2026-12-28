@@ -172,3 +172,8 @@ Record delivered changes here, newest first. Distinguish implemented behavior fr
 - Established ROADMAP.md, AGENTS.md and CHANGELOG.md alongside the existing ARCHITECTURE.md.
 - Existing baseline: React/TypeScript/Vite heads-up PLO equity sandbox with a WebAssembly evaluator running in a Web Worker.
 - Documentation-only changes; application runtime and mathematical accuracy were not tested as part of this update.
+
+
+## Posterior response estimates and seeded practice
+
+Posterior response coaching samples collision-free hidden hands, weights them by observed bot actions when enabled, and evaluates minimum/midpoint/maximum legal wagers using sequential bot response probabilities. It stops on a reraise (hero folds), otherwise settles an immediate showdown including side pots. Per-seat frequencies are conditional on being reached. The original editable sensitivity model remains available. The on-demand estimate uses 600 proposals and a fixed analysis seed; low effective sample size is flagged. Practice hands accept an unsigned 32-bit seed, shared by dealing and bot decisions; identical configuration and hero actions reproduce the sequence. Alternative branches still use fresh randomness.
