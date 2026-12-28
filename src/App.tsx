@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { findDraws } from './engine/draws'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
 import { CardPicker } from './components/CardPicker'
@@ -21,6 +22,14 @@ function App() {
   const selectedIndex = scenario.seats.findIndex(seat => seat.id === selectedId)
   const boardCount = scenario.board.filter(Boolean).length
   const selectedCard = target ? targetCard(scenario, target) : null
+  const [activeDraw, setActiveDraw] = useState<'straight' | 'flush' | null>(null)
+  const draws = useMemo(() => {
+    const hole = scenario.seats.find(seat=>seat.id===selectedId)?.cards.filter((card): card is CardCode=>card!==null) ?? []
+    const board = scenario.board.filter((card): card is CardCode=>card!==null)
+    if(scenario.board.slice(0,board.length).some(card=>card===null)) return []
+    return findDraws(hole,board,assignedCards(scenario))
+  },[scenario,selectedId])
+  const highlightedDraw = draws.find(draw=>draw.kind===activeDraw)
 
   function chooseTarget(next: CardTarget) {
     setTarget(next)
@@ -111,7 +120,14 @@ function App() {
               <button className="text-button" type="button" disabled={boardCount === 0} onClick={() => { setScenario({ ...scenario, board: Array(5).fill(null) }); setTarget(null) }}>Clear board</button>
             </div>
           </section>
-          <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} onTarget={chooseTarget} onSelectSeat={selectSeat} />
+          <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
+          {draws.length>0 && <section className="table-controls" aria-label="Draw analysis">
+            <strong>{seatName(scenario,selectedId)} · Next-card draws</strong>
+            <div className="control-row">{draws.map(draw=><button key={draw.kind} className="text-button" type="button" aria-pressed={activeDraw===draw.kind} onClick={()=>setActiveDraw(current=>current===draw.kind?null:draw.kind)} onMouseEnter={()=>setActiveDraw(draw.kind)}>{draw.label} · {draw.outs.length} cards</button>)}
+            <button className="text-button" onClick={()=>setActiveDraw(null)}>Clear highlight</button></div>
+            {highlightedDraw && <p>{highlightedDraw.label}: {highlightedDraw.outs.join(' ')}. Highlighted cards show contributing combinations and available completions.</p>}
+            <p>Completion cards are not guaranteed winning outs. Known cards and dead cards are excluded.</p>
+          </section>}
           <section className="table-controls" aria-label="Dead cards and calculation settings">
             <div className="control-row"><strong>Dead cards ({deadCards.length})</strong>
               {deadCards.map((card, index) => <button key={card} type="button" className="text-button" onClick={() => chooseTarget({ type: 'dead', index })}>{card}</button>)}
@@ -133,7 +149,7 @@ function App() {
             <span>{targetName}</span>
             {target && selectedCard && <button className="text-button clear-slot" type="button" onClick={() => { setScenario(setCard(scenario, target, null)); setTarget(null) }}>Clear</button>}
           </div>
-          <CardPicker blockedCards={assigned} allowedCard={selectedCard} fourColor={fourColor} onChoose={chooseCard} enabled={target !== null} />
+          <CardPicker blockedCards={assigned} allowedCard={selectedCard} fourColor={fourColor} onChoose={chooseCard} enabled={target !== null} highlightedCards={highlightedDraw?.outs} />
           <div className="picker-footer">
             <div><strong>{52 - assigned.length}</strong><span> cards unassigned</span></div>
             <button className={`toggle-control${fourColor ? ' toggle-on' : ''}`} type="button" role="switch" aria-checked={fourColor} onClick={() => setFourColor(current => !current)}><span className="toggle-track"><i /></span><span>4-color deck</span></button>

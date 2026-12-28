@@ -10,11 +10,12 @@ interface Props {
   target: CardTarget | null
   fourColor: boolean
   selectedId: number
+  drawCards?: CardCode[]
   onTarget: (target: CardTarget) => void
   onSelectSeat: (id: number) => void
 }
 
-export function PokerTable({ scenario, target, fourColor, selectedId, onTarget, onSelectSeat }: Props) {
+export function PokerTable({ scenario, target, fourColor, selectedId, drawCards, onTarget, onSelectSeat }: Props) {
   const { seats, board } = scenario
   const knownBoard = board.filter((card): card is CardCode => card !== null)
   const made = seats.map(seat => bestMadeHand(seat.cards.filter((card): card is CardCode => card !== null), knownBoard))
@@ -64,7 +65,7 @@ export function PokerTable({ scenario, target, fourColor, selectedId, onTarget, 
           {seat.cards.map((card, slot) => (
             <PlayingCard key={slot} card={card} fourColor={fourColor}
               selected={target?.type === 'hole' && target.seatId === seat.id && target.index === slot}
-              highlighted={seat.id === selectedId && card !== null && !!selectedMade?.hole.includes(card)}
+              highlighted={seat.id === selectedId && card !== null && (drawCards ? drawCards.includes(card) : !!selectedMade?.hole.includes(card))}
               label={`${name} card ${slot + 1}`}
               onClick={() => onTarget({ type: 'hole', seatId: seat.id, index: slot })} />
           ))}
@@ -93,7 +94,7 @@ export function PokerTable({ scenario, target, fourColor, selectedId, onTarget, 
               {board.map((card, index) => (
                 <PlayingCard key={index} card={card} fourColor={fourColor}
                   selected={target?.type === 'board' && target.index === index}
-                  highlighted={card !== null && !!selectedMade?.board.includes(card)}
+                  highlighted={card !== null && (drawCards ? drawCards.includes(card) : !!selectedMade?.board.includes(card))}
                   label={`Community card ${index + 1}`}
                   onClick={() => onTarget({ type: 'board', index })} compact />
               ))}
@@ -104,7 +105,7 @@ export function PokerTable({ scenario, target, fourColor, selectedId, onTarget, 
       </div>
       <div className="table-caption">
         <span>Choose a card slot to edit it. Empty hands are random.</span>
-        {selectedMade && <span> · {seatName(scenario, selectedId)}: {selectedMade.category}. Highlighted: exactly two hole cards and three board cards.</span>}
+        {selectedMade && !drawCards && <span> · {seatName(scenario, selectedId)}: {selectedMade.category}. Highlighted: exactly two hole cards and three board cards.</span>}
       </div>
     </section>
   )

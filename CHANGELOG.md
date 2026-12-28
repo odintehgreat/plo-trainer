@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.3 draws and interactive highlights
+
+- Added legal next-card straight/flush completion enumeration and wrap labels, excluding known and dead cards.
+- Added selected-seat draw descriptions and interactive contributing-card and picker highlights, plus regression fixtures.
+- Previous M3.2/M3.8 CI passed; new CI and browser verification pending.
+
 ## 2026-12-28 — M3.2 nuts and M3.8 board texture
 
 - Added theoretical board nuts and opponent-specific maximum made-hand bounds respecting known cards and dead cards.

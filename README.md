@@ -10,6 +10,8 @@ Choose an educational preset or build your own. Select a seat to highlight its s
 
 Board intelligence displays the theoretical nuts, known-card-aware player status and board texture. These describe the current street, not guaranteed showdown outcomes.
 
+On the flop or turn, select a fully known player to see straight and flush draws. Hover or select a draw to highlight contributing cards and available next-card completions; these are not necessarily winning outs.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

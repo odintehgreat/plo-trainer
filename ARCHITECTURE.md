@@ -41,6 +41,10 @@ Dead cards are explicitly excluded from manual selection, random dealing and the
 
 `engine/boardIntelligence.ts` enumerates legal two-hole/three-board combinations for the theoretical board nuts and each opponent's best possible current hand given fixed hole cards, dead cards and other assigned cards. These are current-street bounds, not future-runout guarantees. PokerTable memoizes results and distinguishes board nuts from blocker-dependent unbeatable or tied-best hands. Texture labels describe pairing, suit distribution and whether a made straight is possible by rank structure; they do not estimate strategic wetness or future draws.
 
+## Draw intelligence
+
+`engine/draws.ts` enumerates available next cards for fully known flop/turn hands and tests legal two-hole/three-board combinations. It reports distinct straight and flush completion cards, excludes already-made categories, and labels straight draws with more than eight available completions as wraps. Known assigned and dead cards are excluded. App displays selected-seat draw descriptions and highlights contributing cards and picker completions on hover or selection. These are completion cards, not guaranteed winning outs; nut draws, redraws and backdoors remain separate milestones.
+
 ## Calculation scope
 
 Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise the selected number of seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.

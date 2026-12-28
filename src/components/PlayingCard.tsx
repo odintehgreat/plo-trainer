@@ -28,7 +28,7 @@ export function PlayingCard({
       type="button"
       aria-label={card ? `${label}: ${rank}${SUIT_SYMBOL[suit!]}` : `${label}: empty`}
       aria-pressed={selected}
-      title={highlighted ? 'Used in selected player’s best made hand' : undefined}
+      title={highlighted ? 'Contributes to selected hand analysis' : undefined}
       onClick={onClick}
     >
       {card && suit ? (
