@@ -54,7 +54,7 @@ The numbered milestones below remain a capability inventory, not execution order
 - [x] M2.4 — Partial information, including constrained random completions of partially known hands.
 - [x] M2.5 — Dead cards.
 - [x] M2.6 — Wins/ties/equity.
-- [ ] M2.7 — Side pots.
+- [x] M2.7 — Side pots (sampled call settlement with eligible tiers; assumes remaining live players match current wager and no future betting).
 - [x] M2.8 — Accuracy/confidence (quality presets, timing and conservative per-player sampling bounds).
 - [x] M2.9 — Cancellation/progress/cache (worker termination, sampled completion progress, indeterminate native progress, bounded session cache).
 - [x] M2.10 — Correctness fixtures (PLO two-hole rule, multiway splits, known outs, dead cards and partial completion reference; continue expanding).
@@ -104,7 +104,7 @@ The numbered milestones below remain a capability inventory, not execution order
 ## M6 — Decision mathematics
 
 - [x] M6.1 — Pot odds (immediate whole-pot break-even threshold; side-pot-adjusted and future-action analysis remain).
-- [x] M6.2 — Call/fold EV (uniform-opponent baseline, no future betting, side-pot warning).
+- [x] M6.2 — Call/fold EV (whole-pot baseline plus on-demand pot-aware settlement estimate).
 - [x] M6.3 — Bet/raise EV (initial heads-up fold-or-call sensitivity model).
 - [x] M6.4 — Fold equity (user-specified fold probability; predictive modeling pending).
 - [x] M6.5 — Bluff thresholds (pure bluff break-even fold frequency).
@@ -191,7 +191,7 @@ During play, offer candidate actions with assumptions and prompts about what opp
 - [ ] M12.2 — Topic curriculum.
 - [ ] M12.3 — Difficulty progression.
 - [ ] M12.4 — Spaced practice.
-- [ ] M12.5 — Skill tracking.
+- [ ] M12.5 — Skill tracking (local journal of committed predictions and reasoning implemented; model comparison and longitudinal grading pending).
 - [ ] M12.6 — Weakness reports.
 - [ ] M12.7 — Custom drills (local named scenario library implemented as foundation).
 - [ ] M12.8 — Local persistence and export (scenario JSON implemented; learning progress remains).

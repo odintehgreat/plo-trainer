@@ -164,3 +164,8 @@ Practice now animates chips from acting seat toward the pot using measured eleme
 ## Think-first coaching and usability (M11.1/M16.6)
 
 Optional Think first mode hides decision-coach calculations and interpretation prompts until the learner commits a legal candidate action and nonempty reasoning. The prediction is separate from the actual played action; learners can revise after feedback. Prediction state resets at each decision and is not persisted or graded. Source-level usability review added narrow-screen card sizing, wrapping, touch behavior, accessible quiz controls and an animation API fallback. Draw analysis is memoized for stable scenario inputs. Live browser and device validation remains outstanding.
+
+
+## Pot-aware coaching and learning journal
+
+On-demand pot-aware call EV samples public-information completions, optionally weights them by observed bot action likelihood, matches current outstanding wagers for other live seats within stack limits, returns uncalled chips and settles each eligible pot with existing exact payout rules. It reports net chips relative to folding, approximate sampling margin and ESS; future action is not modeled. Think-first predictions and reasoning now save to a separate local journal (last 200); review is ungraded and does not yet link to checkpoint recommendations. Storage is local and journal write failures do not interrupt play.
