@@ -33,3 +33,5 @@ Range builder composition charts show weighted rank presence, suitedness, pair s
 The range builder also offers editable illustrative opening, calling and raising templates by position. These are teaching assumptions, not solver charts or measured action frequencies.
 
 Save reusable named ranges independently of scenarios and import/export them as JSON. Configure starting stacks and blinds in the expandable stack panel; effective stacks are shown in chips and big blinds.
+
+The manual betting ledger posts blinds, tracks remaining chips and pot contributions, and advances betting streets. It is a foundation for playable training hands with contextual feedback and opponent-action interpretation, not yet a legal-action simulator.

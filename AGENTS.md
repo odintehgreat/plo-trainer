@@ -2,7 +2,7 @@
 
 ## Mission
 
-Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten players. Help players develop their own reasoning about hand situations, mathematical equity, expected value, and strategically sound decisions against different player types.
+Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten players. Help players develop their own reasoning about hand situations, mathematical equity, expected value, and strategically sound decisions against different player types. Prioritize the end-to-end playable training experience: simulated tables of two to ten players, contextual feedback on strong candidate actions, and prompts to interpret opponents’ moves. Preserve independent reasoning and distinguish model-based suggestions from proven optimal play.
 
 ## Development philosophy
 

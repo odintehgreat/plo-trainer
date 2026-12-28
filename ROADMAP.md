@@ -62,8 +62,8 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 ## M5 — Betting mechanics
 
 - [x] M5.1 — Blinds/stacks (configurable starting stacks, blinds and pairwise effective stacks; posting belongs to M5.2).
-- [ ] M5.2 — Contributions.
-- [ ] M5.3 — Streets.
+- [x] M5.2 — Contributions (automatic blind posting, chip-conserving manual ledger, remaining stacks and pot).
+- [x] M5.3 — Streets (manual street progression and street/hand contribution separation; board synchronization and legal advancement remain).
 - [ ] M5.4 — Legal actions.
 - [ ] M5.5 — Pot-limit bounds.
 - [ ] M5.6 — All-ins/reopening.
@@ -131,6 +131,8 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 
 ## M10 — Playable simulation
 
+Product priority: deliver a playable two-to-ten-seat training loop as soon as core legal betting is available, with simple simulated opponents and contextual coaching first; refine profiles and inference iteratively rather than waiting for all M7–M9 research.
+
 - [ ] M10.1 — Full hand play.
 - [ ] M10.2 — Configurable bots.
 - [ ] M10.3 — Stochastic legal decisions.
@@ -142,6 +144,8 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [ ] M10.9 — Batch simulation.
 
 ## M11 — Interactive coaching
+
+During play, offer candidate actions with assumptions and prompts about what opponent actions might mean, including alternative explanations and uncertainty. Coach reasoning rather than simply prescribing moves.
 
 - [ ] M11.1 — Decision quizzes.
 - [ ] M11.2 — Action and sizing feedback.

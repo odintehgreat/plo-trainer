@@ -80,3 +80,7 @@ Constant positive Any hand rules bypass enumeration and are completed uniformly 
 ## Range library and starting stacks
 
 Standalone `plometry.ranges` version 1 JSON stores named class-rule arrays, validated on import and persisted in browser localStorage independently of scenarios. Import appends entries. Optional scenario blinds and seat starting stacks default to 1/2 and 200 chips; validated integer chips are persisted in scenario JSON. Effective stacks are pairwise minima before contributions. No automatic posting, pot accounting or equity weighting by stacks yet.
+
+## Betting ledger
+
+`betting.ts` initializes a chip-conserving ledger from scenario stacks and dealer-relative blinds, caps blind posts at available stacks, records current-street and total contributions, and resets only street contributions on advancement. BettingPanel is an independent manual practice ledger, reset when seat order, stacks, blinds or dealer change; it is not persisted or synchronized with board cards yet. Legal actions, action order, settlement and side pots are subsequent milestones.

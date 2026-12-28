@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M5.2/M5.3 contributions and streets
+
+- Added automatic blind posting, chip-conserving manual betting ledger and street progression, with regression fixtures.
+- Clarified playable coaching as the product priority in AGENTS and ROADMAP. Prior three CI runs succeeded; new CI pending. Ledger is not yet synchronized with board or saved scenarios.
+
 ## 2026-12-28 — M4.11 range library and M5.1 stacks
 
 - Added reusable local range library, validated standalone JSON import/export, configurable blinds and starting stacks, and pairwise effective stacks.
