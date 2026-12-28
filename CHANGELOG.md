@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M2.10 correctness fixtures and portable scenarios
+
+- Added hand-derived PLO correctness cases, multiway splits, known river outs, dead-card exclusion and a seeded partial-information reference comparison.
+- Added versioned JSON export/import for selected scenarios or the whole library, with validation and collision-safe merging.
+- Previous M2.9 CI passed; new revision validation pending.
+
 ## 2026-12-28 — M2.9 calculation management and scenario library
 
 - Added worker termination on cancellation or changed inputs, retry, measured partial/dead-card simulation progress and indeterminate native progress, plus a bounded 32-entry result cache.

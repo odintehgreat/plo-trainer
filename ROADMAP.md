@@ -29,7 +29,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [ ] M2.7 — Side pots.
 - [x] M2.8 — Accuracy/confidence (quality presets, timing and conservative per-player sampling bounds).
 - [x] M2.9 — Cancellation/progress/cache (worker termination, sampled completion progress, indeterminate native progress, bounded session cache).
-- [ ] M2.10 — Correctness fixtures (initial multiway, exact and tie fixtures implemented; expand coverage).
+- [x] M2.10 — Correctness fixtures (PLO two-hole rule, multiway splits, known outs, dead cards and partial completion reference; continue expanding).
 
 ## M3 — Hand and board intelligence
 
@@ -155,14 +155,14 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 
 ## M12 — Personalized learning
 
-- [ ] M12.1 — Scenario library.
+- [ ] M12.1 — Scenario library (named local snapshots and JSON portability implemented; curated training library remains).
 - [ ] M12.2 — Topic curriculum.
 - [ ] M12.3 — Difficulty progression.
 - [ ] M12.4 — Spaced practice.
 - [ ] M12.5 — Skill tracking.
 - [ ] M12.6 — Weakness reports.
 - [ ] M12.7 — Custom drills (local named scenario library implemented as foundation).
-- [ ] M12.8 — Local persistence and export.
+- [ ] M12.8 — Local persistence and export (scenario JSON implemented; learning progress remains).
 
 ## M13 — Advanced strategy research
 

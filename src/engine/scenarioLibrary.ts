@@ -19,3 +19,21 @@ export function parseLibrary(raw: string | null): SavedScenario[] {
     })
   } catch { return [] }
 }
+
+export function exportLibrary(entries: SavedScenario[]): string {
+  return JSON.stringify({ format: 'plometry.scenarios', version: 1, scenarios: entries }, null, 2)
+}
+export function importLibrary(raw: string, existing: SavedScenario[], makeId: () => string): SavedScenario[] {
+  const data = JSON.parse(raw)
+  if (!data || data.format !== 'plometry.scenarios' || data.version !== 1 || !Array.isArray(data.scenarios)) throw new Error('Unsupported scenario file.')
+  const valid = parseLibrary(JSON.stringify(data.scenarios))
+  if (valid.length !== data.scenarios.length || valid.length === 0) throw new Error('File contains invalid or missing scenarios.')
+  const ids = new Set(existing.map(entry => entry.id))
+  const imported = valid.map(entry => {
+    let id = entry.id
+    while (ids.has(id)) id = makeId()
+    ids.add(id)
+    return { ...entry, id }
+  })
+  return [...existing, ...imported]
+}

@@ -31,10 +31,12 @@ Dead cards are explicitly excluded from manual selection, random dealing and the
 
 ## Local scenario library
 
-`engine/scenarioLibrary.ts` validates versioned local-storage entries; `components/ScenarioLibrary.tsx` saves named snapshots of scenario and quality, loads, duplicates and deletes them. Storage is browser-local, not synchronized or backed up. Draft boards can be saved even before they are valid for equity calculation.
+`engine/scenarioLibrary.ts` validates versioned local-storage entries; `components/ScenarioLibrary.tsx` saves named snapshots of scenario and quality, loads, duplicates and deletes them. Storage is browser-local, not synchronized; versioned JSON exports provide manual backups and sharing. Imports validate every entry and merge without overwriting existing IDs. Draft boards can be saved even before they are valid for equity calculation.
 
 ## Calculation scope
 
 Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise the selected number of seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.
+
+Correctness fixtures include hand-derived PLO rule and out-count expectations, multiway splits, dead-card exclusion and a seeded partial-information simulation compared with enumerated completions.
 
 Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight checks. GitHub Actions runs these checks on pushes and pull requests. The app remains browser-only and hosted through Cloudflare Pages.
