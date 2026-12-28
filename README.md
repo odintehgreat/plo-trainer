@@ -20,6 +20,8 @@ Nut blocker analysis counts strongest available two-card combinations removed by
 
 Starting-hand structure describes pairs, suitedness, connectivity, gaps and high cards. Equity remains directly below the table, with deeper analysis in expandable sections.
 
+Weighted range preview lets you combine hand classes with relative weights and inspect legal combinations after card removal. It is exploratory only; equity still uses known or uniform unknown hands.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

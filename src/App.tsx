@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
+import { RangePreview } from './components/RangePreview'
 import { PreflopPanel } from './components/PreflopPanel'
 import { RunoutMatrix } from './components/RunoutMatrix'
 import { CardPicker } from './components/CardPicker'
@@ -126,6 +127,7 @@ function App() {
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           <EquityPanel scenario={scenario} {...equity} />
           {selectedHole.length===4 && <details className="analysis-section" open={boardCount===0}><summary>{seatName(scenario,selectedId)} · Starting hand structure</summary><PreflopPanel hole={selectedHole}/></details>}
+          <details className="analysis-section"><summary>{seatName(scenario,selectedId)} · Weighted range preview</summary><RangePreview blocked={assigned.filter(card=>!selectedHole.includes(card))} fixed={selectedHole}/></details>
           {analysis.pending && <p role="status">Analyzing hands and draws…</p>}
           {analysis.error && <p role="alert">{analysis.error}</p>}
           {blockers && <details className="analysis-section"><summary>Nut blockers</summary>

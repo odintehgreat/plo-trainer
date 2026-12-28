@@ -47,9 +47,9 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 
 ## M4 — Ranges
 
-- [ ] M4.1 — Weighted four-card ranges.
+- [x] M4.1 — Weighted four-card ranges (unordered combination model, additive relative weights, constrained enumeration and sampler; equity integration M4.7–9).
 - [ ] M4.2 — Builder.
-- [ ] M4.3 — Hand-class filters.
+- [x] M4.3 — Hand-class filters (AAxx, double-suited, rundown, Broadway-heavy and any hand; expandable).
 - [ ] M4.4 — Percentage/weights.
 - [ ] M4.5 — Positional ranges.
 - [ ] M4.6 — Opening/calling/raising ranges.

@@ -64,3 +64,7 @@ The intelligence worker enumerates strongest legal two-card combinations after e
 ## Starting hand structure and analysis layout
 
 `engine/preflop.ts` describes fully known four-card hands using rank multiplicity, suit groups, ace-high flush potential, high-to-low rank gaps, rundown and wheel connectivity, distinct straight-compatible rank pairs and broadway counts. These are descriptive features rather than a strategic score. PreflopPanel is synchronous and independent of the board worker. App places equity directly below the table and groups additional analyses in native collapsible details sections, with starting-hand structure initially open preflop.
+
+## Weighted ranges
+
+`engine/ranges.ts` enumerates unordered four-card combinations containing fixed cards and excluding blocked cards. Class rules contribute additive nonnegative relative weights; overlapping classes add rather than duplicate combinations. A cumulative-weight sampler supports repeated draws from a single range. RangePreview runs enumeration in a separate worker and shows counts, weight mass and example hands for the selected seat. Preview rules are component-local, not persisted or connected to equity yet; joint collision-conditioned sampling and scenario persistence belong to M4.7–9 and M4.11.

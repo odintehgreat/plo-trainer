@@ -1068,3 +1068,6 @@ p {
 .analysis-section > summary { cursor:pointer; font-weight:600; padding:4px 0; }
 .analysis-section > summary:focus-visible { outline:2px solid #e6b85c; }
 .analysis-section p { font-size:13px; line-height:1.5; }
+
+.range-rule { display:flex; align-items:center; justify-content:space-between; max-width:300px; gap:12px; margin:5px 0; }
+.range-rule input { width:80px; }
