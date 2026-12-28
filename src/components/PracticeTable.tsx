@@ -4,7 +4,7 @@ import {profileFor} from '../engine/bots'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {findDraws} from '../engine/draws'
 import {bestMadeHand} from '../engine/madeHand'
-import {winningCombination} from '../engine/showdownView'
+import {winningCombination,showdownOrder} from '../engine/showdownView'
 import {cardColor,SUIT_SYMBOL,type CardCode,type CardSuit} from '../engine/cards'
 import {position,seatName} from '../engine/scenario'
 import {pot} from '../engine/betting'
@@ -44,20 +44,29 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const winner=winners.includes(selectedWinner??-1)?selectedWinner:winners[0]
  const combination=winner==null?null:winningCombination(hand,winner)
  const latest=history.at(-1)
+ const [shown,setShown]=useState<number[]>([])
+ const order=useMemo(()=>showdownOrder(hand),[hand])
+ const staged=!!result&&animate&&!manual&&order.length>0
  useEffect(()=>{
- if(!result||!animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const timers:number[]=[]
+ if(!staged||window.matchMedia('(prefers-reduced-motion: reduce)').matches){timers.push(window.setTimeout(()=>setShown(order),0))}
+ else {timers.push(window.setTimeout(()=>setShown([]),0));order.forEach((id,i)=>timers.push(window.setTimeout(()=>setShown(prev=>[...prev,id]),(i+1)*300)))}
+ return ()=>timers.forEach(window.clearTimeout)
+ },[staged,order])
+ useEffect(()=>{
+ if(!result||!animate||(staged&&order.some(id=>!shown.includes(id)))||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const root=tableRef.current,potNode=root?.querySelector('.pot-label')
  if(!root||!potNode)return
  const origin=potNode.getBoundingClientRect(),bounds=root.getBoundingClientRect()
  const cleanup:(()=>void)[]=[]
- for(const id of new Set(result.awards.flatMap(a=>a.winners))){
+ for(const [potIndex,award] of result.awards.entries())for(const id of award.winners){
  const target=root.querySelector('[data-seat-id="'+id+'"]');if(!target)continue
  const dest=target.getBoundingClientRect(),chip=document.createElement('span');chip.className='practice-travel-chip';chip.textContent='●';chip.setAttribute('aria-hidden','true');chip.style.left=(origin.left+origin.width/2-bounds.left)+'px';chip.style.top=(origin.top+origin.height/2-bounds.top)+'px';root.appendChild(chip)
  if(typeof chip.animate!=='function'){chip.remove();continue}
- const a=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (dest.left+dest.width/2-origin.left-origin.width/2)+'px,'+(dest.top+dest.height/2-origin.top-origin.height/2)+'px)',opacity:0}],{duration:650,easing:'ease-out'});a.onfinish=()=>chip.remove();cleanup.push(()=>{a.cancel();chip.remove()})
+ const a=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (dest.left+dest.width/2-origin.left-origin.width/2)+'px,'+(dest.top+dest.height/2-origin.top-origin.height/2)+'px)',opacity:0}],{duration:650,delay:potIndex*350,easing:'ease-out'});a.onfinish=()=>chip.remove();cleanup.push(()=>{a.cancel();chip.remove()})
  }
  return ()=>cleanup.forEach(f=>f())
- },[result,animate])
+ },[result,animate,staged,order,shown])
  useEffect(()=>{
  if(!animate||!latest?.amount||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const root=tableRef.current,from=root?.querySelector('[data-seat-id="'+latest.id+'"]'),to=root?.querySelector('[data-wager-id="'+latest.id+'"]')??root?.querySelector('.pot-label')
@@ -75,9 +84,9 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  function seat(p:typeof betting.players[number]){
  const active=!result&&betting.actorId===p.id
  const last=history.filter(m=>m.id===p.id&&m.street===betting.street).at(-1)
- const won=winners.includes(p.id)
+ const won=winners.includes(p.id)&&(!staged||order.every(id=>shown.includes(id)))
  const final=result?.players.find(q=>q.id===p.id)
- const cards=visiblePracticeCards(displayHand,p.id,manual)
+ const cards=staged&&order.includes(p.id)&&!shown.includes(p.id)?[null,null,null,null]:visiblePracticeCards(displayHand,p.id,manual)
  return <div key={p.id} data-seat-id={p.id} data-hero={p.id===hero} style={location(p.id)} className={'practice-seat'+(active?' practice-active':'')+(p.folded?' practice-folded':'')+(won?' practice-winner':'')+(!result&&focusId===p.id?' practice-focus':'')} role="group" aria-label={seatName(scenario,p.id)+", "+position(scenario,p.id)+(active?", to act":"")+(p.folded?", folded":"")} aria-current={active?'true':undefined}>
  <div className="practice-seat-title"><strong>{seatName(scenario,p.id)}</strong> <span>{position(scenario,p.id)}</span>{p.id===scenario.dealerId&&<b className="mobile-dealer" aria-label="Dealer">D</b>}</div>
  {hud&&p.id!==hero&&<div className="practice-hud">{(['VPIP','PFR','Flop c-bet','Flop fold to c-bet'] as const).map((k,i)=>{const c=hud[p.id]?.[k],target=profileFor(style,overrides,p.id).targets?.[(['vpip','pfr','flopCbet','foldFlopCbet'] as const)[i]];return <span key={k}>{k}: {c?Math.round(100*c.hits/c.opportunities)+'% ('+c.opportunities+')':'—'}{target!==undefined?' / goal '+target+'%':''} </span>})}</div>}<div className="hole-cards">{cards.map((c,i)=><Face key={i+':'+(c??'hidden')} delay={animate?i*65:0} card={c} hidden={!c} highlight={!!c&&((winner===p.id&&!!combination?.hole.includes(c))||(p.id===hero&&(!!heroMade?.hole.includes(c)||!!draw?.hole.includes(c))))}/>)}</div>

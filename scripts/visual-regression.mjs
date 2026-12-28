@@ -11,7 +11,7 @@ try{
  await page.getByText('Settings',{exact:true}).first().click()
  await page.getByLabel('Continuous session').check()
  await page.getByRole('button',{name:'Deal hand',exact:true}).click()
- await page.getByLabel('Speed',{exact:true}).selectOption('0')
+ await page.locator('.playback-controls select').selectOption('0')
  const table=page.locator('.practice-main .practice-table')
  for(let hand=1;hand<=3;hand++){
  await table.locator('[data-hero="true"]').waitFor()
@@ -29,7 +29,7 @@ try{
  await showdown.getByLabel('Bot style').selectOption('Loose-passive')
  await showdown.getByLabel('Practice seed').fill('17')
  await showdown.getByRole('button',{name:'Deal hand',exact:true}).click()
- await showdown.getByLabel('Speed',{exact:true}).selectOption('200')
+ await showdown.locator('.playback-controls select').selectOption('200')
  const live=showdown.locator('.practice-main .practice-table')
  for(let i=0;i<30;i++){
  const done=live.locator('.practice-awards'),action=showdown.getByRole('group',{name:'Legal poker actions'}).getByRole('button',{name:/^(Check|Call)/})

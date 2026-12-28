@@ -24,7 +24,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  const started=performance.now()
  let proposals=0,total=0,squares=0,maxLog=-Infinity
  for(let i=0;i<trials;i++){
-  if(i>=64&&performance.now()-started>=budgetMs)break
+  if(i>=1&&performance.now()-started>=budgetMs)break
   if(Number.isFinite(budgetMs)&&i>=256&&i%64===0&&squares>0&&total*total/squares>=400&&rows.every(row=>2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares))<=state.bigBlind))break
   const batch=proposalBatch??adaptiveResponseBatch(initialBatch,proposals,squares?total*total/squares:0,future)
   proposals++

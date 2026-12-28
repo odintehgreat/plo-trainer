@@ -23,12 +23,13 @@ for(const count of [2,6,10]){
  }
  if(!fixture)throw Error('No turn fixture for '+count)
  const {hand,history}=fixture,view=publicEquityScenario(hand,config.heroId),evidence=publicActionInference(hand,view,history)
- for(const future of [false,true])for(const batch of [1,4]){
+ for(const future of [false,true])for(const batch of [1,4,undefined]){
+ const reference=responseEV(view,hand.betting,evidence,'Loose-passive',{},512,777,undefined,future,Infinity,1)
  const runs=[]
  for(const seed of [42,43,44]){
  const start=performance.now(),rows=responseEV(view,hand.betting,evidence,'Loose-passive',{},10000,seed,undefined,future,1000,batch)
- runs.push({ms:performance.now()-start,ess:rows[0].effectiveSamples,proposals:rows[0].proposals,ev:rows.map(r=>r.ev),margin:rows.map(r=>r.margin)})
+ runs.push({ms:performance.now()-start,ess:rows[0].effectiveSamples,proposals:rows[0].proposals,ev:rows.map(r=>r.ev),margin:rows.map(r=>r.margin),referenceGap:rows.map((r,i)=>r.ev-reference[i].ev)})
  }
- console.log(JSON.stringify({count,live:view.seats.length,observations:[...evidence.live,...evidence.folded].flat().length,future,batch,budgetMs:1000,runs}))
+ console.log(JSON.stringify({count,live:view.seats.length,observations:[...evidence.live,...evidence.folded].flat().length,future,batch:batch??'adaptive',budgetMs:1000,runs}))
  }
 }

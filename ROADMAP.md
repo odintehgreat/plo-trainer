@@ -324,3 +324,8 @@ M17.8/M14.7: timed future-street benchmark added; analyze measured results and t
 ## Adaptive allocation and settlement presentation
 
 M17.8/M14.7: validate adaptive ESS thresholds against timed benchmark results and compare adaptive versus fixed modes. M16.3/M16.5: validate settlement screenshots and add deterministic contested all-in animation fixtures.
+
+
+## Adaptive validation and staged showdown
+
+M17.8/M14.7: compare adaptive benchmark results and improve inner continuation cost. M16.3/M16.5: validate staged reveal and add deterministic side-pot fixtures and animation assertions.

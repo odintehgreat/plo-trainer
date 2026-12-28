@@ -7,3 +7,10 @@ export function winningCombination(hand:ManualHand,id:number){
  if(!seat)return null
  return bestMadeHand(seat.cards.filter((c):c is CardCode=>c!==null),hand.scenario.board.filter((c):c is CardCode=>c!==null))
 }
+
+/** Clockwise reveal order after dealer; folded hands never reveal. */
+export function showdownOrder(hand:ManualHand){
+ const players=hand.betting.players,index=players.findIndex(p=>p.id===hand.scenario.dealerId)
+ if(!hand.result||players.filter(p=>!p.folded).length<2)return []
+ return [...players.slice(index+1),...players.slice(0,index+1)].filter(p=>!p.folded&&p.id!==hand.scenario.heroId).map(p=>p.id)
+}
