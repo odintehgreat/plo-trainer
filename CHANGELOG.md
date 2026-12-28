@@ -247,3 +247,8 @@ Live practice now has a one-chip-step slider bounded by current legal additional
 ## Unified action comparison and richer range features
 
 Unified response simulation now includes check or call alongside legal aggressive sizes, using shared posterior proposals and common random numbers. Fold baseline is zero when facing a wager. Every candidate assumes hero folds to any subsequent opponent aggression in the current round and otherwise runs directly to showdown with side-pot settlement; no future betting. Approximate weighted sampling margins are displayed, not solver guarantees. Posterior range bars now include theoretical board nuts, direct straight completions, wraps (>8 available completion cards), ace-high flush draw proxy and conservative missed-turn-draw river proxy (river category below straight). Draws overlap categories; ace-high does not guarantee nut outs. Conditioning toggle provides comparison against uniform holdings. No browser validation yet.
+
+
+## Table-first interface refinement
+
+Live practice follows a table-first, progressive-disclosure design. Session settings, seeds, model assumptions, range diagnostics, response breakdowns, sensitivity and settlement details are collapsed by default; current action, legal controls, equity, modeled EV and material warnings remain visible. Removed generic instructional copy and restricted opponent prompts to the current street on the player's turn. This is a source-level UI cleanup; live browser/device review remains outstanding.

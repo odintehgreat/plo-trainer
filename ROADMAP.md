@@ -251,3 +251,8 @@ During play, offer candidate actions with assumptions and prompts about what opp
 ## Research boundaries
 
 Exact equity is distinct from strategic EV and equilibrium. Label assumptions, uncertainty, sampling error and approximations. Full ten-player PLO equilibrium solving is an aspirational research direction, not a promised capability; start with tractable subgames and benchmark against known results. Opponent archetypes are configurable models, not claims about actual people. Preserve browser-first operation where practical; evaluate infrastructure and costs before adding dependencies. Use simulated play for education, not live real-money assistance.
+
+
+## Table-first interface refinement
+
+M16.6/M17.6: Continue reducing visual noise; validate table-first layout on desktop and touch devices, then move compact actionable coaching nearer the betting controls.

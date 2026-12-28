@@ -1150,3 +1150,5 @@ p {
 .practice-hud{font-size:10px;line-height:1.3;display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:180px;margin:auto}.practice-hud span{white-space:normal}
 
 .bet-slider{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}.bet-slider input{width:100%;min-height:44px}.range-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:5px 0}.range-bucket-0{background:#8294a8}.range-bucket-1{background:#d5a44a}.range-bucket-2{background:#43a67b}
+
+.practice-toolbar,.hand-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}.practice-settings{flex:1}.practice-settings[open]{flex-basis:100%}.hand-strip{font-size:.85rem}.hand-strip details{margin-left:auto}.practice-coaching h3,.practice-coaching h4{margin:6px 0}.practice-coaching p{margin:6px 0}.practice-coaching details{margin:6px 0}.practice-coaching table{width:100%;font-variant-numeric:tabular-nums;font-size:.85rem}.practice-coaching td,.practice-coaching th{text-align:left;padding:4px}.practice-coaching .analysis-section{padding:8px}.practice-panel{padding:12px}.playback-controls{font-size:.85rem}
