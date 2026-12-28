@@ -145,6 +145,8 @@ Practice is now the default full-width workspace, with a separate Equity sandbox
 
 ## Graphical showdown and review (M16.5)
 
+**Current multiway pot presentation:** centralPots derives public swept amounts from total minus street contributions during play and uses authoritative award amounts after a hand ends, excluding winners until the staged reveal completes. Each displayed pot has a separate capped decorative chip pile and exact amount; award flights originate from that pile rather than the aggregate total label. The total pot label remains gross committed chips. Side-pot contribution tiers sharing identical eligible seats are merged before allocating odd chips, preventing folded contribution levels from artificially multiplying odd-chip awards. Historical saved settlements are shown as recorded.
+
 PracticeTable now displays settlement awards, final stacks, winning categories and selectable winning combinations (exactly two hole and three board cards). Multiple pot winners can be selected individually. Uncontested wins do not expose opponent cards or evaluate a winning combination. HandReview and CounterfactualBranch reuse the graphical table, with previous/next hero checkpoint navigation. Latest actions and pot changes pulse, newly dealt board cards animate, and the discussed opponent is outlined during hero decisions. Reduced-motion preferences disable these animations. Chip travel, separate all-in runout frames and detailed coach-driven card highlights remain pending.
 
 

@@ -1212,3 +1212,11 @@ p {
 }
 .wager-disc + .wager-disc {margin-bottom:-7px}
 .wager-amount {padding:4px 5px; border-radius:6px; background:#092d24df; text-shadow:0 1px 2px #071c15}
+
+/* Swept bets are represented once in the center; each award has its own origin. */
+.practice-table .practice-pot-piles {display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:6px;max-width:100%;margin-top:8px}
+.practice-table .practice-pot-pile {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;max-width:100%;padding:5px 6px;border-radius:8px;background:#0b3026b3;border:1px solid #b9d8ad38;color:#fff1d3;font-size:11px;text-align:center;overflow-wrap:anywhere}
+.practice-table .practice-pot-pile .wager-piles {min-height:21px;align-items:flex-end}
+.practice-table .practice-pot-pile strong {font-size:13px;font-variant-numeric:tabular-nums}
+.pot-pile-name {color:#c6dbc7;white-space:nowrap}
+.pot-pile-winners {color:#f3cd7e}

@@ -15,12 +15,18 @@ import type {BotMove} from '../engine/bots'
 import {wagerChipCount} from './wagerChips'
 import {tableSeatPlacement} from './tableLayout'
 import {collectedWagers,COLLECTION_MS} from './wagerCollection'
+import {centralPots} from './potPresentation'
 function Face({card,hidden=false,highlight=false,delay=0}:{card:CardCode|null;hidden?:boolean;highlight?:boolean;delay?:number}){
  const suit=card?.slice(-1) as CardSuit|undefined
  return <span className={'playing-card practice-card'+(hidden?' practice-back':!card?' card-empty':'')+(highlight?' practice-winning-card':'')} style={{animationDelay:delay+'ms'}} role="img" aria-label={hidden?'Hidden card':(card??'Undealt card')+(highlight?' · winning combination':'')}>{card&&!hidden&&suit?<span className={'card-face '+cardColor(suit,true)}><strong>{card.slice(0,-1)}</strong><span>{SUIT_SYMBOL[suit]}</span></span>:hidden?<span className="card-back-mark" aria-hidden="true">♦</span>:''}</span>
 }
+function ChipPiles({amount,bigBlind}:{amount:number;bigBlind:number}){
+ const count=wagerChipCount(amount,bigBlind)
+ return <span className="wager-piles" aria-hidden="true">{Array.from({length:Math.ceil(count/4)},(_,pile)=><span key={pile} className="wager-pile">{Array.from({length:Math.min(4,count-pile*4)},(_,i)=><i key={i} className="wager-disc"/>)}</span>)}</span>
+}
 export function PracticeTable({hand,history,manual,focusId,animate=false,onRevealComplete,hud,style='Balanced',overrides={}}:{hand:ManualHand;history:BotMove[];manual:boolean;focusId?:number;animate?:boolean;onRevealComplete?:()=>void;hud?:Record<number,HudRow>;style?:BotStyle;overrides?:BotOverrides}){
  const {scenario,betting}=hand
+ const piles=centralPots(hand)
  const boardCount=scenario.board.filter(Boolean).length
  const previous=useRef(boardCount)
  const [reveal,setReveal]=useState(boardCount)
@@ -105,13 +111,14 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  if(!result||!animate||(staged&&order.some(id=>!shown.includes(id)))||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const root=tableRef.current,potNode=root?.querySelector('.pot-label')
  if(!root||!potNode)return
- const origin=potNode.getBoundingClientRect(),bounds=root.getBoundingClientRect()
+ const bounds=root.getBoundingClientRect()
  const cleanup:(()=>void)[]=[]
  for(const [potIndex,award] of result.awards.entries())for(const id of award.winners){
  const target=root.querySelector('[data-seat-id="'+id+'"]');if(!target)continue
- const dest=target.getBoundingClientRect(),chip=document.createElement('span');chip.className='practice-travel-chip';chip.textContent='●';chip.setAttribute('aria-hidden','true');chip.style.left=(origin.left+origin.width/2-bounds.left)+'px';chip.style.top=(origin.top+origin.height/2-bounds.top)+'px';root.appendChild(chip)
+ const origin=(root.querySelector('[data-pot-index="'+potIndex+'"] .wager-piles')??potNode).getBoundingClientRect()
+ const dest=target.getBoundingClientRect(),chip=document.createElement('span');chip.className='practice-travel-chip wager-disc';chip.dataset.awardPot=String(potIndex);chip.dataset.awardSeat=String(id);chip.setAttribute('aria-hidden','true');chip.style.left=(origin.left+origin.width/2-bounds.left)+'px';chip.style.top=(origin.top+origin.height/2-bounds.top)+'px';root.appendChild(chip)
  if(typeof chip.animate!=='function'){chip.remove();continue}
- const a=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (dest.left+dest.width/2-origin.left-origin.width/2)+'px,'+(dest.top+dest.height/2-origin.top-origin.height/2)+'px)',opacity:0}],{duration:650,delay:COLLECTION_MS+potIndex*350,easing:'ease-out'});a.onfinish=()=>chip.remove();cleanup.push(()=>{a.cancel();chip.remove()})
+ const a=chip.animate([{transform:'translate(-50%,-50%)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1,offset:.1},{transform:'translate(-50%,-50%) translate('+(dest.left+dest.width/2-origin.left-origin.width/2)+'px,'+(dest.top+dest.height/2-origin.top-origin.height/2)+'px)',opacity:0}],{duration:650,delay:COLLECTION_MS+potIndex*350,easing:'ease-out',fill:'backwards'});a.onfinish=()=>chip.remove();cleanup.push(()=>{a.cancel();chip.remove()})
  }
  return ()=>cleanup.forEach(f=>f())
  },[result,animate,staged,order,shown])
@@ -130,9 +137,8 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const perimeter=[betting.players[index],...ordered]
  function wager(p:typeof betting.players[number]){
  if(hand.result||p.street<=0)return null
- const count=wagerChipCount(p.street,betting.bigBlind)
  return <div data-wager-id={p.id} className="inward-wager" role="img" aria-label={seatName(scenario,p.id)+" wager "+p.street+" chips"}>
- <span className="wager-piles" aria-hidden="true">{Array.from({length:Math.ceil(count/4)},(_,pile)=><span key={pile} className="wager-pile">{Array.from({length:Math.min(4,count-pile*4)},(_,i)=><i key={i} className="wager-disc"/>)}</span>)}</span>
+ <ChipPiles amount={p.street} bigBlind={betting.bigBlind}/>
  <span className="wager-amount">{p.street}</span>
  </div>
  }
@@ -153,7 +159,12 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  }
  return <section ref={tableRef} className={'table-section practice-table'+(animate?' practice-motion':'')+(result?' practice-settled':'')} data-seats={scenario.seats.length} aria-label="Live practice poker table"><div className="table-meta"><span>{scenario.seats.length}-PLAYER PLO</span><span>{delayed?'All-in runout':betting.street}</span></div><div className="felt-table"><div className="felt-inner">
  <div className="perimeter-seats">{ordered.map(seat)}</div>
- <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?paid?'HAND COMPLETE':'SHOWDOWN':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c)||!!draw?.board.includes(c))}/>)}</div><div className="pot-label">{result&&paid?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{result&&ready&&<div className="practice-awards">{result.awards.map((a,i)=><div key={i}>{i?'Side pot '+i:'Main pot'} · {a.amount} → {a.winners.map(id=>seatName(scenario,id)).join(', ')}</div>)}</div>}</div>
+ <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?paid?'HAND COMPLETE':'SHOWDOWN':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c)||!!draw?.board.includes(c))}/>)}</div><div className="pot-label" title="Total pot, including wagers still in front of players">{result&&paid?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{piles.length>0&&<div className={'practice-pot-piles'+(result&&ready?' practice-awards':'')} role="group" aria-label={paid?'Awarded pots':'Collected pots'}>
+ {piles.map((p,i)=><div className="practice-pot-pile" key={i} data-pot-index={i} data-pot-amount={p.amount} title={'Eligible: '+p.eligible.map(id=>seatName(scenario,id)).join(', ')}>
+ <span className="pot-pile-name">{i?'Side pot '+i:'Main pot'}</span>{!paid&&<ChipPiles amount={p.amount} bigBlind={betting.bigBlind}/>}<strong>{p.amount}</strong>
+ {result&&ready&&<span className="pot-pile-winners">→ {result.awards[i].winners.map(id=>seatName(scenario,id)).join(', ')}</span>}
+ </div>)}
+ </div>}</div>
  <div className="practice-hero-anchor">{seat(perimeter[0])}</div>
  </div></div>{!result&&!delayed&&boardCount>=3&&<button type="button" aria-pressed={showMade} onClick={()=>setShowMade(v=>!v)}>{showMade?'Hide':'Highlight'} current made hand {heroMade?'· '+heroMade.category:''}</button>}{!hand.result&&[3,4].includes(boardCount)&&<div className="control-row"><button type="button" aria-pressed={drawKind==='straight'} onClick={()=>setDrawKind(v=>v==='straight'?null:'straight')}>Straight draw</button><button type="button" aria-pressed={drawKind==='flush'} onClick={()=>setDrawKind(v=>v==='flush'?null:'flush')}>Flush draw</button>{drawKind&&<p>{draw?draw.label+' · '+draw.outs.length+' next-card completions (not guaranteed winning outs)':'No direct '+drawKind+' draw'}</p>}</div>}</section>
 }

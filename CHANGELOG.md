@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M16.5/M16.6/M5.7 — Multiway pot piles and settlement validation
+
+- Added graphical main/side-pot piles for swept chips, exact amounts and separate award origins. Total pot continues to include current-street wagers without drawing them twice. Winners remain unavailable until staged reveals, and paid piles clear.
+- Added deterministic legal five-seat all-in fixture: 20/18/10 chip pots pay three different players, four unmatched chips return, and the folded opponent stays hidden. Verified nine distinct tiers at ten seats. Fixed an odd-chip defect by merging adjacent contribution tiers with identical eligibility (folded contribution levels are not independent side pots); a tied 14-chip pot now splits 7/7 rather than 8/6.
+- Both browser engines passed prior responsive grid run 52378766229 and regression run 52378766102 passed. New browser fixture resumes a real saved checkpoint and checks animated/reduced-motion pot payout, exact stacks, privacy, and geometry at 390/1920px. Local 117 tests and production build passed; lint passed with existing warnings. New browser and deployment confirmation pending.
+
 ## 2026-12-28 — M16.6/M16.3 — Responsive seat grid and chip collection
 
 - Prior visual run 52377694744 failed in both Chromium and WebKit for 1920px layouts with 5, 7 and 8 seats due to wager overlap; the other matrix cases did not report failures. Replaced absolute elliptical placement with reserved clockwise grid cells for wider containers, scaled cards, and adjacent reserved wager rows on compact tables. The hero stays bottom-center; the dealer is indicated on the seat.

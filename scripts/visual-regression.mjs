@@ -1,6 +1,8 @@
 import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
+import {multiwayShowdown} from '../tests/fixtures/multiwayShowdown.ts'
+import {sessionKey} from '../src/engine/sessionArchive.ts'
 await mkdir('visual-results',{recursive:true})
 const engine=process.argv[2]==='webkit'?webkit:chromium
 const browser=await engine.launch({headless:true})
@@ -84,6 +86,47 @@ try{
    await flights.first().waitFor({state:'detached',timeout:5000})
    assert.equal(await table.locator('[data-wager-id]').count(),0)
    assert.equal(await flights.count(),0)
+  }finally{await page.close()}
+ }
+ // Load a real engine-produced checkpoint, then let the hero complete the
+ // all-in through the ordinary decision controls. No test-only app route.
+ for(const width of [390,1920])for(const motion of ['no-preference','reduce']){
+  const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:motion})
+  try{
+   const {session,completed,call}=multiwayShowdown()
+   await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:sessionKey,value:JSON.stringify(session)})
+   await page.goto('http://localhost:4173')
+   const table=page.locator('.practice-main .practice-table')
+   await table.waitFor()
+   const folded=table.locator('[data-seat-id="4"]')
+   const markers=table.locator('[data-pot-index]')
+   assert.equal(await table.locator('.practice-seat').count(),5)
+   assert.equal(await table.locator('.practice-seat:not([data-hero="true"]) [aria-label="Hidden card"]').count(),16)
+   assert.equal(await markers.count(),0)
+   await page.getByRole('group',{name:'Legal poker actions'}).getByRole('button',{name:new RegExp('^Call '+call)}).click()
+   if(motion==='no-preference'){
+    await table.locator('.board-label').filter({hasText:'ALL-IN RUNOUT'}).waitFor()
+    assert.equal(await folded.locator('[aria-label="Hidden card"]').count(),4)
+    assert.equal(await table.locator('.pot-pile-winners').count(),0)
+    assert.equal(await page.getByRole('button',{name:'Deal next hand',exact:true}).isVisible(),false)
+    const flights=table.locator('[data-award-pot]')
+    await flights.first().waitFor({state:'attached',timeout:10000})
+    const pairs=await flights.evaluateAll(nodes=>nodes.map(n=>[Number(n.dataset.awardPot),Number(n.dataset.awardSeat)]))
+    assert.deepEqual(pairs,[[0,1],[1,2],[2,5]],'Each pot pays its own winner')
+    assert.equal(await markers.locator('.wager-piles').count(),3,'Each pot displays its own chips before awards')
+    await table.screenshot({path:'visual-results/side-pots-flight-'+width+'.png'})
+   }
+   await table.locator('.board-label').filter({hasText:'HAND COMPLETE'}).waitFor({timeout:15000})
+   assert.deepEqual(await markers.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.potAmount))),[20,18,10])
+   assert.deepEqual(await table.locator('.pot-pile-winners').allTextContents(),['→ Player 1','→ Player 2','→ Hero'])
+   assert.equal(await markers.locator('.wager-piles').count(),0,'All paid piles clear')
+   assert.equal(await folded.locator('[aria-label="Hidden card"]').count(),4,'Folded cards remain private')
+   assert.equal(await table.locator('.practice-seat:not([data-seat-id="4"]) [aria-label="Hidden card"]').count(),0)
+   for(const p of completed.result.players)assert.equal(Number(await table.locator('[data-seat-id="'+p.id+'"] .seat-stack strong').textContent()),p.stack)
+   await page.getByRole('button',{name:'Deal next hand',exact:true}).waitFor()
+   const geometry=await table.locator('.practice-seat,.board-area').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}))
+   for(let i=0;i<geometry.length;i++){const a=geometry[i];assert.ok(a.x>=-2&&a.x+a.w<=width+2,'Side-pot layout overflow');for(let j=i+1;j<geometry.length;j++){const b=geometry[j];assert.ok(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<=2||Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<=2,'Side-pot presentation overlaps seat')}}
+   await table.screenshot({path:'visual-results/side-pots-'+width+'-'+motion+'.png'})
   }finally{await page.close()}
  }
  for(const width of [390,820,1440]){

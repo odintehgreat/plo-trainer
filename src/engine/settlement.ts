@@ -6,12 +6,18 @@ export interface SidePot {amount:number;eligible:number[]}
 export function sidePots(state:BettingState):SidePot[]{
  const levels=[...new Set(state.players.map(p=>p.total).filter(n=>n>0))].sort((a,b)=>a-b)
  let previous=0
- return levels.map(level=>{
+ const pots:SidePot[]=[]
+ for(const level of levels){
  const contributors=state.players.filter(p=>p.total>=level)
  const amount=(level-previous)*contributors.length
  previous=level
- return {amount,eligible:contributors.filter(p=>!p.folded).map(p=>p.id)}
- })
+ const eligible=contributors.filter(p=>!p.folded).map(p=>p.id)
+ // Folded contribution levels do not establish separate pots if eligibility is unchanged.
+ const prior=pots.at(-1)
+ if(prior&&prior.eligible.length===eligible.length&&prior.eligible.every((id,i)=>id===eligible[i]))prior.amount+=amount
+ else pots.push({amount,eligible})
+ }
+ return pots
 }
 export function settleHand(input:BettingState,scenario:Scenario){
  if(input.actorId!==null)throw Error('Betting is still active')

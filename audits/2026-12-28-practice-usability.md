@@ -8,3 +8,8 @@ Scope: React components and CSS, not rendered browser testing. Previous CI for d
 - Coaching: optional prediction before model feedback; no forced actual action.
 
 Outstanding: verify 2, 6 and 10 seats at 320, 390, 820 and 1440px; keyboard navigation, all-in runout, refresh, and reduced motion in a real browser. No claim of visual pass.
+
+## Follow-up: grid and multiway pots
+
+- GitHub Actions 52378766229 passed both Chromium and WebKit after the seat-grid change, covering the 2–10-seat matrix at 390/820/1440/1920px, wager geometry, collection, consecutive hands and seeded settlement. Previous run 52377694744 reported overlaps at 1920px with 5/7/8 seats.
+- The new fixture uses a legal seeded five-seat preflop checkpoint with one folded player and three separate pots, testing hidden cards, pot-specific awards, chip cleanup, final stacks, next-hand gating and geometry under normal and reduced motion at 390/1920px. Unit tests cover exact payout/refund/conservation and nine possible tiers with ten seats. New browser results remain pending; physical tablet testing is outstanding.
