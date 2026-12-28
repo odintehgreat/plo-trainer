@@ -53,6 +53,19 @@ try{
  assert.deepEqual(blinds.map(w=>w.amount),[1,2],'Exact blind contributions')
  assert.ok(blinds[0].chips<blinds[1].chips,'Big blind visually larger than small blind')
  const actions=page.getByRole('group',{name:'Legal poker actions'})
+ if(count===2){
+  const sizes=actions.getByRole('group',{name:'Quick pot sizing'})
+  const slider=actions.getByRole('slider',{name:'Bet or raise size'})
+  for(const [label,expected] of [['⅓ pot','3'],['½ pot','3'],['⅔ pot','4']]){
+   await sizes.getByRole('button',{name:label,exact:true}).click()
+   assert.equal(await slider.inputValue(),expected)
+  }
+  assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),'3','Size selection does not commit chips')
+  await page.getByLabel('Display amounts').selectOption('bb')
+  await sizes.getByRole('button',{name:'⅔ pot',exact:true}).click()
+  assert.equal(await slider.inputValue(),'4','BB display does not change raw sizing')
+  await page.getByLabel('Display amounts').selectOption('chips')
+ }
  await actions.getByRole('button',{name:'Pot / max',exact:true}).click()
  await actions.getByRole('button',{name:/^raise \d+$/i}).click()
  const afterRaise=await verifyWagers(table)
@@ -104,20 +117,32 @@ try{
    assert.equal(await table.locator('.practice-seat').count(),5)
    assert.equal(await table.locator('.practice-seat:not([data-hero="true"]) [aria-label="Hidden card"]').count(),16)
    assert.equal(await markers.count(),0)
+   if(motion==='no-preference')await table.evaluate(root=>{
+    // Record transient DOM insertions rather than racing the animation cleanup.
+    window.awardTrace={pairs:[],piles:0}
+    const capture=node=>{
+     if(node.nodeType!==1||!node.matches('[data-award-pot]'))return
+     const pair=[Number(node.dataset.awardPot),Number(node.dataset.awardSeat)]
+     if(!window.awardTrace.pairs.some(p=>p[0]===pair[0]&&p[1]===pair[1]))window.awardTrace.pairs.push(pair)
+     window.awardTrace.piles=Math.max(window.awardTrace.piles,root.querySelectorAll('[data-pot-index] .wager-piles').length)
+    }
+    new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)capture(node)}).observe(root,{childList:true,subtree:true})
+   })
    await page.getByRole('group',{name:'Legal poker actions'}).getByRole('button',{name:new RegExp('^Call '+call)}).click()
    if(motion==='no-preference'){
     await table.locator('.board-label').filter({hasText:'ALL-IN RUNOUT'}).waitFor()
     assert.equal(await folded.locator('[aria-label="Hidden card"]').count(),4)
     assert.equal(await table.locator('.pot-pile-winners').count(),0)
     assert.equal(await page.getByRole('button',{name:'Deal next hand',exact:true}).isVisible(),false)
-    const flights=table.locator('[data-award-pot]')
-    await flights.first().waitFor({state:'attached',timeout:10000})
-    const pairs=await flights.evaluateAll(nodes=>nodes.map(n=>[Number(n.dataset.awardPot),Number(n.dataset.awardSeat)]))
-    assert.deepEqual(pairs,[[0,1],[1,2],[2,5]],'Each pot pays its own winner')
-    assert.equal(await markers.locator('.wager-piles').count(),3,'Each pot displays its own chips before awards')
+    await page.waitForFunction(()=>window.awardTrace.pairs.length===3,{},{timeout:10000})
     await table.screenshot({path:'visual-results/side-pots-flight-'+width+'.png'})
    }
    await table.locator('.board-label').filter({hasText:'HAND COMPLETE'}).waitFor({timeout:15000})
+   if(motion==='no-preference'){
+    const trace=await page.evaluate(()=>window.awardTrace)
+    assert.deepEqual(trace.pairs.sort((a,b)=>a[0]-b[0]),[[0,1],[1,2],[2,5]],'Each pot pays its own winner')
+    assert.equal(trace.piles,3,'Each pot displays its own chips before awards')
+   }
    assert.deepEqual(await markers.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.potAmount))),[20,18,10])
    assert.deepEqual(await table.locator('.pot-pile-winners').allTextContents(),['→ Player 1','→ Player 2','→ Hero'])
    assert.equal(await markers.locator('.wager-piles').count(),0,'All paid piles clear')
@@ -169,6 +194,17 @@ try{
    assert.equal(await table.locator('[data-pot-eligible="true"]').count(),3)
    assert.equal(await table.locator('.practice-seat:not([data-hero="true"]) [aria-label="Hidden card"]').count(),8)
    await table.screenshot({path:'visual-results/capped-call-'+width+'.png'})
+   const sensitivity=page.getByText('Opponent sensitivity',{exact:true}).locator('..')
+   await sensitivity.locator(':scope > summary').click({timeout:30000})
+   await sensitivity.getByLabel('Opponent',{exact:true}).selectOption('2')
+   await sensitivity.locator('.sensitivity-result').waitFor({timeout:30000})
+   assert.equal(await sensitivity.locator('tbody tr').count(),2,'Call and fold remain matched across policies')
+   assert.ok((await sensitivity.locator('.sensitivity-result').textContent()).includes('gap change'))
+   assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),'70','Sensitivity is read-only')
+   await page.screenshot({path:'visual-results/sensitivity-'+width+'.png'})
+   await sensitivity.getByRole('button',{name:'Clear',exact:true}).click()
+   assert.equal(await sensitivity.locator('.sensitivity-result').count(),0)
+
   }finally{await page.close()}
  }
  for(const width of [390,820,1440]){

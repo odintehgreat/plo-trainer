@@ -1235,3 +1235,8 @@ p {
 .practice-toolbar>label select {max-width:120px}
 .practice-panel[data-amount-unit="bb"] .wager-amount {font-size:10px;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .practice-panel[data-amount-unit="bb"] .seat-stack {font-size:11px}
+
+.pot-sizing-presets{display:flex;flex:1 1 100%;gap:6px;flex-wrap:wrap}
+.practice-actions .pot-sizing-presets button{flex:1 1 auto;min-height:44px;padding:6px 10px;font-size:.84rem}
+.practice-actions .pot-sizing-presets button[aria-pressed=true]{border-color:#81cfa2;background:#355d47}
+.sensitivity-result{overflow-x:auto;margin-top:8px}.sensitivity-result table{width:100%;font-size:.82rem}.sensitivity-result td,.sensitivity-result th{padding:5px 4px;vertical-align:top}.sensitivity-result td small{display:block}

@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M11.5/M17.7/M16.2 — Paired sensitivity and quick sizing
+
+- On-demand opponent sensitivity now supports future streets or showdown-only, shares matched posterior proposals across one opponent's lower/current/higher fold-policy variants, and shows each candidate's EV, paired EV changes and fixed baseline top-two action gap with approximate sampling margins. Historical evidence remains fixed; not a forecast of real-world frequency changes or optimal strategy.
+- Added minimum, one-third, half, two-thirds and pot/max shortcuts, selecting legal additional-chip amounts without placing a wager. Handles call-before-raise arithmetic, short all-ins and BB display.
+- Added five unit tests covering paired weighting, policy bounds, seeded future-rollout comparison, legal pot fractions and stack caps. Local build, lint with existing warnings and 130 tests passed. Prior regression 52383656490 passed; Chromium layout passed but WebKit 52383656375 failed on a transient payout-node read. Changed the test to record actual insertion events before the call and added sizing/sensitivity browser coverage. New browser/deployment results pending.
+
 ## 2026-12-28 — M11.4/M17.6/M16.4 — Decision explanations and BB display
 
 - Candidate-action comparisons now explain the modeled EV gap through additive outcome contributions and relevant opponent-response contrasts, with explicit uncertainty and side-pot context. This is a descriptive simulation breakdown, not proof of optimal play or a causal sensitivity analysis.

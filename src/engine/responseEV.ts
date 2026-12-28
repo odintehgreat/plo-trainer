@@ -10,7 +10,8 @@ import {settleHand} from './settlement.ts'
 
 /** Current-round fold-to-aggression baseline followed by optional fixed-policy future streets.
  * Inputs must be public: hero cards only, plus action-time observations. */
-export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number,future=true,budgetMs=Infinity,proposalBatch?:number){
+export type ResponseTrial = {index:number;log:number;payoffs:number[]}
+export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number,future=true,budgetMs=Infinity,proposalBatch?:number,observe?:(trial:ResponseTrial)=>void){
  const hero=view.heroId,legal=actorLegal(state)
  const prepared=prepareEquity(view)
  if(!prepared.input||state.actorId!==hero||!legal)return []
@@ -39,6 +40,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   const completed={...view,board:deal.board,seats:view.seats.map((s,j)=>({...s,cards:deal.players[j]}))}
   const strengths=new Map(view.seats.map((s,j)=>[s.id,strength(deal.players[j],prepared.input!.board,true)]))
   const draws=new Map(view.seats.map(s=>[s.id,random()]))
+  const payoffs:number[]=[]
   for(const row of rows){
    const linesBySeat=new Map<number,ActionObservation[]>(view.seats.map((s,j)=>[s.id,[...(evidence.live[j]??[])]]))
    let next=playAction(state,hero,row.action,row.risk)
@@ -58,7 +60,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
     linesBySeat.get(id)?.push({action,board:prepared.input!.board,context,profile:profileFor(style,overrides,id)})
     next=playAction(next,id,action)
    }
-   if(raised){row.reraise+=w;row.branchEV.aggression-=w*row.risk;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;continue}
+   if(raised){row.reraise+=w;row.branchEV.aggression-=w*row.risk;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;if(observe)payoffs.push(-row.risk);continue}
    const uncontested=next.players.filter(p=>!p.folded).length===1
    if(uncontested)row.allFold+=w
    const baseline=settleHand({...returnUncalled(next),street:'River',actorId:null},completed)
@@ -68,8 +70,9 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
    const result=future&&next!==beforeFuture?settleHand({...returnUncalled(next),street:'River',actorId:null},completed):baseline
    row.futureDelta+=w*(result.players.find(p=>p.id===hero)!.stack-baseline.players.find(p=>p.id===hero)!.stack)
    const delta=result.players.find(p=>p.id===hero)!.stack-state.players.find(p=>p.id===hero)!.remaining
-   row.ev+=w*delta;row.ev2+=w*delta*delta
+   row.ev+=w*delta;row.ev2+=w*delta*delta;if(observe)payoffs.push(delta)
   }
+  observe?.({index:i,log,payoffs})
  }
  if(!total)throw Error('No supported response samples')
  return rows.map(row=>({...row,ev:row.ev/total,futureDelta:row.futureDelta/total,branchEV:{uncontested:row.branchEV.uncontested/total,contested:row.branchEV.contested/total,aggression:row.branchEV.aggression/total},margin:2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares)),allFold:row.allFold/total,reraise:row.reraise/total,proposals,elapsedMs:Number.isFinite(budgetMs)?performance.now()-started:0,effectiveSamples:total*total/squares,responses:row.responses.map(r=>({...r,fold:r.reached?r.fold/r.reached:0,call:r.reached?r.call/r.reached:0,raise:r.reached?r.raise/r.reached:0,reached:r.reached/total}))}))

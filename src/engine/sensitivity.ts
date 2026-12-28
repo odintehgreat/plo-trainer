@@ -1,15 +1,57 @@
-import {responseEV} from './responseEV.ts'
+import {responseEV,type ResponseTrial} from './responseEV.ts'
 import {profileFor} from './bots.ts'
-export function sensitivity(args:Parameters<typeof responseEV>,id:number){
- const [view,state,evidence,style,overrides]=args
- const base=profileFor(style,overrides,id)
- return [-.2,0,.2].map(delta=>{
- const fold=Math.max(0,Math.min(1,base.fold+delta))
- const weights=base.weights?{...base.weights,preFold:Math.max(0,Math.min(1,base.weights.preFold+delta)),flopFold:Math.max(0,Math.min(1,base.weights.flopFold+delta))}:undefined
- const rows=responseEV(view,state,evidence,style,{...overrides,[id]:{...base,fold,weights}},256,42,args[7],false)
- const options:{action:string;risk:number;ev:number;margin:number}[]=rows.map(r=>({action:r.action,risk:r.risk,ev:r.ev,margin:r.margin}))
- if(rows.some(r=>r.action==='call'))options.push({action:'fold',risk:0,ev:0,margin:0})
- options.sort((a,b)=>b.ev-a.ev)
- return {delta,fold,best:options[0],alternative:options[1],ess:rows[0]?.effectiveSamples??0}
+import type {BotProfile} from './actionPolicy.ts'
+import {responseBatch} from './samplingPolicy.ts'
+import type {ActionEstimate} from './actionRecommendation.ts'
+
+export function varyFoldPolicy(base:BotProfile,delta:number):BotProfile{
+ const shift=(n:number)=>Math.max(0,Math.min(1,n+delta))
+ return {...base,fold:shift(base.fold),weights:base.weights?{...base.weights,preFold:shift(base.weights.preFold),flopFold:shift(base.weights.flopFold)}:undefined}
+}
+
+/** Self-normalized importance-weighted paired difference and approximate two-SE margin.
+ * Same posterior proposals and weights are required, not independent-run margins. */
+export function pairedDifference(base:ResponseTrial[],variant:ResponseTrial[],value:(a:number[],b:number[])=>number){
+ if(!base.length||base.length!==variant.length)throw Error('Unmatched sensitivity proposals')
+ const maxLog=Math.max(...base.map(t=>t.log))
+ let total=0,squares=0,sum=0
+ const pairs=base.map((a,i)=>{
+  const b=variant[i]
+  if(a.index!==b.index||a.log!==b.log||a.payoffs.length!==b.payoffs.length)throw Error('Unmatched sensitivity proposals')
+  const w=Math.exp(a.log-maxLog),d=value(a.payoffs,b.payoffs)
+  total+=w;squares+=w*w;sum+=w*d
+  return {w,d}
  })
+ const mean=sum/total
+ return {mean,margin:2*Math.sqrt(pairs.reduce((n,{w,d})=>n+w*w*(d-mean)**2,0))/total,ess:total*total/squares}
+}
+
+export function sensitivity(args:Parameters<typeof responseEV>,id:number){
+ const [view,state,evidence,style,overrides,trials=256,seed=42,selected,future=true]=args
+ if(!view.seats.some(s=>s.id===id&&id!==view.heroId)||!state.players.some(p=>p.id===id&&!p.folded&&p.remaining>0))throw Error('Choose a live opponent with chips remaining')
+ const base=profileFor(style,overrides,id)
+ // Fixed proposal count and batch across variants. No wall-clock early stop:
+ // differing stopping points would invalidate the pairing.
+ const batch=responseBatch(view.seats.length,[...evidence.live,...evidence.folded].reduce((n,l)=>n+l.length,0))
+ const run=(delta:number)=>{
+  const samples:ResponseTrial[]=[]
+  const profile=delta===0?base:varyFoldPolicy(base,delta)
+  const rows=responseEV(view,state,evidence,style,{...overrides,[id]:profile},trials,seed,selected,future,Infinity,batch,t=>samples.push(t))
+  const options:ActionEstimate[]=rows.map(r=>({action:r.action,risk:r.risk,ev:r.ev,margin:r.margin,effectiveSamples:r.effectiveSamples}))
+  if(rows.some(r=>r.action==='call'))options.push({action:'fold',risk:0,ev:0,margin:0,effectiveSamples:Infinity})
+  return {delta,profile,options,samples}
+ }
+ const baseline=run(0)
+ if(!baseline.options.length)throw Error('No legal decision to compare')
+ const [first,second]=baseline.options.map((r,i)=>({...r,i})).sort((a,b)=>b.ev-a.ev)
+ const payoff=(values:number[],index:number)=>values[index]??0 // explicit zero-EV fold
+ const baseGap=second?first.ev-second.ev:0
+ const scenarios=[run(-.2),baseline,run(.2)].map(r=>{
+  const changes=r.options.map((option,i)=>({...option,change:pairedDifference(baseline.samples,r.samples,(a,b)=>payoff(b,i)-payoff(a,i))}))
+  const gap=second?pairedDifference(r.samples,r.samples,(_a,b)=>payoff(b,first.i)-payoff(b,second.i)):null
+  const gapChange=second?pairedDifference(baseline.samples,r.samples,(a,b)=>(payoff(b,first.i)-payoff(b,second.i))-(payoff(a,first.i)-payoff(a,second.i))):null
+  const best=[...changes].sort((a,b)=>b.ev-a.ev)[0]
+  return {delta:r.delta,fold:r.profile.fold,weights:r.profile.weights,options:changes,best,gap,gapChange,ess:changes[0].change.ess}
+ })
+ return {future,trials,seed,batch,first,second,baseGap,scenarios}
 }

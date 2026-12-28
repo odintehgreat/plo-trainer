@@ -20,3 +20,8 @@ Outstanding: verify 2, 6 and 10 seats at 320, 390, 820 and 1440px; keyboard navi
 
 - Capped-call and keyboard-pot-selection browser workflow 52381326005 passed in Chromium and WebKit; regression 52381326128 passed.
 - Added BB toggle checks at 390/1920px in the capped-call fixture: stack, total pot, eligible-pot projection, call price and EV convert while the underlying raw pot is unchanged; switching back restores chip labels. New browser CI pending. Local build and 125 tests passed; lint completed with existing warnings. Physical device testing remains outstanding.
+
+## Follow-up: sensitivity and sizing controls
+
+- Previous regression 52383656490 passed. In layout run 52383656375 Chromium passed; WebKit failed at the multiway animation assertion (no award nodes remained when read after waiting). The new observer starts before the call and records real award DOM insertions, rather than inspecting transient elements in a later query. It still asserts each pot/winner pair, pre-award piles and final settlement. This does not establish that the WebKit failure is fixed until rerun.
+- Added heads-up pot shortcut checks for raw slider values and no committed chips, including switching BB mode, across the viewport matrix. Capped-call fixture exercises the sensitivity panel with matched call/fold candidate rows and read-only ledger, plus clear control. Future rollout and weighting tested in engine fixtures; the river browser fixture does not exercise later streets. Local build, lint with existing warnings and 130 tests passed; latest browser CI and physical device verification pending.
