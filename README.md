@@ -163,3 +163,8 @@ Future hero equity now conditions independent live-opponent samples on initial p
 ## Budgeted simulation and comparative coaching
 
 Response simulation now checks an elapsed-time budget between complete joint proposals (minimum 64), preserving shared proposals across candidates. Default 600 maximum proposals / 1.8s soft budget; optional deep mode 2400 / 12s. Actual proposal counts, effective samples and elapsed response time are reported in details. Low ESS suppresses highlighting and offers refinement. Skip future betting when fewer than two live stacks can act. Corrected extreme sizing likelihood weights to match the existing sampler's actual bucket probabilities. Comparative coaching reports modeled chip advantage over the nearest evaluated alternative only when the existing conservative separation criterion passes. Time budgets exclude range calculation and may overrun a single expensive proposal; no measured device benchmark yet. Time-limited sample counts can vary by device.
+
+
+## Adaptive stopping and opponent sensitivity
+
+Adaptive response stopping checks every 64 proposals for at least 400 effective samples and margins within one big blind, in addition to the existing time cap. Fixed-count calls return zero timing metadata to preserve seeded equality; prior CI failure was solely nondeterministic elapsedMs (100/101 tests passed). Added optional per-opponent sensitivity sweep of fold policy weights ±0.2, with identical seeded proposals and historical evidence held fixed, using showdown-only EV and uncertainty labels. This is not a calibrated change in observed fold frequency. Actual device benchmarks and improved proposal distributions remain outstanding.

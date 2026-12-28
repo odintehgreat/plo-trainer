@@ -286,3 +286,8 @@ M17.7/M17.8: initial continuation action conditioning delivered; next benchmark 
 ## Budgeted simulation and comparative coaching
 
 M17.8/M15.7: soft response budgets, actual timing diagnostics and optional refinement delivered; next run representative device benchmarks and improve low-ESS sampling. M11.4: comparative EV gap delivered; causal sensitivity explanations remain.
+
+
+## Adaptive stopping and opponent sensitivity
+
+M17.8/M14.7: adaptive precision stopping delivered; next benchmark fixed-count versus budgeted runs and improve proposal distributions for low ESS. M11.4/M11.5: optional opponent sensitivity sweep delivered; extend to future streets and paired uncertainty.

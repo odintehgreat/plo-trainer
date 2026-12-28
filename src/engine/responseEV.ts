@@ -22,6 +22,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  let proposals=0,total=0,squares=0,maxLog=-Infinity
  for(let i=0;i<trials;i++){
   if(i>=64&&performance.now()-started>=budgetMs)break
+  if(Number.isFinite(budgetMs)&&i>=256&&i%64===0&&squares>0&&total*total/squares>=400&&rows.every(row=>2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares))<=state.bigBlind))break
   proposals++
   const deal=sample(),lines=[...evidence.live,...evidence.folded]
   let log=0
@@ -66,7 +67,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   }
  }
  if(!total)throw Error('No supported response samples')
- return rows.map(row=>({...row,ev:row.ev/total,futureDelta:row.futureDelta/total,margin:2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares)),allFold:row.allFold/total,reraise:row.reraise/total,proposals,elapsedMs:performance.now()-started,effectiveSamples:total*total/squares,responses:row.responses.map(r=>({...r,fold:r.reached?r.fold/r.reached:0,call:r.reached?r.call/r.reached:0,raise:r.reached?r.raise/r.reached:0,reached:r.reached/total}))}))
+ return rows.map(row=>({...row,ev:row.ev/total,futureDelta:row.futureDelta/total,margin:2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares)),allFold:row.allFold/total,reraise:row.reraise/total,proposals,elapsedMs:Number.isFinite(budgetMs)?performance.now()-started:0,effectiveSamples:total*total/squares,responses:row.responses.map(r=>({...r,fold:r.reached?r.fold/r.reached:0,call:r.reached?r.call/r.reached:0,raise:r.reached?r.raise/r.reached:0,reached:r.reached/total}))}))
 }
 
 /** Heuristic hero continuation and configured opponent policies, not optimized strategies. Each actor sees only its own cards and the street prefix. */
