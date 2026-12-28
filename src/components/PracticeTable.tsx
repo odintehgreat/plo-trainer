@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {findDraws} from '../engine/draws'
 import {bestMadeHand} from '../engine/madeHand'
 import {winningCombination} from '../engine/showdownView'
@@ -34,7 +34,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const displayHand=delayed?{...hand,result:undefined}:hand
  const heroMade=showMade&&!result?bestMadeHand(scenario.seats.find(s=>s.id===scenario.heroId)!.cards.filter((c):c is CardCode=>c!==null),scenario.board.slice(0,delayed?reveal:boardCount).filter((c):c is CardCode=>c!==null)):null
 
- const draws=drawKind&&!hand.result?findDraws(scenario.seats.find(s=>s.id===scenario.heroId)!.cards.filter((c):c is CardCode=>c!==null),scenario.board.filter((c):c is CardCode=>c!==null)): []
+ const draws=useMemo(()=>drawKind&&!hand.result?findDraws(scenario.seats.find(s=>s.id===scenario.heroId)!.cards.filter((c):c is CardCode=>c!==null),scenario.board.filter((c):c is CardCode=>c!==null)): [],[drawKind,hand.result,scenario])
  const draw=draws.find(d=>d.kind===drawKind)
  const [selectedWinner,setSelectedWinner]=useState<number|null>(null)
  const winners=[...new Set(result?.awards.flatMap(a=>a.winners)??[])]
@@ -47,6 +47,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  if(!root||!from||!to)return
  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),r=root.getBoundingClientRect(),chip=document.createElement('span')
  chip.className='practice-travel-chip';chip.setAttribute('aria-hidden','true');chip.textContent='●';chip.style.left=(a.left+a.width/2-r.left)+'px';chip.style.top=(a.top+a.height/2-r.top)+'px';root.appendChild(chip)
+ if(typeof chip.animate!=='function'){chip.remove();return}
  const animation=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px)',opacity:0}],{duration:400,easing:'ease-in'});animation.onfinish=()=>chip.remove();return ()=>{animation.cancel();chip.remove()}
  },[latest,animate])
  const hero=scenario.heroId

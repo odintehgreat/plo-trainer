@@ -15,7 +15,7 @@ Make practice feel like playing at a poker table with a coach, not operating a t
 - [ ] M16.3 — Visible action sequence (paced single-action playback, pause/step and instant mode implemented; action/pot pulses and card-deal animations implemented; seat-local chip motion and presentation-only staged all-in board reveal implemented; pot-directed chip animation and delayed settlement controls implemented; engine settlement remains atomic): show opponent actions one at a time with seat-local bet/call/raise/fold labels, chip contributions and street transitions; offer adjustable pacing and skip/fast-forward. Do not reveal private cards.
 - [ ] M16.4 — Contextual graphical coach (dedicated default practice workspace and adjacent coach implemented; last discussed opponent highlight implemented; optional hero made-hand highlight implemented; straight/flush draw highlights implemented): display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
 - [x] M16.5 — Graphical showdown and replay: reveal eligible hands, highlight winning two-hole/three-board combinations, show side-pot awards and stack changes; reuse the table for checkpoint review and alternative branches.
-- [ ] M16.6 — Usability pass (responsive seat wrapping, touch targets and keyboard focus implemented; device/browser validation pending): responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
+- [ ] M16.6 — Usability pass (responsive seat wrapping, touch targets and keyboard focus implemented; source-level overflow and accessibility audit completed; live device/browser validation pending): responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
 
 - [x] M16.7 — Continuous table play: carry settled stacks forward, rotate dealer, post blinds, optionally rebuy busted opponents or remove them; stop on hero bust. Session-local, explicit next-hand control.
 
@@ -175,7 +175,7 @@ Product priority: deliver a playable two-to-ten-seat training loop as soon as co
 
 During play, offer candidate actions with assumptions and prompts about what opponent actions might mean, including alternative explanations and uncertainty. Coach reasoning rather than simply prescribing moves.
 
-- [ ] M11.1 — Decision quizzes.
+- [x] M11.1 — Decision quizzes (optional think-first mode commits a candidate action and written reasoning before revealing the model; actual action remains independently selectable; longitudinal grading pending).
 - [ ] M11.2 — Action and sizing feedback (initial call/fold guidance and check/bet prompts implemented; multiway sizing sensitivity implemented; future-action and side-pot EV remain).
 - [ ] M11.3 — EV comparison.
 - [ ] M11.4 — Explain reasoning.

@@ -207,3 +207,8 @@ Local session snapshots store the active hand, RNG cursor, settings, checkpoints
 ## Graphical integration and session analytics (M16.9)
 
 Practice now animates chips from acting seat toward the pot using measured element positions. Multi-street terminal reveals delay next-hand, settlement and review controls until the table finishes its presentation; the engine still settles atomically. Optional straight/flush draw highlighting uses public hero cards and board only; completions are not guaranteed winning outs. Session analytics show retained-hand cumulative net chips, VPIP, PFR, postflop aggression factor and positional net results. Physical-device and browser validation remain outstanding.
+
+
+## Think-first coaching and usability (M11.1/M16.6)
+
+Optional Think first mode hides decision-coach calculations and interpretation prompts until the learner commits a legal candidate action and nonempty reasoning. The prediction is separate from the actual played action; learners can revise after feedback. Prediction state resets at each decision and is not persisted or graded. Source-level usability review added narrow-screen card sizing, wrapping, touch behavior, accessible quiz controls and an animation API fallback. Draw analysis is memoized for stable scenario inputs. Live browser and device validation remains outstanding.

@@ -1,3 +1,4 @@
+import {DecisionQuiz} from './DecisionQuiz'
 import {SessionAnalytics} from './SessionAnalytics'
 import {parseSession,sessionKey,sessionStats,type ArchivedHand,type SavedSession} from '../engine/sessionArchive'
 import {nextSessionConfig} from '../engine/session'
@@ -14,6 +15,7 @@ import {pot,type Action} from '../engine/betting'
 import {seatName,type Scenario} from '../engine/scenario'
 export function ManualHandPanel({scenario}:{scenario:Scenario}){
  const [saved]=useState(()=>{try{return parseSession(localStorage.getItem(sessionKey))}catch{return null}})
+ const [quiz,setQuiz]=useState(false)
  const [revealing,setRevealing]=useState(false)
  const [archive,setArchive]=useState<ArchivedHand[]>(saved?.archive??[])
  const [storageError,setStorageError]=useState('')
@@ -76,10 +78,10 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  {!manual&&<div className="control-row"><label>Opponent speed <select value={pace} onChange={e=>setPace(Number(e.target.value))}><option value={1200}>Slow</option><option value={650}>Normal</option><option value={200}>Fast</option><option value={0}>Instant</option></select></label><button type="button" onClick={()=>setPaused(v=>!v)}>{paused?'Resume':'Pause'}</button>{paused&&!hand.result&&actor!==hand.scenario.heroId&&<button type="button" onClick={()=>{try{const r=runBots(hand,style,random.current,1,overrides);continueBots(r.hand,[...history,...r.moves])}catch(e){setError(String(e))}}}>Next opponent action</button>}</div>}
  <p role="status" className="practice-event">{history.length?(()=>{const m=history[history.length-1];return m.street+' · '+seatName(hand.scenario,m.id)+' '+m.action+(m.amount?' '+m.amount:'')+(m.street!==state.street?' → '+state.street:'')})():'Blinds posted · cards dealt'}</p>
  {legal&&<div className="control-row practice-actions" role="group" aria-label="Legal poker actions"><button type="button" onClick={()=>act('fold')}>Fold</button><button type="button" onClick={()=>act(legal.check?'check':'call')}>{legal.check?'Check':'Call '+legal.call}</button>{legal.min!==null&&legal.max!==null&&<><label>Additional chips ({legal.min}–{legal.max}) <input type="number" min={legal.min} max={legal.max} value={amount} onChange={e=>setAmount(Number(e.target.value))}/></label><button type="button" disabled={!Number.isSafeInteger(amount)||amount<legal.min||amount>legal.max} onClick={()=>act(legal.aggressive,amount)}>{legal.aggressive}</button><button type="button" onClick={()=>setAmount(legal.min!)}>Min</button><button type="button" onClick={()=>setAmount(Math.round((legal.min!+legal.max!)/2))}>Mid</button><button type="button" onClick={()=>act(legal.aggressive,legal.max!)}>Pot / max</button></>}</div>}
- </div><aside className="practice-coaching"><h3>Table coach</h3>
- {odds&&<p>Call {odds.call} into {odds.pot}: {(odds.threshold*100).toFixed(1)}% immediate break-even equity assuming the whole pot is eligible and no further betting. Side pots and future action can change this.</p>}
- {lastOpponent&&!hand.result&&<p><strong>Think about {seatName(hand.scenario,lastOpponent.id)}’s {lastOpponent.action}:</strong> {opponentPrompt(lastOpponent)} These are possibilities, not inferred probabilities.</p>}
- {legal&&!manual&&actor===hand.scenario.heroId&&<DecisionCoach hand={hand} style={style} history={history} overrides={overrides}/>}
+ </div><aside className="practice-coaching"><h3>Table coach</h3><label><input type="checkbox" checked={quiz} onChange={e=>setQuiz(e.target.checked)}/> Think first mode</label>
+ {!quiz&&odds&&<p>Call {odds.call} into {odds.pot}: {(odds.threshold*100).toFixed(1)}% immediate break-even equity assuming the whole pot is eligible and no further betting. Side pots and future action can change this.</p>}
+ {!quiz&&lastOpponent&&!hand.result&&<p><strong>Think about {seatName(hand.scenario,lastOpponent.id)}’s {lastOpponent.action}:</strong> {opponentPrompt(lastOpponent)} These are possibilities, not inferred probabilities.</p>}
+ {legal&&!manual&&actor===hand.scenario.heroId&&(quiz?<DecisionQuiz key={handNumber+':'+history.length} hand={hand} amount={amount}><DecisionCoach hand={hand} style={style} history={history} overrides={overrides}/></DecisionQuiz>:<DecisionCoach hand={hand} style={style} history={history} overrides={overrides}/>)}
 
  {!legal&&!hand.result&&<p>Watch the opponents act. Coaching resumes on your turn.</p>}</aside></div>
  <details><summary>Action history ({history.length})</summary>{history.map((m,i)=><p key={i}>{m.street} · {seatName(hand.scenario,m.id)} · {m.action} {m.amount||''}</p>)}</details>
