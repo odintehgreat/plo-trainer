@@ -133,3 +133,8 @@ Unified response simulation now includes check or call alongside legal aggressiv
 ## Table-first interface refinement
 
 Live practice follows a table-first, progressive-disclosure design. Session settings, seeds, model assumptions, range diagnostics, response breakdowns, sensitivity and settlement details are collapsed by default; current action, legal controls, equity, modeled EV and material warnings remain visible. Removed generic instructional copy and restricted opponent prompts to the current street on the player's turn. This is a source-level UI cleanup; live browser/device review remains outstanding.
+
+
+## Action-control coaching and table polish
+
+Live betting buttons show modeled EV and approximate sampling margins for the current decision and selected size. A candidate is outlined only if its interval separates from every evaluated alternative and all effective sample counts are at least 200; this conservative heuristic is not a statistical proof. Estimates are keyed to decision and size, hidden in manual and think-first modes, and never execute actions. Table styling now uses a deeper felt, compact dark seats, chip markers for street contributions, stronger active-seat emphasis and compact action controls. Source-level changes only; device/browser review pending.

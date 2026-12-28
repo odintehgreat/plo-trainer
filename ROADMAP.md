@@ -256,3 +256,8 @@ Exact equity is distinct from strategic EV and equilibrium. Label assumptions, u
 ## Table-first interface refinement
 
 M16.6/M17.6: Continue reducing visual noise; validate table-first layout on desktop and touch devices, then move compact actionable coaching nearer the betting controls.
+
+
+## Action-control coaching and table polish
+
+M17.6/M16.6: Action-local EV and conservative highlighting delivered; validate live layout and interaction on desktop and touch. Next expand future-street decision modeling (M6.11/M17.7).
