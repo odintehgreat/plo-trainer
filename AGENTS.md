@@ -23,3 +23,12 @@ Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten p
 ## Documentation
 
 Keep ROADMAP.md focused on future ideas, ARCHITECTURE.md on the actual system, and CHANGELOG.md on meaningful delivered changes. Update them proportionately; do not create administrative work for its own sake.
+
+## Closing every implementation
+
+After completing any implementation, end the summary with two concise, actionable recommendations:
+
+- **Next roadmap item:** Consult the current ROADMAP.md and identify the most useful next incremental development item, including its milestone ID where applicable. In 1–2 plain-English sentences, explain how you would get started and what the first useful deliverable would be. Consider dependencies and actual project progress rather than blindly following numerical order.
+- **Might be nice to:** Suggest one worthwhile opportunity beyond the immediate roadmap step, drawing on what you learned during implementation. It may add functionality, improve architecture, refine UI/UX, address a bug, strengthen correctness, or improve performance. Briefly explain why it would be valuable and how you would approach it.
+
+Keep both recommendations specific, grounded in the current project, and free of unnecessary technical jargon. Favor genuinely useful ideas over filler, and do not turn these recommendations into approval gates or mandatory additional work.
