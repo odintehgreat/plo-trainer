@@ -29,3 +29,5 @@ Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm r
 See [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [CHANGELOG.md](CHANGELOG.md).
 
 Range builder composition charts show weighted rank presence, suitedness, pair structure and overlapping hand classes. Multiway equity supports up to ten seats, with explicit errors for incompatible ranges.
+
+The range builder also offers editable illustrative opening, calling and raising templates by position. These are teaching assumptions, not solver charts or measured action frequencies.

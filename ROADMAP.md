@@ -51,8 +51,8 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M4.2 — Builder (independent seat rules, reset controls and saved scenario persistence).
 - [x] M4.3 — Hand-class filters (AAxx, double-suited, rundown, Broadway-heavy and any hand; expandable).
 - [x] M4.4 — Percentage/weights (conditional combination coverage, total and average relative weight).
-- [ ] M4.5 — Positional ranges.
-- [ ] M4.6 — Opening/calling/raising ranges.
+- [x] M4.5 — Positional ranges (editable illustrative templates, mapped from current seat or manual position).
+- [x] M4.6 — Opening/calling/raising ranges (illustrative action-specific relative weights; betting history and calibrated inference remain future work).
 - [x] M4.7 — Hand vs range (weighted Monte Carlo, fixed and dead cards).
 - [x] M4.8 — Range vs range (independent weighted proposals conditioned on disjoint cards).
 - [x] M4.9 — Multiway card removal (joint rejection, uniform-range fast path, restrictive-first proposals, ten-seat and incompatible-range fixtures; very low acceptance remains a limitation).

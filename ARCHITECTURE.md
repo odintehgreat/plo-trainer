@@ -72,3 +72,7 @@ The intelligence worker enumerates strongest legal two-card combinations after e
 ## Multiway range sampling and composition
 
 Constant positive Any hand rules bypass enumeration and are completed uniformly after constrained seats. Identical enumeration inputs share a candidate list during sampler construction; constrained proposals are checked smallest-range-first for earlier collision rejection. The accepted joint distribution remains proportional to the product of weights. The proposal cap remains for rare/impossible assignments. Range preview computes weighted rank presence, exclusive suitedness/pair categories and overlapping class frequencies in its worker; these are marginal seat distributions conditional on known cards, not joint post-collision frequencies.
+
+## Positional and action templates
+
+`rangeTemplates.ts` maps table positions to five groups and produces fresh editable class-weight arrays for Open, Call and Raise. Templates are deliberately illustrative heuristics, not empirical action frequencies or equilibrium ranges. Applying a template replaces the selected seat's rules; saved scenarios persist the resulting weights, not a live link to the template. Position changes do not silently change applied rules. Betting-history inference remains future work.

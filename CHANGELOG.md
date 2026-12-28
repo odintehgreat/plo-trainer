@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M4.5/M4.6 positional and action ranges
+
+- Added five positional groups and three editable action templates, current-seat mapping, preview and explicit apply controls.
+- Verified the preceding five GitHub Actions runs succeeded. New regression fixtures added; latest CI pending.
+
 ## 2026-12-28 — M4.9/M4.10 multiway ranges and visualization
 
 - Added uniform-range fast path, shared candidate enumeration and restrictive-first collision checks, with ten-seat and incompatible-range regression fixtures.
