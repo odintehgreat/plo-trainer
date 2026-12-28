@@ -1,3 +1,4 @@
+import {continuationMove} from './continuationPolicy.ts'
 import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
 import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
 import {actionLikelihood,actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
@@ -62,7 +63,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  return rows.map(row=>({...row,ev:row.ev/total,futureDelta:row.futureDelta/total,margin:2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares)),allFold:row.allFold/total,reraise:row.reraise/total,effectiveSamples:total*total/squares,responses:row.responses.map(r=>({...r,fold:r.reached?r.fold/r.reached:0,call:r.reached?r.call/r.reached:0,raise:r.reached?r.raise/r.reached:0,reached:r.reached/total}))}))
 }
 
-/** Fixed continuation policy, not an optimized strategy. Each actor sees only its own cards and the street prefix. */
+/** Heuristic hero continuation and configured opponent policies, not optimized strategies. Each actor sees only its own cards and the street prefix. */
 export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,overrides:BotOverrides,strength=createStrengthEvaluator(),random=Math.random){
  let next=state
  for(let rounds=0;rounds<3&&next.street!=='River'&&next.players.filter(p=>!p.folded).length>1;rounds++){
@@ -75,7 +76,7 @@ export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,ov
  if(!legal)throw Error('Missing continuation action')
  const hole=deal.seats.find(s=>s.id===id)!.cards.filter(c=>c!==null)
  const value=strength(hole,board,true)
- const move=botMove(next,style,random,value,id===deal.heroId?profileFor('Balanced',{},id):profileFor(style,overrides,id))
+ const move=id===deal.heroId?continuationMove(next,hole,board,value):botMove(next,style,random,value,profileFor(style,overrides,id))
  next=playAction(next,id,move.action,move.amount)
  }
  }
