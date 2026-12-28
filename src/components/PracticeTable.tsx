@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
+import {bestMadeHand} from '../engine/madeHand'
 import {winningCombination} from '../engine/showdownView'
 import {cardColor,SUIT_SYMBOL,type CardCode,type CardSuit} from '../engine/cards'
 import {position,seatName} from '../engine/scenario'
@@ -10,8 +11,24 @@ function Face({card,hidden=false,highlight=false}:{card:CardCode|null;hidden?:bo
  const suit=card?.slice(-1) as CardSuit|undefined
  return <span className={'playing-card practice-card'+(hidden?' practice-back':!card?' card-empty':'')+(highlight?' practice-winning-card':'')} role="img" aria-label={hidden?'Hidden card':(card??'Undealt card')+(highlight?' · winning combination':'')}>{card&&!hidden&&suit?<span className={'card-face '+cardColor(suit,true)}><strong>{card.slice(0,-1)}</strong><span>{SUIT_SYMBOL[suit]}</span></span>:hidden?'◆':''}</span>
 }
-export function PracticeTable({hand,history,manual,focusId}:{hand:ManualHand;history:BotMove[];manual:boolean;focusId?:number}){
- const {scenario,betting,result}=hand
+export function PracticeTable({hand,history,manual,focusId,animate=false}:{hand:ManualHand;history:BotMove[];manual:boolean;focusId?:number;animate?:boolean}){
+ const {scenario,betting}=hand
+ const boardCount=scenario.board.filter(Boolean).length
+ const previous=useRef(boardCount)
+ const [reveal,setReveal]=useState(boardCount)
+ const [showMade,setShowMade]=useState(false)
+ useEffect(()=>{
+ const before=previous.current;previous.current=boardCount
+ if(!animate||!hand.result||boardCount-before<=1||window.matchMedia('(prefers-reduced-motion: reduce)').matches){const timer=window.setTimeout(()=>setReveal(boardCount),0);return ()=>window.clearTimeout(timer)}
+ const timers:number[]=[]
+ for(let n=Math.max(3,before);n<=boardCount;n++)timers.push(window.setTimeout(()=>setReveal(n),(n-Math.max(3,before)+1)*450))
+ return ()=>timers.forEach(window.clearTimeout)
+ },[boardCount,animate,hand.result])
+ const delayed=animate&&!!hand.result&&reveal<boardCount
+ const result=delayed?undefined:hand.result
+ const displayHand=delayed?{...hand,result:undefined}:hand
+ const heroMade=showMade&&!result?bestMadeHand(scenario.seats.find(s=>s.id===scenario.heroId)!.cards.filter((c):c is CardCode=>c!==null),scenario.board.slice(0,delayed?reveal:boardCount).filter((c):c is CardCode=>c!==null)):null
+
  const [selectedWinner,setSelectedWinner]=useState<number|null>(null)
  const winners=[...new Set(result?.awards.flatMap(a=>a.winners)??[])]
  const winner=winners.includes(selectedWinner??-1)?selectedWinner:winners[0]
@@ -26,18 +43,18 @@ export function PracticeTable({hand,history,manual,focusId}:{hand:ManualHand;his
  const last=history.filter(m=>m.id===p.id&&m.street===betting.street).at(-1)
  const won=winners.includes(p.id)
  const final=result?.players.find(q=>q.id===p.id)
- const cards=visiblePracticeCards(hand,p.id,manual)
+ const cards=visiblePracticeCards(displayHand,p.id,manual)
  return <div key={p.id} className={'practice-seat'+(active?' practice-active':'')+(p.folded?' practice-folded':'')+(won?' practice-winner':'')+(!result&&focusId===p.id?' practice-focus':'')} role="group" aria-label={seatName(scenario,p.id)+", "+position(scenario,p.id)+(active?", to act":"")+(p.folded?", folded":"")} aria-current={active?'true':undefined}>
  <div className="practice-seat-title"><strong>{seatName(scenario,p.id)}</strong> <span>{position(scenario,p.id)}</span>{p.id===scenario.dealerId&&<b className="practice-dealer" aria-label="Dealer">D</b>}</div>
- <div className="hole-cards">{cards.map((c,i)=><Face key={i} card={c} hidden={!c} highlight={!!c&&winner===p.id&&!!combination?.hole.includes(c)}/>)}</div>
+ <div className="hole-cards">{cards.map((c,i)=><Face key={i} card={c} hidden={!c} highlight={!!c&&((winner===p.id&&!!combination?.hole.includes(c))||(p.id===hero&&!!heroMade?.hole.includes(c)))}/>)}</div>
  <div>{final?.stack??p.remaining} chips · {p.folded?'Folded':active?'To act':p.remaining===0&&!result?'All-in':last?last.action+' '+(last.amount||''):''}</div>
  {won&&<button type="button" className="practice-winner-select" aria-pressed={winner===p.id} onClick={()=>setSelectedWinner(p.id)}>{winningCombination(hand,p.id)?.category??'Wins uncontested'} · {final?.payout} chips</button>}
- {latest?.id===p.id&&!result&&<span key={history.length} className="practice-action-flash">{latest.action} {latest.amount||''}</span>}
+ {latest?.id===p.id&&!result&&latest.amount>0&&<span key={'chip'+history.length} className="practice-chip-flight" aria-hidden="true">●</span>}{latest?.id===p.id&&!result&&<span key={history.length} className="practice-action-flash">{latest.action} {latest.amount||''}</span>}
  <div className="practice-contribution">{final?'Won '+final.payout:'In pot '+p.total}</div></div>
  }
- return <section className="table-section practice-table" data-seats={scenario.seats.length} aria-label="Live practice poker table"><div className="table-meta"><span>{scenario.seats.length}-PLAYER PLO</span><span>{betting.street}</span></div><div className="felt-table"><div className="felt-inner">
+ return <section className="table-section practice-table" data-seats={scenario.seats.length} aria-label="Live practice poker table"><div className="table-meta"><span>{scenario.seats.length}-PLAYER PLO</span><span>{delayed?'All-in runout':betting.street}</span></div><div className="felt-table"><div className="felt-inner">
  <div className="seat-band">{ordered.slice(0,split).map(seat)}</div>
- <div className="board-area"><div className="board-label">{result?'HAND COMPLETE':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+c} card={c} highlight={!!c&&!!combination?.board.includes(c)}/>)}</div><div className="pot-label">{result?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{result&&<div className="practice-awards">{result.awards.map((a,i)=><div key={i}>{i?'Side pot '+i:'Main pot'} · {a.amount} → {a.winners.map(id=>seatName(scenario,id)).join(', ')}</div>)}</div>}</div>
+ <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?'HAND COMPLETE':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c))}/>)}</div><div className="pot-label">{result?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{result&&<div className="practice-awards">{result.awards.map((a,i)=><div key={i}>{i?'Side pot '+i:'Main pot'} · {a.amount} → {a.winners.map(id=>seatName(scenario,id)).join(', ')}</div>)}</div>}</div>
  <div className="seat-band">{ordered.slice(split).map(seat)}</div><div className="seat-band practice-hero">{seat(betting.players[index])}</div>
- </div></div></section>
+ </div></div>{!result&&!delayed&&boardCount>=3&&<button type="button" aria-pressed={showMade} onClick={()=>setShowMade(v=>!v)}>{showMade?'Hide':'Highlight'} current made hand {heroMade?'· '+heroMade.category:''}</button>}</section>
 }

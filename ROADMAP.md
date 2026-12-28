@@ -12,14 +12,16 @@ Make practice feel like playing at a poker table with a coach, not operating a t
 
 - [x] M16.1 — Integrated graphical practice table: render the actual practice hand in a dedicated table, with 2–10 seats, hero cards, hidden opponent cards, community cards, dealer/position, stacks, pot, folded/all-in states and active-seat highlight. Replace the text-only primary practice display.
 - [x] M16.2 — Table-native controls: deal/redeal, fold/check/call, legal bet/raise sizing, pot/max and seed controls adjacent to the table. Keep the hero fixed near the bottom and adapt layout to tablet and mobile.
-- [ ] M16.3 — Visible action sequence (paced single-action playback, pause/step and instant mode implemented; action/pot pulses and card-deal animations implemented; animated chip travel and separate all-in runout frames pending): show opponent actions one at a time with seat-local bet/call/raise/fold labels, chip contributions and street transitions; offer adjustable pacing and skip/fast-forward. Do not reveal private cards.
-- [ ] M16.4 — Contextual graphical coach (dedicated default practice workspace and adjacent coach implemented; last discussed opponent highlight implemented; detailed coaching card highlights pending): display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
+- [ ] M16.3 — Visible action sequence (paced single-action playback, pause/step and instant mode implemented; action/pot pulses and card-deal animations implemented; seat-local chip motion and presentation-only staged all-in board reveal implemented; exact pot-directed trajectories and synchronized settlement controls pending): show opponent actions one at a time with seat-local bet/call/raise/fold labels, chip contributions and street transitions; offer adjustable pacing and skip/fast-forward. Do not reveal private cards.
+- [ ] M16.4 — Contextual graphical coach (dedicated default practice workspace and adjacent coach implemented; last discussed opponent highlight implemented; optional hero made-hand highlight implemented; draw-specific highlights pending): display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
 - [x] M16.5 — Graphical showdown and replay: reveal eligible hands, highlight winning two-hole/three-board combinations, show side-pot awards and stack changes; reuse the table for checkpoint review and alternative branches.
 - [ ] M16.6 — Usability pass (responsive seat wrapping, touch targets and keyboard focus implemented; device/browser validation pending): responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
 
 - [x] M16.7 — Continuous table play: carry settled stacks forward, rotate dealer, post blinds, optionally rebuy busted opponents or remove them; stop on hero bust. Session-local, explicit next-hand control.
 
-After M16.1–M16.7, resume side-pot-aware call EV (M2.7/M6.2) and optional decision quizzes (M11.1). Integrate improvements into the graphical experience rather than adding disconnected panels.
+- [x] M16.8 — Local session persistence and dashboard (initial): restore active hand and random cursor, retain up to 50 earlier hands with reviews, show net chips per seat across retained hands. Full history export and lifetime metrics pending.
+
+After M16.1–M16.8, resume side-pot-aware call EV (M2.7/M6.2) and optional decision quizzes (M11.1). Integrate improvements into the graphical experience rather than adding disconnected panels.
 
 ## Priority delivery path — playable coaching prototype
 

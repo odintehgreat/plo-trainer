@@ -197,3 +197,8 @@ PracticeTable now displays settlement awards, final stacks, winning categories a
 ## Continuous practice and usability (M16.6–M16.7)
 
 Continuous practice sessions carry settled stacks forward, rotate the dealer clockwise among surviving seats, and post blinds via beginHand. Busted opponents rebuy for a configurable amount (default 200) or leave when set to zero; hero bust or fewer than two seats stops continuation. Rebuys are tracked as added chips. Next hand is explicit to allow review; previous review is cleared on dealing. New session resets from table setup. Session state is in memory only. Responsive seat wrapping, larger touch targets, visible keyboard focus, accessible seat/card labels and min/mid sizing shortcuts improve usability. Browser/device validation remains pending.
+
+
+## Session persistence and visual feedback (M16.8)
+
+Local session snapshots store the active hand, RNG cursor, settings, checkpoints and up to 50 earlier completed hands. Reload resumes paused with the same random stream. Dashboard reports retained-hand net chips per seat excluding rebuys; archived hands support graphical review. Local storage is not encrypted and includes simulated private cards; storage failures are reported. Presentation adds seat-local chip motion, optional hero made-hand highlights, and staged terminal board reveal for multi-card jumps. The engine still settles atomically; outer settlement controls and history are not delayed, so the reveal is cosmetic rather than a synchronized runout state machine. Exact chip trajectories and draw-specific coaching highlights remain pending.

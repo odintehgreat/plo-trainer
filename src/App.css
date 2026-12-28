@@ -1137,3 +1137,8 @@ p {
 .practice-actions{display:flex;flex-wrap:wrap;gap:8px}
 .practice-actions button{flex:1 1 auto}
 @media(max-width:600px){.practice-table .practice-seat{flex-basis:calc(50% - 8px);min-width:0;max-width:160px}.practice-table .practice-card{width:24px;height:35px}.practice-table .practice-hero .practice-card,.practice-table .community-cards .practice-card{width:32px;height:46px}.practice-table .felt-inner{gap:10px}.practice-actions label{flex-basis:100%}.practice-panel .control-row{flex-wrap:wrap}.practice-coaching{overflow-x:auto}}
+
+.practice-seat{position:relative}
+.practice-chip-flight{position:absolute;left:50%;top:50%;color:#f2c56b;font-size:22px;pointer-events:none;animation:chip-flight .45s ease-in forwards}
+@keyframes chip-flight{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,65px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.practice-chip-flight{display:none}}
