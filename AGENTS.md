@@ -24,6 +24,8 @@ Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten p
 
 Keep ROADMAP.md focused on future ideas, ARCHITECTURE.md on the actual system, and CHANGELOG.md on meaningful delivered changes. Update them proportionately; do not create administrative work for its own sake.
 
+Keep AGENTS.md concise: target no more than 150 lines and enforce a hard maximum of 250 lines, including blank lines. Before exceeding the limit, consolidate redundant instructions or relocate project details to ARCHITECTURE.md, ROADMAP.md, CHANGELOG.md, design/ or audits/ as appropriate. Add permanent instructions only for recurring problems or genuinely important project-wide expectations; do not turn isolated mistakes into standing rules.
+
 ## Closing every implementation
 
 After completing any implementation, end the summary with two concise, actionable recommendations:
