@@ -8,6 +8,8 @@ Cancel or retry calculations, revisit cached results, and save named scenarios i
 
 Choose an educational preset or build your own. Select a seat to highlight its strongest legal made hand (two hole cards and three community cards).
 
+Board intelligence displays the theoretical nuts, known-card-aware player status and board texture. These describe the current street, not guaranteed showdown outcomes.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

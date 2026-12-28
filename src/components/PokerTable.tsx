@@ -1,4 +1,6 @@
-import { bestMadeHand } from '../engine/madeHand'
+import { useMemo } from 'react'
+import { boardNuts, boardTexture, nutStatus, opponentNuts } from '../engine/boardIntelligence'
+import { bestMadeHand, compareRanks } from '../engine/madeHand'
 import type { CardCode } from '../engine/cards'
 import { position, seatName, type CardTarget, type Scenario, type Seat } from '../engine/scenario'
 import { PlayingCard } from './PlayingCard'
@@ -17,6 +19,32 @@ export function PokerTable({ scenario, target, fourColor, selectedId, onTarget, 
   const knownBoard = board.filter((card): card is CardCode => card !== null)
   const made = seats.map(seat => bestMadeHand(seat.cards.filter((card): card is CardCode => card !== null), knownBoard))
   const selectedMade = made[seats.findIndex(seat => seat.id === selectedId)]
+  const intelligence = useMemo(() => {
+    const cards = board.filter((card): card is CardCode => card !== null)
+    if (cards.length < 3 || board.slice(0,cards.length).some(card=>card===null)) return null
+    const theoretical = boardNuts(cards)
+    if (!theoretical) return null
+    const bounds = seats.map(opponent => {
+      const fixed = opponent.cards.filter((card): card is CardCode => card !== null)
+      const blocked = [...(scenario.deadCards ?? []), ...seats.filter(other => other.id !== opponent.id).flatMap(other => other.cards.filter((card): card is CardCode => card !== null))]
+      return opponentNuts(cards, fixed, blocked)
+    })
+    const statuses = seats.map(seat => {
+      const hole = seat.cards.filter((card): card is CardCode => card !== null)
+      const hand = bestMadeHand(hole,cards)
+      if (!hand) return null
+      // Compare against each actual opponent's strongest possible completion, respecting their known cards.
+      // For a conservative blocker-aware bound, exclude all known cards outside that opponent's hand.
+      let strongest: ReturnType<typeof boardNuts> = null
+      for (let i=0;i<seats.length;i++) {
+        if(seats[i].id===seat.id) continue
+        const possible=bounds[i]
+        if(possible && (!strongest || compareRanks(possible.rank,strongest.rank)>0)) strongest=possible
+      }
+      return nutStatus(hand,theoretical,strongest)
+    })
+    return { theoretical, statuses, texture: boardTexture(cards) }
+  }, [board,seats,scenario.deadCards])
   const topCount = Math.ceil((seats.length - 1) / 2)
   const top = seats.slice(1, 1 + topCount)
   const bottom = [seats[0], ...seats.slice(1 + topCount).reverse()]
@@ -44,6 +72,7 @@ export function PokerTable({ scenario, target, fourColor, selectedId, onTarget, 
         <div className={`hand-badge${hero ? ' hero-hand-badge' : ''}`}>
           {made[index]?.category ?? (count === 0 ? 'Random hand' : count < 4 ? `${count}/4 known · rest random` : 'Known hand')}
         </div>
+        {intelligence?.statuses[index] && <div className="nut-status">{intelligence.statuses[index]}</div>}
       </div>
     )
   }
@@ -59,6 +88,7 @@ export function PokerTable({ scenario, target, fourColor, selectedId, onTarget, 
           <div className="seat-band">{top.map(renderSeat)}</div>
           <div className="board-area">
             <div className="board-label">COMMUNITY CARDS</div>
+            {intelligence && <div className="board-intelligence">{intelligence.texture.join(" · ")}<br />Board nuts: {intelligence.theoretical.category} ({intelligence.theoretical.hole.join(" ")})</div>}
             <div className="community-cards">
               {board.map((card, index) => (
                 <PlayingCard key={index} card={card} fourColor={fourColor}

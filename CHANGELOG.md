@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.2 nuts and M3.8 board texture
+
+- Added theoretical board nuts and opponent-specific maximum made-hand bounds respecting known cards and dead cards.
+- Added pairing, suit and straight-possibility texture labels and regression fixtures.
+- Previous M3.1 CI passed; new CI and browser performance verification pending.
+
 ## 2026-12-28 — M3.1 made hands and educational presets
 
 - Added independent legal five-card ranking, immediate made-hand categories and selected-seat card highlights.

@@ -1052,3 +1052,6 @@ p {
 }
 
 .playing-card.card-made-hand { outline: 2px solid #e6b85c; outline-offset: 2px; }
+
+.board-intelligence { font-size: 12px; color: #b9c9b9; text-align: center; margin: 5px 0; }
+.nut-status { font-size: 11px; color: #e6b85c; text-align: center; }

@@ -37,6 +37,10 @@ Dead cards are explicitly excluded from manual selection, random dealing and the
 
 `engine/madeHand.ts` independently ranks five-card combinations and enumerates exactly two hole and three board cards for fully known hands. PokerTable displays categories immediately and highlights one strongest combination for the selected seat; tied equivalent combinations use the first encountered. `engine/presets.ts` defines five editable educational starting scenarios. Neither feature changes the WASM equity calculation.
 
+## Board intelligence
+
+`engine/boardIntelligence.ts` enumerates legal two-hole/three-board combinations for the theoretical board nuts and each opponent's best possible current hand given fixed hole cards, dead cards and other assigned cards. These are current-street bounds, not future-runout guarantees. PokerTable memoizes results and distinguishes board nuts from blocker-dependent unbeatable or tied-best hands. Texture labels describe pairing, suit distribution and whether a made straight is possible by rank structure; they do not estimate strategic wetness or future draws.
+
 ## Calculation scope
 
 Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise the selected number of seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.
