@@ -17,6 +17,7 @@ export interface Scenario {
 }
 export type CardTarget = { type: 'hole'; seatId: number; index: number } | { type: 'board'; index: number } | { type: 'dead'; index: number }
 export interface EquityInput {
+  ranges?: (RangeRule[] | null)[]
   deadCards?: CardCode[]
   players: CardCode[][]
   board: CardCode[]
@@ -162,5 +163,6 @@ export function prepareEquity(scenario: Pick<Scenario, 'seats' | 'board' | 'dead
   if (players.some(hand => hand.length > 4)) {
     return { reason: 'A PLO hand cannot contain more than four cards.' }
   }
-  return { input: { players, board, ...(scenario.deadCards?.length ? { deadCards: scenario.deadCards } : {}) } }
+  const ranges = scenario.seats.map(seat => seat.range ?? null)
+  return { input: { players, board, ...(ranges.some(range=>range!==null)?{ranges}:{}), ...(scenario.deadCards?.length ? { deadCards: scenario.deadCards } : {}) } }
 }

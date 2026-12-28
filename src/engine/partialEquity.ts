@@ -1,3 +1,4 @@
+import { createWeightedCompletionSampler } from './rangeEquity.ts'
 import type { EquityResult } from 'pi-poker-eval'
 import { deck, type EquityInput } from './scenario.ts'
 
@@ -33,7 +34,7 @@ export function createCompletionSampler(input: EquityInput, seed: number) {
 
 export function calculatePartialEquity(input: EquityInput, seed: number, showdown: (completed: EquityInput) => EquityResult, trials = 30_000, onProgress?: (fraction: number) => void): EquityResult {
   if (!Number.isInteger(trials) || trials < 1) throw new Error('Invalid trial count.')
-  const sample = createCompletionSampler(input, seed)
+  const sample = input.ranges?.some(range=>range!==null) ? createWeightedCompletionSampler(input,seededRandom(seed)) : createCompletionSampler(input, seed)
   const first = showdown(sample())
   const interval = Math.max(1, Math.floor(trials / 100))
   const sums = first.players.map(player => ({ ...player }))

@@ -53,9 +53,9 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M4.4 — Percentage/weights (conditional combination coverage, total and average relative weight).
 - [ ] M4.5 — Positional ranges.
 - [ ] M4.6 — Opening/calling/raising ranges.
-- [ ] M4.7 — Hand vs range.
-- [ ] M4.8 — Range vs range.
-- [ ] M4.9 — Multiway card removal.
+- [x] M4.7 — Hand vs range (weighted Monte Carlo, fixed and dead cards).
+- [x] M4.8 — Range vs range (independent weighted proposals conditioned on disjoint cards).
+- [ ] M4.9 — Multiway card removal (joint rejection sampler supports multiple seats; efficiency and multiway validation remain).
 - [ ] M4.10 — Visualization.
 - [ ] M4.11 — Import/export (scenario JSON now preserves seat ranges; standalone range files remain).
 

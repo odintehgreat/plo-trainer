@@ -20,7 +20,7 @@ Nut blocker analysis counts strongest available two-card combinations removed by
 
 Starting-hand structure describes pairs, suitedness, connectivity, gaps and high cards. Equity remains directly below the table, with deeper analysis in expandable sections.
 
-The range builder lets each seat have independent class weights, conditional combination coverage and example hands. Save or export a scenario to preserve its ranges. Equity still uses known or uniform unknown hands until range integration.
+The range builder lets each seat have independent class weights, conditional combination coverage and example hands. Save or export a scenario to preserve its ranges. Custom ranges now affect simulated showdown equity, including hand versus range and range versus range. Conflicting or empty ranges report errors rather than reverting to uniform hands.
 
 ## Development
 

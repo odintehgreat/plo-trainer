@@ -50,7 +50,7 @@ export function useEquity(scenario: Scenario, trials: number) {
     calculating: !!input && !current?.result && !current?.error && !current?.cancelled,
     cancel: () => { worker.current?.terminate(); worker.current = null; setStatus({ key, cancelled: true }) },
     restart: () => { setStatus(null); setRetry(n => n + 1) },
-    unknownCount: input?.players.filter(hand => hand.length === 0).length ?? 0,
-    partialCount: input?.players.filter(hand => hand.length > 0 && hand.length < 4).length ?? 0,
+    unknownCount: input?.players.filter((hand,i) => hand.length === 0 && input.ranges?.[i]==null).length ?? 0,
+    partialCount: input?.players.filter((hand,i) => hand.length > 0 && hand.length < 4 && input.ranges?.[i]==null).length ?? 0,
   }
 }

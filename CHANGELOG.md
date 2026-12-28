@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M4.7/M4.8 range equity
+
+- Connected seat ranges to the equity worker and cache key, using collision-conditioned weighted Monte Carlo and uniform completion of unconstrained cards.
+- Added explicit empty/conflicting range errors and regression fixtures. Other intelligence tools remain card-only; previous CI passed, new CI pending.
+
 ## 2026-12-28 — M4.2 range builder and M4.4 coverage
 
 - Added independent seat range rules, scenario save/import/export validation, reset controls and conditional coverage percentages with weight summaries.

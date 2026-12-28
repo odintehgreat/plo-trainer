@@ -46,7 +46,7 @@ export function EquityPanel({ scenario, result, calculating, error, reason, unkn
               )
             })}
           </div>
-          <p className="equity-note">{result.equity.runouts.toLocaleString()} {result.equity.exact ? 'runouts' : 'samples'}{unknownCount > 0 ? ` · ${unknownCount} uniformly random ${unknownCount === 1 ? 'hand' : 'hands'}` : ''}{partialCount > 0 ? ` · ${partialCount} partially known ${partialCount === 1 ? 'hand' : 'hands'} (missing cards sampled uniformly)` : ''} · {cached ? "Cached result" : result.durationMs.toFixed(0) + " ms"}{result.equity.exact ? '' : ` · 95% per-player sampling bound ±${(100 * Math.sqrt(Math.log(40) / (2 * result.equity.runouts))).toFixed(2)} percentage points (conservative)`} · Equal pot shares; no betting or ranges modeled.</p>
+          <p className="equity-note">{result.equity.runouts.toLocaleString()} {result.equity.exact ? 'runouts' : 'samples'}{unknownCount > 0 ? ` · ${unknownCount} uniformly random ${unknownCount === 1 ? 'hand' : 'hands'}` : ''}{partialCount > 0 ? ` · ${partialCount} partially known ${partialCount === 1 ? 'hand' : 'hands'} (missing cards sampled uniformly)` : ''} · {cached ? "Cached result" : result.durationMs.toFixed(0) + " ms"}{result.equity.exact ? '' : ` · 95% per-player sampling bound ±${(100 * Math.sqrt(Math.log(40) / (2 * result.equity.runouts))).toFixed(2)} percentage points (conservative)`} · {scenario.seats.some(seat=>seat.range!==undefined)?'Weighted ranges conditioned on non-overlapping cards; uniform board completion.':'Uniform unknown cards.'} Equal pot shares; no betting modeled.</p>
         </> : null}
     </section>
   )
