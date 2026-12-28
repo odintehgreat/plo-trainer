@@ -6,6 +6,19 @@ A customizable four-card Pot-Limit Omaha laboratory, strategic simulator and int
 
 This is a living, ambitious roadmap, not a gated execution contract. Milestones may overlap, be reordered, split or discarded. Ordinary implementation is autonomous under AGENTS.md. Prefer useful vertical slices and proportionate validation. No dates or mandatory release gates are implied.
 
+## Immediate priority — graphical practice experience (M16)
+
+Make practice feel like playing at a poker table with a coach, not operating a text ledger. Reuse the existing card and table components and betting engine; preserve hidden information and the sandbox as a separate mode. Execute this sequence before further decision-math expansion.
+
+- [ ] M16.1 — Integrated graphical practice table: render the actual practice hand in a dedicated table, with 2–10 seats, hero cards, hidden opponent cards, community cards, dealer/position, stacks, pot, folded/all-in states and active-seat highlight. Replace the text-only primary practice display.
+- [ ] M16.2 — Table-native controls: deal/redeal, fold/check/call, legal bet/raise sizing, pot/max and seed controls adjacent to the table. Keep the hero fixed near the bottom and adapt layout to tablet and mobile.
+- [ ] M16.3 — Visible action sequence: show opponent actions one at a time with seat-local bet/call/raise/fold labels, chip contributions and street transitions; offer adjustable pacing and skip/fast-forward. Do not reveal private cards.
+- [ ] M16.4 — Contextual graphical coach: display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
+- [ ] M16.5 — Graphical showdown and replay: reveal eligible hands, highlight winning two-hole/three-board combinations, show side-pot awards and stack changes; reuse the table for checkpoint review and alternative branches.
+- [ ] M16.6 — Usability pass: responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
+
+After M16.1–M16.6, resume side-pot-aware call EV (M2.7/M6.2) and optional decision quizzes (M11.1). Integrate improvements into the graphical experience rather than adding disconnected panels.
+
 ## Priority delivery path — playable coaching prototype
 
 1. Finish core betting: M5.4–M5.8, including legal sizes, all-ins, settlement, action order and synchronized streets.
@@ -13,7 +26,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 3. Integrate M6.1–M6.2 and M11.2/M11.4/M11.5/M11.7: pot odds, simplified EV, candidate-action feedback and opponent-action interpretation prompts during play.
 4. Iterate on replay, profiles, range inference and deeper EV using actual prototype experience. The coach now conditions equity on modeled bot actions and supports counterfactual branches. Posterior hands now drive candidate-action response estimates and seeded practice is available. Next, improve side-pot-aware call EV (M2.7/M6.2), calibration and teaching feedback. Defer exhaustive M7–M9 modeling and advanced research until justified by prototype experience.
 
-The numbered milestones below remain a capability inventory, not execution order.
+The numbered milestones below remain a capability inventory, not execution order. M16 is the immediate priority.
 
 ## M1 — Multiway table and scenario customization
 
