@@ -8,7 +8,7 @@ export type BotStyle=typeof botStyles[number]
 export interface BotProfile {aggression:number;fold:number}
 export type BotOverrides=Record<number,BotProfile>
 export function profileFor(style:BotStyle,overrides:BotOverrides,id:number):BotProfile{return overrides[id]??botProfiles[style]}
-export interface BotMove {id:number;action:Action;amount:number;street:string;potBefore?:number}
+export interface BotMove {id:number;action:Action;amount:number;street:string;potBefore?:number;board?:CardCode[]}
 export function actorLegal(state:BettingState){
  if(state.actorId===null)return null
  const live=state.players.filter(p=>!p.folded)
@@ -34,8 +34,9 @@ export function runBots(hand:ManualHand,style:BotStyle,random=Math.random,limit=
  let current=hand
  while(!current.result&&current.betting.actorId!==null&&current.betting.actorId!==current.scenario.heroId&&moves.length<limit){
  const move=botMove(current.betting,style,random,ownStrength(current,current.betting.actorId),overrides[current.betting.actorId])
+ const beforeBoard=current.scenario.board.filter((c):c is CardCode=>c!==null)
  current=actHand(current,move.id,move.action,move.amount,random)
- moves.push(move)
+ moves.push({...move,board:beforeBoard})
  }
  return {hand:current,moves}
 }

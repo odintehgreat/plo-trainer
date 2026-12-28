@@ -116,9 +116,9 @@ The numbered milestones below remain a capability inventory, not execution order
 - [x] M8.1 — Profile priors (illustrative class-weight prior).
 - [x] M8.2 — Action updates (heuristic public-history class tilts).
 - [ ] M8.3 — Sizing likelihood (initial pot-relative size tilt implemented; calibrated likelihood remains).
-- [ ] M8.4 — Board updates.
-- [ ] M8.5 — Bluff/value distributions.
-- [ ] M8.6 — Multi-street history.
+- [ ] M8.4 — Board updates (public board snapshots and texture-aware narrative scores implemented; combination-level equity weighting pending).
+- [ ] M8.5 — Bluff/value distributions (relative value/draw/bluff narrative support implemented; calibrated distributions pending).
+- [x] M8.6 — Multi-street history (action-time board snapshots and sequential narrative updates).
 - [ ] M8.7 — Bayesian updates.
 - [ ] M8.8 — Uncertainty.
 - [ ] M8.9 — Showdown observations.
@@ -147,8 +147,8 @@ Product priority: deliver a playable two-to-ten-seat training loop as soon as co
 - [x] M10.3 — Stochastic legal decisions (own-hand and public-board heuristics; calibrated policies remain future work).
 - [x] M10.4 — Hidden cards (opponent cards concealed until eligible showdown; manual mode optional).
 - [ ] M10.5 — Adjustable table difficulty.
-- [ ] M10.6 — Replay.
-- [ ] M10.7 — Decision checkpoints.
+- [ ] M10.6 — Replay (hero decision snapshot navigation implemented; full action replay pending).
+- [x] M10.7 — Decision checkpoints (session-local hero snapshots).
 - [ ] M10.8 — Repeatable seeds.
 - [ ] M10.9 — Batch simulation.
 
@@ -163,7 +163,7 @@ During play, offer candidate actions with assumptions and prompts about what opp
 - [ ] M11.5 — Reveal assumptions.
 - [ ] M11.6 — Counterfactual branches.
 - [x] M11.7 — Hints (initial action-specific interpretation prompts; contextual hand-aware coaching remains).
-- [ ] M11.8 — Post-hand review.
+- [x] M11.8 — Post-hand review (recompute coaching at earlier hero decisions without later information; branching pending).
 - [ ] M11.9 — Misconception detection.
 
 ## M12 — Personalized learning

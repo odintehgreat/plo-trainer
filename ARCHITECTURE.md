@@ -112,3 +112,7 @@ AggressionCoach compares minimum, midpoint and maximum legal additional-chip siz
 ## Mixed tables and multiway sensitivity
 
 Per-seat session-local BotOverrides replace default aggression/fold parameters for bot policy and optional range inference. OpponentSetup locks configuration during active hands. Multiway EV enumerates up to 512 independent fold/call subsets, weighting each by assumed per-seat fold probabilities and caller-count equity. All-fold wins existing pot; called branches subtract additional risk and include matched contributions. Unequal effective-stack/side-pot cases are suppressed. Default caller-count equity is a rough power-law extrapolation, editable rather than a calibrated estimate; caller identity, correlated actions, reraises and future betting are omitted.
+
+## Board-aware line narratives and review
+
+BotMove records the public board before each action. lineEvidence accumulates relative value/draw/bluff narrative scores using street, paired/suited/connected texture, size and profile aggression. Scores are normalized relative support, not posterior probabilities, and do not alter combination-level equity weights. Hero checkpoints capture immutable pre-action hand state, earlier history, chosen action and profile configuration. HandReview navigates these checkpoints after settlement and reuses sanitized DecisionCoach; later cards and actions are excluded. Review is session-local, not full action replay or counterfactual simulation.

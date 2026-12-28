@@ -1,10 +1,10 @@
 import {useState} from 'react'
 import {AggressionCoach} from './AggressionCoach'
-import {inferredRange} from '../engine/inference'
+import {inferredRange,lineEvidence} from '../engine/inference'
 import {type BotStyle,type BotMove,type BotOverrides} from '../engine/bots'
 import {useEquity} from '../hooks/useEquity'
 import {publicEquityScenario,callEV} from '../engine/coaching'
-import {actorLegal} from '../engine/bots'
+import {actorLegal,profileFor} from '../engine/bots'
 import {pot} from '../engine/betting'
 import type {ManualHand} from '../engine/manualHand'
 export function DecisionCoach({hand,style,history,overrides}:{hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides}){
@@ -27,5 +27,6 @@ export function DecisionCoach({hand,style,history,overrides}:{hand:ManualHand;st
  <AggressionCoach hand={hand} equity={equity} style={style} overrides={overrides}/>
  </>}
  {infer&&<details><summary>Inferred class weights (additive)</summary>{scenario.seats.filter(s=>s.id!==id).map(s=><p key={s.id}>Seat {s.id}: {s.range?.map(r=>r.handClass+' '+r.weight).join(' · ')}</p>)}</details>}
+ <details><summary>Opponent line interpretation by street</summary>{scenario.seats.filter(s=>s.id!==id).map(s=><section key={s.id}><strong>Seat {s.id}</strong>{lineEvidence(history.filter(m=>m.id===s.id),profileFor(style,overrides,s.id)).map((e,i)=><p key={i}>{e.street} {e.action} · {e.texture} · relative support: value {e.value.toFixed(2)}, draw {e.draw.toFixed(2)}, bluff {e.bluff.toFixed(2)}</p>)}</section>)}<p>Illustrative narrative scores, not probabilities or board-conditioned equity weights. Draws on the river refer to earlier missed draws.</p></details>
  <p>Assumptions: only your cards and public board are known; opponents are uniform by default; optional range weights use archetype and public action history, not calibrated probabilities. Call EV assumes no further contributions, full equity realization and eligibility for the entire pot. This is a baseline, not optimal strategy.</p></section>
 }

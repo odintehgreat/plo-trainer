@@ -49,3 +49,5 @@ The live decision coach estimates equity without seeing opponent cards, compares
 Live coaching now offers heads-up bet/raise sensitivity, pure-bluff thresholds and optional action-weighted opponent ranges. Adjust hypothetical fold probability and called equity to explore assumptions; these are not solver recommendations.
 
 Configure individual opponents with archetypes and aggression/fold sliders. Multiway coaching compares legal sizes using adjustable independent response assumptions and equity by caller count; it is a sensitivity exercise, not a solver.
+
+Opponent line interpretation now shows texture-aware value/draw/bluff narrative scores across streets. After a hand, review earlier hero decisions with the original board, betting history and coaching assumptions. Narrative scores are not calibrated probabilities; full board-conditioned equity weighting remains future work.

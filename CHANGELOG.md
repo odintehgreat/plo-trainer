@@ -1,3 +1,8 @@
+## 2026-12-28 — Initial M8.4–M8.6 and M10.6/M10.7/M11.8
+
+- Recorded action-time public boards and added sequential texture-aware narrative support for value, draws and bluffs.
+- Added hero decision checkpoints and post-hand review with historical coaching. Added narrative regression fixture. Previous two CI runs passed; latest CI pending. Full combination-level inference and full replay remain unfinished.
+
 ## 2026-12-28 — M6.9/M6.10 and M7.10/M7.11
 
 - Added multiway fold/call subset EV, sizing comparison and editable caller-count equity assumptions.
