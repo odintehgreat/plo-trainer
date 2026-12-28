@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.1 made hands and educational presets
+
+- Added independent legal five-card ranking, immediate made-hand categories and selected-seat card highlights.
+- Added five editable educational presets and regression fixtures. CI and browser verification pending.
+
 ## 2026-12-28 — Card picker quality of life
 
 - Default to four-color cards and a blank two-player scenario; retain the example preset.

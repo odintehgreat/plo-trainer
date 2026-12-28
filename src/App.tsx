@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
 import { CardPicker } from './components/CardPicker'
 import { PokerTable } from './components/PokerTable'
@@ -57,8 +58,9 @@ function App() {
     setTarget(null)
   }
 
+  const [presetIndex, setPresetIndex] = useState(0)
   function loadPreset() {
-    setScenario(presetScenario())
+    setScenario(presets[presetIndex].create())
     setSelectedId(1)
     setTarget(null)
   }
@@ -81,7 +83,7 @@ function App() {
         <section className="main-panel">
           <div className="page-heading">
             <div><h1>Equity sandbox</h1><p>Build a table, choose cards and compare showdown equity.</p></div>
-            <button className="text-button" type="button" onClick={loadPreset}>Load preset</button>
+            <div><select aria-label="Educational preset" value={presetIndex} onChange={event => setPresetIndex(Number(event.target.value))}>{presets.map((preset,index)=><option key={preset.name} value={index}>{preset.name}</option>)}</select><button className="text-button" type="button" onClick={loadPreset}>Load preset</button><p>{presets[presetIndex].lesson}</p></div>
           </div>
           <section className="table-controls" aria-label="Table configuration">
             <div className="control-row">
@@ -109,7 +111,7 @@ function App() {
               <button className="text-button" type="button" disabled={boardCount === 0} onClick={() => { setScenario({ ...scenario, board: Array(5).fill(null) }); setTarget(null) }}>Clear board</button>
             </div>
           </section>
-          <PokerTable scenario={scenario} fourColor={fourColor} target={target} hands={equity.result?.hands} onTarget={chooseTarget} onSelectSeat={selectSeat} />
+          <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           <section className="table-controls" aria-label="Dead cards and calculation settings">
             <div className="control-row"><strong>Dead cards ({deadCards.length})</strong>
               {deadCards.map((card, index) => <button key={card} type="button" className="text-button" onClick={() => chooseTarget({ type: 'dead', index })}>{card}</button>)}

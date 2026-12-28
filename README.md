@@ -6,6 +6,8 @@ The app opens with a blank two-player scenario and four-color deck enabled. Load
 
 Cancel or retry calculations, revisit cached results, and save named scenarios in the local browser library. Partial/dead-card simulations show measured progress; native calculations show an indeterminate indicator. Saved scenarios do not sync between devices; export a selected scenario or the entire library as JSON and import on another device. Imports merge without replacing existing entries.
 
+Choose an educational preset or build your own. Select a seat to highlight its strongest legal made hand (two hole cards and three community cards).
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

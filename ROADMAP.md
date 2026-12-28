@@ -33,7 +33,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 
 ## M3 — Hand and board intelligence
 
-- [ ] M3.1 — Made hands.
+- [x] M3.1 — Made hands (legal five-card breakdown and selected-seat highlights).
 - [ ] M3.2 — Nuts.
 - [ ] M3.3 — Draws/wraps.
 - [ ] M3.4 — Nut draws.
@@ -155,7 +155,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 
 ## M12 — Personalized learning
 
-- [ ] M12.1 — Scenario library (named local snapshots and JSON portability implemented; curated training library remains).
+- [ ] M12.1 — Scenario library (named local snapshots, JSON portability and initial curated educational presets implemented; expanded curriculum remains).
 - [ ] M12.2 — Topic curriculum.
 - [ ] M12.3 — Difficulty progression.
 - [ ] M12.4 — Spaced practice.

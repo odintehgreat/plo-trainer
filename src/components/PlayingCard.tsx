@@ -7,6 +7,7 @@ interface PlayingCardProps {
   label: string
   onClick: () => void
   compact?: boolean
+  highlighted?: boolean
 }
 
 export function PlayingCard({
@@ -16,16 +17,18 @@ export function PlayingCard({
   label,
   onClick,
   compact = false,
+  highlighted = false,
 }: PlayingCardProps) {
   const rank = card?.slice(0, -1)
   const suit = card?.slice(-1) as CardSuit | undefined
 
   return (
     <button
-      className={`playing-card${compact ? ' card-compact' : ''}${selected ? ' card-selected' : ''}${card ? '' : ' card-empty'}`}
+      className={`playing-card${compact ? ' card-compact' : ''}${selected ? ' card-selected' : ''}${card ? '' : ' card-empty'}${highlighted ? ' card-made-hand' : ''}`}
       type="button"
       aria-label={card ? `${label}: ${rank}${SUIT_SYMBOL[suit!]}` : `${label}: empty`}
       aria-pressed={selected}
+      title={highlighted ? 'Used in selected player’s best made hand' : undefined}
       onClick={onClick}
     >
       {card && suit ? (

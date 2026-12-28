@@ -1050,3 +1050,5 @@ p {
   .picker-open .picker-card { height: 32px; }
   .app-shell:has(.picker-open) { padding-bottom: 72dvh; }
 }
+
+.playing-card.card-made-hand { outline: 2px solid #e6b85c; outline-offset: 2px; }

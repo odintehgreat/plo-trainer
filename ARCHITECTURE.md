@@ -33,6 +33,10 @@ Dead cards are explicitly excluded from manual selection, random dealing and the
 
 `engine/scenarioLibrary.ts` validates versioned local-storage entries; `components/ScenarioLibrary.tsx` saves named snapshots of scenario and quality, loads, duplicates and deletes them. Storage is browser-local, not synchronized; versioned JSON exports provide manual backups and sharing. Imports validate every entry and merge without overwriting existing IDs. Draft boards can be saved even before they are valid for equity calculation.
 
+## Made-hand intelligence
+
+`engine/madeHand.ts` independently ranks five-card combinations and enumerates exactly two hole and three board cards for fully known hands. PokerTable displays categories immediately and highlights one strongest combination for the selected seat; tied equivalent combinations use the first encountered. `engine/presets.ts` defines five editable educational starting scenarios. Neither feature changes the WASM equity calculation.
+
 ## Calculation scope
 
 Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise the selected number of seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.
