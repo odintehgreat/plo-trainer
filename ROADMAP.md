@@ -86,9 +86,9 @@ The numbered milestones below remain a capability inventory, not execution order
 
 - [x] M6.1 — Pot odds (immediate whole-pot break-even threshold; side-pot-adjusted and future-action analysis remain).
 - [x] M6.2 — Call/fold EV (uniform-opponent baseline, no future betting, side-pot warning).
-- [ ] M6.3 — Bet/raise EV.
-- [ ] M6.4 — Fold equity.
-- [ ] M6.5 — Bluff thresholds.
+- [x] M6.3 — Bet/raise EV (initial heads-up fold-or-call sensitivity model).
+- [x] M6.4 — Fold equity (user-specified fold probability; predictive modeling pending).
+- [x] M6.5 — Bluff thresholds (pure bluff break-even fold frequency).
 - [ ] M6.6 — SPR.
 - [ ] M6.7 — Implied odds.
 - [ ] M6.8 — Realization.
@@ -113,9 +113,9 @@ The numbered milestones below remain a capability inventory, not execution order
 
 ## M8 — Range inference
 
-- [ ] M8.1 — Profile priors.
-- [ ] M8.2 — Action updates.
-- [ ] M8.3 — Sizing likelihood.
+- [x] M8.1 — Profile priors (illustrative class-weight prior).
+- [x] M8.2 — Action updates (heuristic public-history class tilts).
+- [ ] M8.3 — Sizing likelihood (initial pot-relative size tilt implemented; calibrated likelihood remains).
 - [ ] M8.4 — Board updates.
 - [ ] M8.5 — Bluff/value distributions.
 - [ ] M8.6 — Multi-street history.
@@ -157,7 +157,7 @@ Product priority: deliver a playable two-to-ten-seat training loop as soon as co
 During play, offer candidate actions with assumptions and prompts about what opponent actions might mean, including alternative explanations and uncertainty. Coach reasoning rather than simply prescribing moves.
 
 - [ ] M11.1 — Decision quizzes.
-- [ ] M11.2 — Action and sizing feedback (initial call/fold guidance and check/bet prompts implemented; sizing EV remains).
+- [ ] M11.2 — Action and sizing feedback (initial call/fold guidance and check/bet prompts implemented; heads-up sizing sensitivity implemented; multiway and future-action EV remain).
 - [ ] M11.3 — EV comparison.
 - [ ] M11.4 — Explain reasoning.
 - [ ] M11.5 — Reveal assumptions.

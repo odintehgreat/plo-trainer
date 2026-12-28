@@ -45,3 +45,5 @@ Open **Play a practice hand (manual)** to deal a fresh hand using current table 
 **Play a practice hand** now defaults to hero-only play against randomized legal-action bots, with three aggression styles, concealed opponent cards, action history, immediate pot odds and opponent-action prompts. Manual mode remains available. Bots do not yet evaluate hand strength.
 
 The live decision coach estimates equity without seeing opponent cards, compares simplified call/fold EV, and explains assumptions. Tight/loose passive/aggressive bot archetypes now respond to their own cards and board texture. These are heuristic training opponents, not solver policies.
+
+Live coaching now offers heads-up bet/raise sensitivity, pure-bluff thresholds and optional action-weighted opponent ranges. Adjust hypothetical fold probability and called equity to explore assumptions; these are not solver recommendations.

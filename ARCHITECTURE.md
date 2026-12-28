@@ -104,3 +104,7 @@ The betting engine tracks current wager, last full raise, folded status and wage
 ## Active decision coaching and hand-aware bots
 
 DecisionCoach builds a sanitized equity scenario with only hero cards and public board, removes folded seats and samples uniform unknown live opponents in the existing equity worker. Call EV is equity × (pot + call) − call, relative to folding; guidance uses conservative sampling uncertainty and suppresses whole-pot EV when hero cannot match all contributions. Future action and action-conditioned ranges are not modeled. Bot profiles define aggression/fold parameters and use own-card preflop structure or made-hand category with board texture penalties; no other private holdings enter policy. These are illustrative heuristics, not calibrated strategies.
+
+## Aggression sensitivity and illustrative inference
+
+AggressionCoach compares minimum, midpoint and maximum legal additional-chip sizes for one live opponent. EV = F × pot + (1−F) × [E × (pot + risk + matched) − risk]. Fold probability and called equity are adjustable assumptions; no reraises or future betting. Stack mismatch suppresses estimates. Pure bluff threshold is risk/(pot+risk). Optional inferredRange maps public action history, pot-relative sizing and archetype to additive preflop class weights with a uniform floor; it does not use hidden cards or claim calibrated Bayesian posteriors. The existing weighted equity worker evaluates these ranges. Multiway aggression and board-conditioned inference remain future work.

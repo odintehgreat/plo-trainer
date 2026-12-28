@@ -5,7 +5,7 @@ import type {CardCode} from './cards.ts'
 import {actHand,type ManualHand} from './manualHand.ts'
 export const botStyles=['Passive','Balanced','Aggressive','Tight-passive','Loose-passive','Tight-aggressive','Loose-aggressive'] as const
 export type BotStyle=typeof botStyles[number]
-export interface BotMove {id:number;action:Action;amount:number;street:string}
+export interface BotMove {id:number;action:Action;amount:number;street:string;potBefore?:number}
 export function actorLegal(state:BettingState){
  if(state.actorId===null)return null
  const live=state.players.filter(p=>!p.folded)
@@ -24,7 +24,7 @@ export function botMove(state:BettingState,style:BotStyle,random=Math.random,str
  }else if(legal.check)action='check'
  else if(r>1-Math.max(0.02,Math.min(0.7,profile.fold+legal.call/(pot(state)+legal.call)-0.45*strength)))action='fold'
  else {action='call';amount=legal.call}
- return {id:state.actorId,action,amount,street:state.street}
+ return {id:state.actorId,action,amount,street:state.street,potBefore:pot(state)}
 }
 export function runBots(hand:ManualHand,style:BotStyle,random=Math.random,limit=100){
  const moves:BotMove[]=[]

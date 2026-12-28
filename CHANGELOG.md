@@ -1,3 +1,8 @@
+## 2026-12-28 — M6.3–M6.5 and initial M8.1–M8.3
+
+- Added heads-up aggression EV sensitivity and bluff thresholds, plus optional archetype/action/size-weighted ranges and visible assumptions.
+- Added mathematical and range validation fixtures. Prior latest CI passed after a failed intermediate run; new CI pending. Multiway response modeling and calibrated inference remain unfinished.
+
 ## 2026-12-28 — M6.2/M11.2 initial decision coach and M7.1/M7.2 archetypes
 
 - Added sanitized live equity, call/fold EV, sampling-aware guidance and explicit side-pot/future-action limitations.
