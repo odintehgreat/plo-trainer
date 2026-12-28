@@ -319,3 +319,8 @@ M17.8/M14.7: provisional sampling policy delivered; next benchmark dense action 
 ## Future-street benchmarks and cross-browser checks
 
 M17.8/M14.7: timed future-street benchmark added; analyze measured results and tune policy. M16.6: Chromium/WebKit geometry matrix added; validate results and add contested showdown coverage.
+
+
+## Adaptive allocation and settlement presentation
+
+M17.8/M14.7: validate adaptive ESS thresholds against timed benchmark results and compare adaptive versus fixed modes. M16.3/M16.5: validate settlement screenshots and add deterministic contested all-in animation fixtures.

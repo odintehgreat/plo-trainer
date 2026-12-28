@@ -29,7 +29,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const before=previous.current;previous.current=boardCount
  if(!animate||!hand.result||boardCount-before<=1||window.matchMedia('(prefers-reduced-motion: reduce)').matches){const timer=window.setTimeout(()=>{setReveal(boardCount);callback.current?.()},0);return ()=>window.clearTimeout(timer)}
  const timers:number[]=[]
- for(let n=Math.max(3,before);n<=boardCount;n++)timers.push(window.setTimeout(()=>{setReveal(n);if(n===boardCount)callback.current?.()},(n-Math.max(3,before)+1)*450))
+ for(let n=Math.max(3,before+1);n<=boardCount;n++)timers.push(window.setTimeout(()=>{setReveal(n);if(n===boardCount)callback.current?.()},(n-Math.max(3,before+1)+1)*450))
  return ()=>timers.forEach(window.clearTimeout)
  },[boardCount,animate,hand.result])
  const delayed=animate&&!!hand.result&&reveal<boardCount
@@ -44,6 +44,20 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const winner=winners.includes(selectedWinner??-1)?selectedWinner:winners[0]
  const combination=winner==null?null:winningCombination(hand,winner)
  const latest=history.at(-1)
+ useEffect(()=>{
+ if(!result||!animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const root=tableRef.current,potNode=root?.querySelector('.pot-label')
+ if(!root||!potNode)return
+ const origin=potNode.getBoundingClientRect(),bounds=root.getBoundingClientRect()
+ const cleanup:(()=>void)[]=[]
+ for(const id of new Set(result.awards.flatMap(a=>a.winners))){
+ const target=root.querySelector('[data-seat-id="'+id+'"]');if(!target)continue
+ const dest=target.getBoundingClientRect(),chip=document.createElement('span');chip.className='practice-travel-chip';chip.textContent='●';chip.setAttribute('aria-hidden','true');chip.style.left=(origin.left+origin.width/2-bounds.left)+'px';chip.style.top=(origin.top+origin.height/2-bounds.top)+'px';root.appendChild(chip)
+ if(typeof chip.animate!=='function'){chip.remove();continue}
+ const a=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (dest.left+dest.width/2-origin.left-origin.width/2)+'px,'+(dest.top+dest.height/2-origin.top-origin.height/2)+'px)',opacity:0}],{duration:650,easing:'ease-out'});a.onfinish=()=>chip.remove();cleanup.push(()=>{a.cancel();chip.remove()})
+ }
+ return ()=>cleanup.forEach(f=>f())
+ },[result,animate])
  useEffect(()=>{
  if(!animate||!latest?.amount||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const root=tableRef.current,from=root?.querySelector('[data-seat-id="'+latest.id+'"]'),to=root?.querySelector('[data-wager-id="'+latest.id+'"]')??root?.querySelector('.pot-label')

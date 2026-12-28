@@ -315,3 +315,8 @@ CI run 52374397335 measured batch 1 versus 4 at 800 raw deals: 2 seats 391.5/80.
 ## Future-street benchmarks and cross-browser checks
 
 Added turn-decision benchmarks generated through legal play with actual bot action observations, comparing batch 1/4 and showdown-only/future betting under a 1s soft budget across 2/6/10 configured seats and three seeds. Reports actual live count, evidence length, proposals, ESS, EV and margins; minimum proposal floor and early precision stopping mean actual wall times can differ. No new sampling threshold change before measurements. Visual workflow now runs Chromium and WebKit separately on Ubuntu 24.04, correcting prior install failure on Ubuntu 26.04 with pinned Playwright 1.56.1. Adds board/hero bounding-box non-overlap checks and separate screenshots. Showdown animation and physical iPad testing remain outstanding. Prior regression CI passed; prior visual workflow failed before browser launch.
+
+
+## Adaptive allocation and settlement presentation
+
+Response sampling now adapts batch size using prior ESS/proposal ratio after 64 proposals, preserving batch-mean importance correction and explicit fixed benchmark overrides. Thresholds .45/.85 are provisional; timed benchmark run 52374955986 had passed tests/lint/build but measurements were not yet accessible. Showdown runouts skip redundant already-visible street frames; pot-to-winner chip animations support multiple winners and reduced-motion preference. Browser script adds a seeded check/call settlement path and screenshot in both engines; contested showdown is not guaranteed and animation timing is not asserted. Latest browser results pending.

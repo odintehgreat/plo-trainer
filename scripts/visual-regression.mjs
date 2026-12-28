@@ -23,5 +23,22 @@ try{
  await page.getByRole('button',{name:'Deal next hand',exact:true}).click({timeout:30000})
  }
  await page.close()
+ const showdown=await browser.newPage({viewport:{width,height:1000},reducedMotion:'no-preference'})
+ await showdown.goto('http://localhost:4173')
+ await showdown.getByText('Settings',{exact:true}).first().click()
+ await showdown.getByLabel('Bot style').selectOption('Loose-passive')
+ await showdown.getByLabel('Practice seed').fill('17')
+ await showdown.getByRole('button',{name:'Deal hand',exact:true}).click()
+ await showdown.getByLabel('Speed',{exact:true}).selectOption('200')
+ const live=showdown.locator('.practice-main .practice-table')
+ for(let i=0;i<30;i++){
+ const done=live.locator('.practice-awards'),action=showdown.getByRole('group',{name:'Legal poker actions'}).getByRole('button',{name:/^(Check|Call)/})
+ await done.or(action).first().waitFor({timeout:30000})
+ if(await done.isVisible())break
+ await action.click()
+ }
+ await live.locator('.practice-awards').waitFor({timeout:30000})
+ await live.screenshot({path:'visual-results/'+width+'-settlement.png'})
+ await showdown.close()
  }
 }finally{await browser.close()}
