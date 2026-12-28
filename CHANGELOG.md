@@ -202,3 +202,8 @@ Continuous practice sessions carry settled stacks forward, rotate the dealer clo
 ## Session persistence and visual feedback (M16.8)
 
 Local session snapshots store the active hand, RNG cursor, settings, checkpoints and up to 50 earlier completed hands. Reload resumes paused with the same random stream. Dashboard reports retained-hand net chips per seat excluding rebuys; archived hands support graphical review. Local storage is not encrypted and includes simulated private cards; storage failures are reported. Presentation adds seat-local chip motion, optional hero made-hand highlights, and staged terminal board reveal for multi-card jumps. The engine still settles atomically; outer settlement controls and history are not delayed, so the reveal is cosmetic rather than a synchronized runout state machine. Exact chip trajectories and draw-specific coaching highlights remain pending.
+
+
+## Graphical integration and session analytics (M16.9)
+
+Practice now animates chips from acting seat toward the pot using measured element positions. Multi-street terminal reveals delay next-hand, settlement and review controls until the table finishes its presentation; the engine still settles atomically. Optional straight/flush draw highlighting uses public hero cards and board only; completions are not guaranteed winning outs. Session analytics show retained-hand cumulative net chips, VPIP, PFR, postflop aggression factor and positional net results. Physical-device and browser validation remain outstanding.

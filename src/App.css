@@ -1142,3 +1142,5 @@ p {
 .practice-chip-flight{position:absolute;left:50%;top:50%;color:#f2c56b;font-size:22px;pointer-events:none;animation:chip-flight .45s ease-in forwards}
 @keyframes chip-flight{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,65px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.practice-chip-flight{display:none}}
+
+.practice-table{position:relative}.practice-travel-chip{position:absolute;z-index:4;color:#f2c56b;font-size:24px;pointer-events:none}.session-analytics svg{width:100%;max-width:560px;display:block}.session-analytics table{width:100%;text-align:left}.session-analytics td,.session-analytics th{padding:6px}
