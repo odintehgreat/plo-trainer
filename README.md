@@ -18,6 +18,8 @@ The next-card matrix distinguishes ahead, tied, behind and uncertain outcomes, m
 
 Nut blocker analysis counts strongest available two-card combinations removed by the selected hand. River vulnerability shows exact lead retention, ties and losses when all opponents are known and the selected hand currently leads.
 
+Starting-hand structure describes pairs, suitedness, connectivity, gaps and high cards. Equity remains directly below the table, with deeper analysis in expandable sections.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

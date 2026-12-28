@@ -60,3 +60,7 @@ Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight ch
 ## Blockers and vulnerability
 
 The intelligence worker enumerates strongest legal two-card combinations after excluding other known/dead cards, then measures how many the selected hand removes. Individual blocker counts overlap; the combined count is a union, not a weighted four-card range probability. Vulnerability enumerates all remaining unordered board completions for a currently outright-leading fully known hand against fully known opponents, reporting final outright wins, ties and losses. It is omitted for unknown opponents and non-leading hands; it measures river outcomes rather than transient losses of lead.
+
+## Starting hand structure and analysis layout
+
+`engine/preflop.ts` describes fully known four-card hands using rank multiplicity, suit groups, ace-high flush potential, high-to-low rank gaps, rundown and wheel connectivity, distinct straight-compatible rank pairs and broadway counts. These are descriptive features rather than a strategic score. PreflopPanel is synchronous and independent of the board worker. App places equity directly below the table and groups additional analyses in native collapsible details sections, with starting-hand structure initially open preflop.

@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.11 starting-hand structure and analysis organization
+
+- Added descriptive preflop features and regression fixtures, completing the initial M3 milestone.
+- Moved equity directly below the table and organized deeper analyses into collapsible sections. Previous CI passed; new CI and browser layout validation pending.
+
 ## 2026-12-28 — M3.7 blockers and M3.9 vulnerability
 
 - Added nut-combination removal counts and exact river vulnerability against fully known opponents, with regression fixtures.

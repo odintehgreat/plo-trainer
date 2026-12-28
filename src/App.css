@@ -1063,3 +1063,8 @@ p {
 .runout-grid button[aria-pressed=true] { outline:2px solid white; }
 .runout-ahead { background:#236342; } .runout-tied { background:#756022; } .runout-behind { background:#873a3a; } .runout-uncertain { background:#435a78; } .runout-blocked { background:#303633; opacity:.45; }
 .runout-legend { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+
+.analysis-section { border:1px solid #46544b; border-radius:8px; margin:8px 0; padding:10px 12px; }
+.analysis-section > summary { cursor:pointer; font-weight:600; padding:4px 0; }
+.analysis-section > summary:focus-visible { outline:2px solid #e6b85c; }
+.analysis-section p { font-size:13px; line-height:1.5; }

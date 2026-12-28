@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
+import { PreflopPanel } from './components/PreflopPanel'
 import { RunoutMatrix } from './components/RunoutMatrix'
 import { CardPicker } from './components/CardPicker'
 import { PokerTable } from './components/PokerTable'
@@ -20,6 +21,7 @@ function App() {
   const equity = useEquity(scenario, trials)
   const deadCards = scenario.deadCards ?? []
   const assigned = assignedCards(scenario)
+  const selectedHole = scenario.seats.find(seat=>seat.id===selectedId)?.cards.filter((card):card is CardCode=>card!==null)??[]
   const selectedIndex = scenario.seats.findIndex(seat => seat.id === selectedId)
   const boardCount = scenario.board.filter(Boolean).length
   const selectedCard = target ? targetCard(scenario, target) : null
@@ -122,33 +124,35 @@ function App() {
             </div>
           </section>
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
+          <EquityPanel scenario={scenario} {...equity} />
+          {selectedHole.length===4 && <details className="analysis-section" open={boardCount===0}><summary>{seatName(scenario,selectedId)} · Starting hand structure</summary><PreflopPanel hole={selectedHole}/></details>}
           {analysis.pending && <p role="status">Analyzing hands and draws…</p>}
           {analysis.error && <p role="alert">{analysis.error}</p>}
-          {blockers && <section className="table-controls" aria-label="Blocker intelligence">
+          {blockers && <details className="analysis-section"><summary>Nut blockers</summary>
             <strong>Nut blockers · {blockers.category}</strong>
             <p>{blockers.removed} of {blockers.total} strongest possible two-card combinations blocked by the selected hand.</p>
             {blockers.cards.map(item=><p key={item.card}>{item.card}: blocks {item.count} combinations</p>)}
             <p>Other assigned and dead cards are excluded before measuring removal. Individual counts may overlap; two-card combinations are not four-card range frequencies.</p>
-          </section>}
-          {vulnerability && vulnerability.total>0 && <section className="table-controls" aria-label="Hand vulnerability">
+          </details>}
+          {vulnerability && vulnerability.total>0 && <details className="analysis-section"><summary>River vulnerability</summary>
             <strong>Current lead · river vulnerability</strong>
             <p>Retains outright lead: {(100*vulnerability.ahead/vulnerability.total).toFixed(1)}% · Ties: {(100*vulnerability.tied/vulnerability.total).toFixed(1)}% · Loses: {(100*vulnerability.behind/vulnerability.total).toFixed(1)}%</p>
             <p>Exact enumeration of {vulnerability.total} remaining board runouts against fully known opponents. A tie also ends the outright lead.</p>
-          </section>}
-          {!!analysis.result?.runouts.length && <RunoutMatrix key={JSON.stringify([scenario,selectedId])} runouts={analysis.result.runouts} onApply={card=>{setScenario(setCard(scenario,{type:'board',index:boardCount},card));setTarget(null)}} />}
-          {improvements.length>0 && <section className="table-controls" aria-label="Redraws and backdoors">
+          </details>}
+          {!!analysis.result?.runouts.length && <details className="analysis-section"><summary>Next-card outcome matrix</summary><RunoutMatrix key={JSON.stringify([scenario,selectedId])} runouts={analysis.result.runouts} onApply={card=>{setScenario(setCard(scenario,{type:'board',index:boardCount},card));setTarget(null)}} /></details>}
+          {improvements.length>0 && <details className="analysis-section"><summary>Redraws and backdoors</summary>
             <strong>{seatName(scenario,selectedId)} · Hand improvements</strong>
             {improvements.map(item=><p key={item.label}>{item.label}: {item.count}/{item.total} ({(100*item.count/item.total).toFixed(1)}%)</p>)}
             <p>Runner-runner counts unordered turn/river pairs where neither card alone reaches the target category. Improvements are not necessarily winning hands.</p>
-          </section>}
-          {draws.length>0 && <section className="table-controls" aria-label="Draw analysis">
+          </details>}
+          {draws.length>0 && <details className="analysis-section"><summary>Draw analysis</summary>
             <strong>{seatName(scenario,selectedId)} · Next-card draws</strong>
             <div className="control-row">{draws.map(draw=><button key={draw.kind} className="text-button" type="button" aria-pressed={activeDraw===draw.kind} onClick={()=>setActiveDraw(draw.kind)} onMouseEnter={()=>setActiveDraw(draw.kind)}>{draw.label} · {draw.outs.length}/{draw.availableCount} ({(100*draw.outs.length/draw.availableCount).toFixed(1)}%)</button>)}
             {draws.filter(draw=>draw.nutOuts.length>0).map(draw=><button key={`${draw.kind}-nut`} className="text-button" type="button" aria-pressed={activeDraw===`${draw.kind}-nut`} onClick={()=>setActiveDraw(draw.kind==='straight'?'straight-nut':'flush-nut')}>{draw.kind==='straight'?'Straight':'Flush'} completions to board nuts · {draw.nutOuts.length}/{draw.availableCount} ({(100*draw.nutOuts.length/draw.availableCount).toFixed(1)}%)</button>)}
             <button className="text-button" onClick={()=>setActiveDraw(null)}>Clear highlight</button></div>
             {highlightedDraw && <p>{highlightedDraw.label}: {highlightedOuts?.join(' ')}. {(['ahead','tied','behind','uncertain'] as const).map(outcome=>outcome+': '+(analysis.result?.runouts.filter(r=>highlightedOuts?.includes(r.card)&&r.outcome===outcome).length??0)).join(' · ')}. Highlighted cards show contributing combinations and available completions.</p>}
             <p>Next-card probabilities assume uniform unknown cards. Nut completions make the theoretical board nuts on the next street, not necessarily at showdown. Draws can overlap; known cards and dead cards are excluded.</p>
-          </section>}
+          </details>}
           <section className="table-controls" aria-label="Dead cards and calculation settings">
             <div className="control-row"><strong>Dead cards ({deadCards.length})</strong>
               {deadCards.map((card, index) => <button key={card} type="button" className="text-button" onClick={() => chooseTarget({ type: 'dead', index })}>{card}</button>)}
@@ -157,7 +161,6 @@ function App() {
             </div>
             <div className="control-row"><label className="seat-select">Simulation quality <select value={trials} onChange={event => setTrials(Number(event.target.value))}><option value={5000}>Fast · 5,000</option><option value={30000}>Standard · 30,000</option><option value={100000}>High precision · 100,000</option></select></label></div>
           </section>
-          <EquityPanel scenario={scenario} {...equity} />
           <ScenarioLibrary scenario={scenario} trials={trials} onLoad={entry => { setScenario(entry.scenario); setTrials(entry.trials); setSelectedId(entry.scenario.heroId); setTarget(null) }} />
         </section>
         <aside className={`sidebar${target ? ' picker-open' : ''}`} aria-label="Card selection">

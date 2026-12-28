@@ -43,7 +43,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M3.8 — Board texture (pairing, suit distribution and straight possibility).
 - [x] M3.9 — Vulnerability (exact river lead retention, ties and losses against fully known opponents; unknown-range analysis deferred).
 - [x] M3.10 — Runout visualization (interactive next-card matrix; two-card visualization remains an extension).
-- [ ] M3.11 — Preflop structure.
+- [x] M3.11 — Preflop structure (rank patterns, suit groups, gaps, rundown/wheel connectivity and broadway counts).
 
 ## M4 — Ranges
 
