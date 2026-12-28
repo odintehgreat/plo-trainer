@@ -3,6 +3,7 @@ import type { EquityInput } from './scenario'
 
 export interface EquityWorkerRequest extends EquityInput {
   id: number
+  trials: number
 }
 
 export interface EquityWorkerResponse {
@@ -10,6 +11,7 @@ export interface EquityWorkerResponse {
   ready?: boolean
   result?: {
     equity: EquityResult
+    durationMs: number
     hands: (EvaluatedHand | null)[]
   }
   error?: string

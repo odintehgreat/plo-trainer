@@ -23,10 +23,14 @@ tests/          Scenario and evaluator regression fixtures
 - `components/` renders cards, the configurable table, and per-player equity results. It does not calculate poker results.
 - `App.tsx` composes the workspace and applies user-initiated scenario edits. CSS arranges seats in two bands with the board between them, wrapping on narrower screens; mobile card selection uses a bottom panel.
 
-- `engine/partialEquity.ts` uses seeded sampling without replacement across all hands and board, then aggregates exact completed-board showdowns. Partial-hand requests use 30,000 samples even when exact enumeration might be possible.
+- `engine/partialEquity.ts` uses seeded sampling without replacement across all hands and board, then aggregates exact completed-board showdowns. Partial-hand requests use the selected sample count even when exact enumeration might be possible.
+
+## Dead cards and simulation quality
+
+Dead cards are explicitly excluded from manual selection, random dealing and the shared completion sampler. Reserve enough cards for four per seat and five community cards. Dead-card scenarios use the same sampled-showdown path as partial hands; exact enumeration is not yet implemented for those scenarios. Fast, Standard and High precision request 5,000, 30,000 and 100,000 samples respectively; native exact calculations remain exact. Worker results include calculation duration and the UI reports a conservative per-player 95% Hoeffding sampling bound (not model uncertainty).
 
 ## Calculation scope
 
-Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise 30,000 seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.
+Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise the selected number of seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.
 
 Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight checks. GitHub Actions runs these checks on pushes and pull requests. The app remains browser-only and hosted through Cloudflare Pages.

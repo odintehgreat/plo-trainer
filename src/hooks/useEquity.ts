@@ -5,9 +5,9 @@ import type { EquityWorkerRequest, EquityWorkerResponse } from '../engine/worker
 type Pending = { input: EquityInput; message: EquityWorkerRequest }
 type Completed = { input: EquityInput; response: EquityWorkerResponse }
 
-export function useEquity(scenario: Scenario) {
-  const { seats, board } = scenario
-  const preparation = useMemo(() => prepareEquity({ seats, board }), [seats, board])
+export function useEquity(scenario: Scenario, trials: number) {
+  const { seats, board, deadCards } = scenario
+  const preparation = useMemo(() => prepareEquity({ seats, board, deadCards }), [seats, board, deadCards, trials])
   const input = preparation.input
   const worker = useRef<Worker | null>(null)
   const ready = useRef(false)
@@ -56,7 +56,7 @@ export function useEquity(scenario: Scenario) {
 
   useEffect(() => {
     const newId = ++id.current
-    pending.current = input ? { input, message: { id: newId, ...input } } : null
+    pending.current = input ? { input, message: { id: newId, ...input, trials } } : null
     dispatchLatest()
   }, [input])
 

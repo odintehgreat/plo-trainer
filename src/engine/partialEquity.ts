@@ -12,8 +12,9 @@ export function seededRandom(seed: number) {
 }
 
 export function createCompletionSampler(input: EquityInput, seed: number) {
-  const blocked = [...input.players.flat(), ...input.board]
+  const blocked = [...input.players.flat(), ...input.board, ...(input.deadCards ?? [])]
   const available = deck.filter(card => !blocked.includes(card))
+  if (available.length < input.players.reduce((n, hand) => n + 4 - hand.length, 5 - input.board.length)) throw new Error('Not enough available cards.')
   const random = seededRandom(seed)
   return (): EquityInput => {
     const pool = [...available]

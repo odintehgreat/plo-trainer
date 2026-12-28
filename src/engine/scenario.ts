@@ -9,10 +9,12 @@ export interface Scenario {
   seats: Seat[]
   heroId: number
   dealerId: number
+  deadCards?: CardCode[]
   board: CardSlot[]
 }
-export type CardTarget = { type: 'hole'; seatId: number; index: number } | { type: 'board'; index: number }
+export type CardTarget = { type: 'hole'; seatId: number; index: number } | { type: 'board'; index: number } | { type: 'dead'; index: number }
 export interface EquityInput {
+  deadCards?: CardCode[]
   players: CardCode[][]
   board: CardCode[]
 }
@@ -33,8 +35,8 @@ export function presetScenario(): Scenario {
   }
 }
 
-export function assignedCards(scenario: Pick<Scenario, 'seats' | 'board'>): CardCode[] {
-  return known([...scenario.seats.flatMap(seat => seat.cards), ...scenario.board])
+export function assignedCards(scenario: Pick<Scenario, 'seats' | 'board' | 'deadCards'>): CardCode[] {
+  return known([...scenario.seats.flatMap(seat => seat.cards), ...scenario.board, ...(scenario.deadCards ?? [])])
 }
 
 export function seatName(scenario: Scenario, id: number): string {
@@ -57,7 +59,7 @@ export function position(scenario: Scenario, id: number): string {
 }
 
 export function addSeat(scenario: Scenario): Scenario {
-  if (scenario.seats.length >= MAX_SEATS) return scenario
+  if (scenario.seats.length >= MAX_SEATS || (scenario.seats.length + 1) * 4 + 5 + (scenario.deadCards?.length ?? 0) > 52) return scenario
   const id = Math.max(...scenario.seats.map(seat => seat.id)) + 1
   return { ...scenario, seats: [...scenario.seats, { id, cards: empty(4) }] }
 }
@@ -82,6 +84,7 @@ export function moveSeat(scenario: Scenario, id: number, direction: -1 | 1): Sce
 }
 
 export function targetCard(scenario: Scenario, target: CardTarget): CardSlot | undefined {
+  if (target.type === 'dead') return (scenario.deadCards ?? [])[target.index] ?? (target.index === (scenario.deadCards?.length ?? 0) ? null : undefined)
   return target.type === 'board' ? scenario.board[target.index] :
     scenario.seats.find(seat => seat.id === target.seatId)?.cards[target.index]
 }
@@ -89,6 +92,15 @@ export function targetCard(scenario: Scenario, target: CardTarget): CardSlot | u
 export function setCard(scenario: Scenario, target: CardTarget, card: CardSlot): Scenario {
   const old = targetCard(scenario, target)
   if (old === undefined || old === card || (card !== null && assignedCards(scenario).includes(card))) return scenario
+  if (target.type === 'dead') {
+    const deadCards = [...(scenario.deadCards ?? [])]
+    if (card === null) deadCards.splice(target.index, 1)
+    else {
+      if (target.index === deadCards.length && deadCards.length >= 47 - 4 * scenario.seats.length) return scenario
+      deadCards[target.index] = card
+    }
+    return { ...scenario, deadCards }
+  }
   if (target.type === 'board') {
     return { ...scenario, board: scenario.board.map((c, i) => i === target.index ? card : c) }
   }
@@ -97,7 +109,7 @@ export function setCard(scenario: Scenario, target: CardTarget, card: CardSlot):
 }
 
 export function clearCards(scenario: Scenario): Scenario {
-  return { ...scenario, seats: scenario.seats.map(seat => ({ ...seat, cards: empty(4) })), board: empty(5) }
+  return { ...scenario, seats: scenario.seats.map(seat => ({ ...seat, cards: empty(4) })), board: empty(5), deadCards: [] }
 }
 
 export function clearHand(scenario: Scenario, id: number): Scenario {
@@ -114,7 +126,7 @@ function shuffledAvailable(blocked: CardCode[], random = Math.random): CardCode[
 }
 
 export function randomizeHands(scenario: Scenario, id?: number, random = Math.random): Scenario {
-  const blocked = known([...scenario.board, ...scenario.seats.filter(seat => id !== undefined && seat.id !== id).flatMap(seat => seat.cards)])
+  const blocked = known([...scenario.board, ...(scenario.deadCards ?? []), ...scenario.seats.filter(seat => id !== undefined && seat.id !== id).flatMap(seat => seat.cards)])
   const available = shuffledAvailable(blocked, random)
   return { ...scenario, seats: scenario.seats.map(seat => id === undefined || seat.id === id ?
     { ...seat, cards: available.splice(0, 4) } : seat) }
@@ -134,10 +146,11 @@ export function dealNextStreet(scenario: Scenario, random = Math.random): Scenar
   return { ...scenario, board }
 }
 
-export function prepareEquity(scenario: Pick<Scenario, 'seats' | 'board'>): EquityPreparation {
+export function prepareEquity(scenario: Pick<Scenario, 'seats' | 'board' | 'deadCards'>): EquityPreparation {
   const cards = assignedCards(scenario)
   if (scenario.seats.length < MIN_SEATS || scenario.seats.length > MAX_SEATS ||
       cards.some(card => !deck.includes(card)) || new Set(cards).size !== cards.length) return { reason: 'Invalid card or seat assignment.' }
+  if ((scenario.deadCards?.length ?? 0) + 4 * scenario.seats.length + 5 > 52) return { reason: 'Not enough cards remain to complete every hand and board.' }
   const board = known(scenario.board)
   if (![0, 3, 4, 5].includes(board.length) || scenario.board.slice(0, board.length).some(card => card === null)) {
     return { reason: 'Complete the board in street order (flop, turn, river).' }
@@ -146,5 +159,5 @@ export function prepareEquity(scenario: Pick<Scenario, 'seats' | 'board'>): Equi
   if (players.some(hand => hand.length > 4)) {
     return { reason: 'A PLO hand cannot contain more than four cards.' }
   }
-  return { input: { players, board } }
+  return { input: { players, board, ...(scenario.deadCards?.length ? { deadCards: scenario.deadCards } : {}) } }
 }

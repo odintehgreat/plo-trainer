@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M2.5 dead cards and M2.8 quality controls
+
+- Added editable dead cards, deck capacity checks, and exclusion from manual and simulated dealing.
+- Added 5k/30k/100k quality presets, worker calculation timing and conservative per-player sampling bounds. Dead-card scenarios currently use simulation.
+- Added two regression fixtures. Previous M2.4 GitHub Actions run succeeded; this revision has not yet been executed or deployment verified.
+
 ## 2026-12-28 — M2.4 partial information and CI
 
 - Added seeded uniform completion of partially known hands and remaining board cards, with shared deck exclusion and per-player showdown aggregation.

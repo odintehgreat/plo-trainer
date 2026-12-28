@@ -12,7 +12,9 @@ function App() {
   const [selectedId, setSelectedId] = useState(1)
   const [target, setTarget] = useState<CardTarget | null>(null)
   const [fourColor, setFourColor] = useState(false)
-  const equity = useEquity(scenario)
+  const [trials, setTrials] = useState(30_000)
+  const equity = useEquity(scenario, trials)
+  const deadCards = scenario.deadCards ?? []
   const assigned = assignedCards(scenario)
   const selectedIndex = scenario.seats.findIndex(seat => seat.id === selectedId)
   const boardCount = scenario.board.filter(Boolean).length
@@ -66,7 +68,7 @@ function App() {
   }
 
   const targetName = target?.type === 'hole' ? `${seatName(scenario, target.seatId)} · card ${target.index + 1}` :
-    target?.type === 'board' ? `Board · card ${target.index + 1}` : 'Select a card slot on the table'
+    target?.type === 'dead' ? `Dead card ${target.index + 1}` : target?.type === 'board' ? `Board · card ${target.index + 1}` : 'Select a card slot on the table'
 
   return (
     <main className={`app-shell${fourColor ? ' four-color' : ''}`}>
@@ -83,7 +85,7 @@ function App() {
           <section className="table-controls" aria-label="Table configuration">
             <div className="control-row">
               <strong>Players <span className="seat-count">{scenario.seats.length}/10</span></strong>
-              <button className="text-button" type="button" disabled={scenario.seats.length === MAX_SEATS} onClick={addPlayer}>+ Add player</button>
+              <button className="text-button" type="button" disabled={scenario.seats.length === MAX_SEATS || (scenario.seats.length + 1) * 4 + 5 + deadCards.length > 52} onClick={addPlayer}>+ Add player</button>
               <button className="text-button" type="button" onClick={() => { setScenario(randomizeHands(scenario)); setTarget(null) }}>Randomize all hands</button>
               <button className="text-button" type="button" onClick={() => { setScenario(clearCards(scenario)); setTarget(null) }}>Clear cards</button>
             </div>
@@ -107,6 +109,14 @@ function App() {
             </div>
           </section>
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} hands={equity.result?.hands} onTarget={chooseTarget} onSelectSeat={selectSeat} />
+          <section className="table-controls" aria-label="Dead cards and calculation settings">
+            <div className="control-row"><strong>Dead cards ({deadCards.length})</strong>
+              {deadCards.map((card, index) => <button key={card} type="button" className="text-button" onClick={() => chooseTarget({ type: 'dead', index })}>{card}</button>)}
+              <button type="button" className="text-button" disabled={deadCards.length >= 47 - 4 * scenario.seats.length} onClick={() => chooseTarget({ type: 'dead', index: deadCards.length })}>+ Dead card</button>
+              <button type="button" className="text-button" disabled={!deadCards.length} onClick={() => { setScenario({ ...scenario, deadCards: [] }); setTarget(null) }}>Clear dead cards</button>
+            </div>
+            <div className="control-row"><label className="seat-select">Simulation quality <select value={trials} onChange={event => setTrials(Number(event.target.value))}><option value={5000}>Fast · 5,000</option><option value={30000}>Standard · 30,000</option><option value={100000}>High precision · 100,000</option></select></label></div>
+          </section>
           <EquityPanel scenario={scenario} {...equity} />
         </section>
         <aside className={`sidebar${target ? ' picker-open' : ''}`} aria-label="Card selection">

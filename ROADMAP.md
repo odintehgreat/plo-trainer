@@ -24,10 +24,10 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M2.2 — Exact enumeration.
 - [x] M2.3 — Monte Carlo.
 - [x] M2.4 — Partial information, including constrained random completions of partially known hands.
-- [ ] M2.5 — Dead cards.
+- [x] M2.5 — Dead cards.
 - [x] M2.6 — Wins/ties/equity.
 - [ ] M2.7 — Side pots.
-- [ ] M2.8 — Accuracy/confidence.
+- [x] M2.8 — Accuracy/confidence (quality presets, timing and conservative per-player sampling bounds).
 - [ ] M2.9 — Cancellation/progress/cache (latest-request coalescing implemented).
 - [ ] M2.10 — Correctness fixtures (initial multiway, exact and tie fixtures implemented; expand coverage).
 

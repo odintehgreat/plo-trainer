@@ -16,14 +16,15 @@ const { equity, evaluate } = await import('pi-poker-eval')
 self.postMessage({ id: 0, ready: true } satisfies EquityWorkerResponse)
 
 self.onmessage = (event: MessageEvent<EquityWorkerRequest>) => {
-  const { id, players, board } = event.data
+  const { id, players, board, deadCards, trials } = event.data
   let response: EquityWorkerResponse
   try {
+    const started = performance.now()
     const requestNumber = id
-    const result = players.some(hand => hand.length > 0 && hand.length < 4)
-      ? calculatePartialEquity({ players, board }, id, completed => equity({
+    const result = (deadCards?.length || players.some(hand => hand.length > 0 && hand.length < 4))
+      ? calculatePartialEquity({ players, board, deadCards }, id, completed => equity({
         variant: 'PLO', ...completed, method: { type: 'auto', maxExact: 20_000, trials: 1, seed: id },
-      }))
+      }), trials)
       : equity({
       variant: 'PLO',
       players,
@@ -31,7 +32,7 @@ self.onmessage = (event: MessageEvent<EquityWorkerRequest>) => {
       method: {
         type: 'auto',
         maxExact: 20_000,
-        trials: 30_000,
+        trials,
         seed: requestNumber,
       },
     })
@@ -39,6 +40,7 @@ self.onmessage = (event: MessageEvent<EquityWorkerRequest>) => {
       id,
       result: {
         equity: result,
+        durationMs: performance.now() - started,
         hands: players.map(hand => hand.length === 4 ? evaluate('PLO', hand, board) : null),
       },
     }
