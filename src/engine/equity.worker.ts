@@ -15,13 +15,13 @@ const { equity, evaluate } = await import('pi-poker-eval')
 self.postMessage({ id: 0, ready: true } satisfies EquityWorkerResponse)
 
 self.onmessage = (event: MessageEvent<EquityWorkerRequest>) => {
-  const { id, hero, villain, board } = event.data
+  const { id, players, board } = event.data
   let response: EquityWorkerResponse
   try {
     const requestNumber = id
     const result = equity({
       variant: 'PLO',
-      players: [hero, villain],
+      players,
       board,
       method: {
         type: 'auto',
@@ -34,7 +34,7 @@ self.onmessage = (event: MessageEvent<EquityWorkerRequest>) => {
       id,
       result: {
         equity: result,
-        hands: [evaluate('PLO', hero, board), evaluate('PLO', villain, board)],
+        hands: players.map(hand => hand.length === 4 ? evaluate('PLO', hand, board) : null),
       },
     }
   } catch (error) {

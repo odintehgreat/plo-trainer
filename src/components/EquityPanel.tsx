@@ -1,0 +1,46 @@
+import type { Scenario } from '../engine/scenario'
+import { seatName } from '../engine/scenario'
+import type { EquityWorkerResponse } from '../engine/workerTypes'
+
+interface Props {
+  scenario: Scenario
+  result?: EquityWorkerResponse['result']
+  calculating: boolean
+  error?: string | null
+  reason?: string
+  unknownCount: number
+}
+
+export function EquityPanel({ scenario, result, calculating, error, reason, unknownCount }: Props) {
+  return (
+    <section className="equity-panel" aria-label="Equity results" aria-live="polite">
+      <div className="equity-heading">
+        <div><div className="eyebrow">SHOWDOWN EQUITY</div><h2>Equity breakdown</h2></div>
+        {result && <span className="exact-tag">{result.equity.exact ? 'EXACT' : 'SIMULATED'}</span>}
+      </div>
+      {error ? <div className="equity-message error-message">{error}</div>
+        : reason ? <div className="equity-message">{reason}</div>
+        : calculating ? <div className="equity-message">Calculating equity…</div>
+        : result ? <>
+          <div className="equity-results multiway-results">
+            {scenario.seats.map((seat, index) => {
+              const stats = result.equity.players[index]
+              const hero = seat.id === scenario.heroId
+              return (
+                <div className="equity-player" key={seat.id}>
+                  <div className="equity-player-top">
+                    <span className={`result-avatar${hero ? ' hero-avatar' : ' villain-result-avatar'}`}>{hero ? 'H' : index + 1}</span>
+                    <span>{seatName(scenario, seat.id)}</span>
+                    <strong>{(stats.equity * 100).toFixed(1)}%</strong>
+                  </div>
+                  <div className="equity-track"><span className={hero ? 'hero-fill' : 'villain-fill'} style={{ width: `${stats.equity * 100}%` }} /></div>
+                  <small>{(stats.win * 100).toFixed(1)}% win · {(stats.tie * 100).toFixed(1)}% tie</small>
+                </div>
+              )
+            })}
+          </div>
+          <p className="equity-note">{result.equity.runouts.toLocaleString()} {result.equity.exact ? 'runouts' : 'samples'}{unknownCount > 0 ? ` · ${unknownCount} uniformly random ${unknownCount === 1 ? 'hand' : 'hands'}` : ''} · Equal pot shares; no betting or ranges modeled.</p>
+        </> : null}
+    </section>
+  )
+}

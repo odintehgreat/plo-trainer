@@ -1,11 +1,8 @@
 import type { EvaluatedHand, EquityResult } from 'pi-poker-eval'
-import type { CardCode } from './cards'
+import type { EquityInput } from './scenario'
 
-export interface EquityWorkerRequest {
+export interface EquityWorkerRequest extends EquityInput {
   id: number
-  hero: CardCode[]
-  villain: CardCode[]
-  board: CardCode[]
 }
 
 export interface EquityWorkerResponse {
@@ -13,7 +10,7 @@ export interface EquityWorkerResponse {
   ready?: boolean
   result?: {
     equity: EquityResult
-    hands: EvaluatedHand[]
+    hands: (EvaluatedHand | null)[]
   }
   error?: string
 }

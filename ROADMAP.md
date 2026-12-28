@@ -2,34 +2,34 @@
 
 ## Vision
 
-A customizable four-card Pot-Limit Omaha laboratory, strategic simulator and interactive coach for two to ten players. Teach mathematical and opponent-dependent reasoning rather than presenting unsupported prescriptions. Current baseline: browser-based heads-up equity sandbox, React/TypeScript/Vite and WASM worker, hosted on Cloudflare Pages.
+A customizable four-card Pot-Limit Omaha laboratory, strategic simulator and interactive coach for two to ten players. Teach mathematical and opponent-dependent reasoning rather than presenting unsupported prescriptions. Current baseline: configurable 2–10-player browser-based equity sandbox, React/TypeScript/Vite and WASM worker, hosted on Cloudflare Pages. Known and fully random hands calculate; partial hands can be edited but require completion or clearing before equity. See ARCHITECTURE.md.
 
 This is a living, ambitious roadmap, not a gated execution contract. Milestones may overlap, be reordered, split or discarded. Ordinary implementation is autonomous under AGENTS.md. Prefer useful vertical slices and proportionate validation. No dates or mandatory release gates are implied.
 
 ## M1 — Multiway table and scenario customization
 
-- [ ] M1.1 — 2–10 seats.
-- [ ] M1.2 — Dynamic layout.
-- [ ] M1.3 — Add/remove/reposition.
-- [ ] M1.4 — Hero/button/positions.
-- [ ] M1.5 — Known/unknown/partial cards.
-- [ ] M1.6 — Randomization.
-- [ ] M1.7 — Card validation.
-- [ ] M1.8 — Reusable scenario model.
-- [ ] M1.9 — Responsive UI.
+- [x] M1.1 — 2–10 seats.
+- [x] M1.2 — Dynamic layout.
+- [x] M1.3 — Add/remove/reposition.
+- [x] M1.4 — Hero/button/positions.
+- [x] M1.5 — Known/unknown/partial cards (editing and fully unknown equity supported; constrained partial-hand equity pending M2.4).
+- [x] M1.6 — Randomization.
+- [x] M1.7 — Card validation.
+- [x] M1.8 — Reusable scenario model.
+- [x] M1.9 — Responsive UI (initial wrapped table and mobile picker implemented; continued polish).
 
 ## M2 — Advanced equity engine
 
-- [ ] M2.1 — Multiway equity.
-- [ ] M2.2 — Exact enumeration.
-- [ ] M2.3 — Monte Carlo.
-- [ ] M2.4 — Partial information.
+- [x] M2.1 — Multiway equity.
+- [x] M2.2 — Exact enumeration.
+- [x] M2.3 — Monte Carlo.
+- [ ] M2.4 — Partial information, including constrained random completions of partially known hands.
 - [ ] M2.5 — Dead cards.
-- [ ] M2.6 — Wins/ties/equity.
+- [x] M2.6 — Wins/ties/equity.
 - [ ] M2.7 — Side pots.
 - [ ] M2.8 — Accuracy/confidence.
-- [ ] M2.9 — Cancellation/progress/cache.
-- [ ] M2.10 — Correctness fixtures.
+- [ ] M2.9 — Cancellation/progress/cache (latest-request coalescing implemented).
+- [ ] M2.10 — Correctness fixtures (initial multiway, exact and tie fixtures implemented; expand coverage).
 
 ## M3 — Hand and board intelligence
 

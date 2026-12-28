@@ -4,24 +4,27 @@
 
 ```text
 src/
-  engine/       Pure poker domain types and the equity Web Worker
-  components/   Reusable React UI components
+  engine/       Card definitions, scenario rules, and the equity Web Worker
+  components/   PokerTable, PlayingCard, CardPicker, EquityPanel
+  hooks/        React-to-worker orchestration (useEquity)
   assets/       Static assets
-  App.tsx       Sandbox composition and interaction state
+  App.tsx       Scenario editing and workspace composition
   App.css       Sandbox layout and component styling
   index.css     Global styles and design tokens
   main.tsx      React application entry point
+tests/          Scenario and evaluator regression fixtures
 ```
 
 ## Runtime boundaries
 
-- `src/engine/` owns card definitions and poker calculations. The evaluator is
-  loaded in `equity.worker.ts`; the UI sends card selections to it and receives
-  equity and evaluated-hand descriptions asynchronously.
-- `src/components/` contains presentational card and picker components. They
-  do not calculate poker results.
-- `src/App.tsx` manages the active spot and worker lifecycle, and composes the
-  felt table, equity results, and picker.
+- `engine/scenario.ts` is the reusable, UI-independent scenario model: two to ten ordered seats with stable IDs, four editable slots per seat, hero/dealer assignments, five board slots, card uniqueness, position labels, and random dealing. Seat order is clockwise; moving a seat preserves its identity and hand. A completely empty hand represents a uniformly random hand; partially filled hands are editable but not yet evaluated.
+- `engine/equity.worker.ts` loads pi-poker-eval's WASM and accepts an ordered list of hands and known board cards. All players' results use the request order. Completely unknown hands are passed as empty arrays; their current made-hand description is not available.
+- `hooks/useEquity.ts` validates and translates scenario changes to worker requests, coalesces pending work, and suppresses stale results. Only one request is active at a time; this does not yet interrupt an active simulation.
+- `components/` renders cards, the configurable table, and per-player equity results. It does not calculate poker results.
+- `App.tsx` composes the workspace and applies user-initiated scenario edits. CSS arranges seats in two bands with the board between them, wrapping on narrower screens; mobile card selection uses a bottom panel.
 
-Equity requests use pi-poker-eval's `PLO` variant with exact results when the
-remaining runout count is small, otherwise a seeded Monte Carlo calculation.
+## Calculation scope
+
+Equity requests use the `PLO` variant, with exact enumeration when at most 20,000 runouts exist and otherwise 30,000 seeded Monte Carlo samples. Equity represents share of a single equal-eligibility pot (ties split). No stacks, betting history, side pots, player ranges or strategic recommendations are modeled yet. Known board cards must form a legal contiguous street (0, 3, 4 or 5). Duplicate cards are prevented in the scenario and disabled in the picker.
+
+Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight checks. The app remains browser-only and hosted through Cloudflare Pages.

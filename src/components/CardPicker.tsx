@@ -5,6 +5,7 @@ interface CardPickerProps {
   allowedCard: CardCode | null | undefined
   fourColor: boolean
   onChoose: (card: CardCode) => void
+  enabled: boolean
 }
 
 export function CardPicker({
@@ -12,6 +13,7 @@ export function CardPicker({
   allowedCard,
   fourColor,
   onChoose,
+  enabled,
 }: CardPickerProps) {
   return (
     <div className="card-picker" aria-label="52-card picker">
@@ -26,7 +28,7 @@ export function CardPicker({
                 type="button"
                 key={card}
                 aria-label={`${rank}${SUIT_SYMBOL[suit]}${disabled ? ', already assigned' : ''}`}
-                disabled={disabled}
+                disabled={disabled || !enabled}
                 onClick={() => onChoose(card)}
               >
                 <span>{rank}</span>

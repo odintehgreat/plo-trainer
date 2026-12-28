@@ -2,6 +2,14 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M1 multiway scenario foundation / M2 multiway equity
+
+- Added configurable 2–10-player table with stable seat identities, hero/dealer assignments, clockwise positions, seat addition/removal/reordering, card editing, random hands, and street dealing.
+- Fully known and fully unknown hands now calculate in the existing WASM worker; partial hands prompt completion or clearing. All players receive win, tie and equity shares. Removed decorative fixed pot/stack values until real betting state exists.
+- Extracted a pure scenario model, table and equity components, and a worker hook that coalesces queued requests and ignores stale results.
+- Added dependency-free Node test command with initial scenario and multiway equity regression fixtures.
+- Build and lint passed; 9/9 automated tests passed. Chromium production-build smoke test covered desktop ten-player simulations and exact equity, seat changes, and mobile picker/card validation; no observed page errors. No real betting, opponent ranges, partial-hand equity or side pots yet.
+
 ## 2026-12-28 — Documentation foundation
 
 - Established ROADMAP.md, AGENTS.md and CHANGELOG.md alongside the existing ARCHITECTURE.md.
