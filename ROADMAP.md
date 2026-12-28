@@ -296,3 +296,8 @@ M17.8/M14.7: adaptive precision stopping delivered; next benchmark fixed-count v
 ## Posterior proposals and decision feedback
 
 M17.8/M14.7: likelihood-selected batch proposals delivered; next benchmark against uniform proposals with equal compute and validate multiway calibration. M11.2/M12.5: local decision feedback delivered; next add per-action trends and targeted drills.
+
+
+## Benchmark harness and targeted drills
+
+M17.8/M14.7: benchmark harness delivered; execute and analyze equal-budget comparisons before selecting default batch size. M11.9/M12.5: checkpoint-based targeted review delivered; next add blind retry and analogous generated situations.
