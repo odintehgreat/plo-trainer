@@ -314,3 +314,8 @@ M16.6: validate fixed hero/board anchors across consecutive hands and narrow tab
 ## Measured sampling and layout regression checks
 
 M17.8/M14.7: provisional sampling policy delivered; next benchmark dense action lines and future-street EV at equal wall time. M16.6: browser geometry checks and screenshots added; extend to overlap, showdown and WebKit.
+
+
+## Future-street benchmarks and cross-browser checks
+
+M17.8/M14.7: timed future-street benchmark added; analyze measured results and tune policy. M16.6: Chromium/WebKit geometry matrix added; validate results and add contested showdown coverage.
