@@ -302,3 +302,6 @@ Added a reproducible posterior benchmark CLI comparing uniform and likelihood-se
 ## Automated benchmark and fresh drills
 
 CI now executes the equal-raw-deal posterior benchmark after build, exposing measurements in Actions logs. No default batch change before measured evidence. Targeted drills can generate fresh legal decisions at the original street using original table configuration and opponent profiles, with check/call hero traversal and bounded retries. Think-first hides coaching until a prediction is committed. Matching street is not yet matching exact strategic weakness, and fresh drills do not grade or persist attempts. Previous CI run 52373862802 passed.
+
+
+M16.6: hero seat now has an independent bottom anchor; community cards have a separate central anchor. Narrow layouts place opponents, board, then hero, based on actual table width. Browser verification pending.

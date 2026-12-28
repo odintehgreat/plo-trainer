@@ -306,3 +306,6 @@ M17.8/M14.7: benchmark harness delivered; execute and analyze equal-budget compa
 ## Automated benchmark and fresh drills
 
 M17.8/M14.7: automated benchmark execution added; review measured logs and tune defaults only after evidence. M11.9/M12.5: fresh street-matched drills delivered; next match decision context and record attempts.
+
+
+M16.6: validate fixed hero/board anchors across consecutive hands and narrow table widths.
