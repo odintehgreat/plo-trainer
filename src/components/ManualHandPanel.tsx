@@ -8,13 +8,15 @@ import {SessionAnalytics} from './SessionAnalytics'
 import {parseSession,sessionKey,sessionStats,type ArchivedHand,type SavedSession} from '../engine/sessionArchive'
 import {nextSessionConfig} from '../engine/session'
 import {PracticeTable} from './PracticeTable'
+import {CallPrice} from './SidePotCoach'
+import {projectCall} from '../engine/callProjection'
 import {seededRandom} from '../engine/partialEquity'
 import {HandReview,type Checkpoint} from './HandReview'
 import {OpponentSetup} from './OpponentSetup'
 import {DecisionCoach} from './DecisionCoach'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {beginHand,actHand,type ManualHand} from '../engine/manualHand'
-import {actorLegal,runBots,botStyles,callOdds,opponentPrompt,type BotStyle,type BotMove,type BotOverrides} from '../engine/bots'
+import {actorLegal,runBots,botStyles,opponentPrompt,type BotStyle,type BotMove,type BotOverrides} from '../engine/bots'
 import type {CardCode} from '../engine/cards'
 import {pot,type Action} from '../engine/betting'
 import {seatName,type Scenario} from '../engine/scenario'
@@ -76,13 +78,13 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  const state=hand?.betting
  const actor=state?.actorId
  const legal=state&&!hand?.result&&(manual||actor===hand?.scenario.heroId)?actorLegal(state):null
+ const manualPrice=manual&&state&&legal?projectCall(state):null
  const estimateKey=JSON.stringify([activeSeed,history.length,actor,amount,style,overrides])
  const receiveEstimates=useCallback((rows:ActionEstimate[])=>setEstimates({key:estimateKey,rows}),[estimateKey])
  const rows=!quiz&&!manual&&legal&&estimates.key===estimateKey?estimates.rows:[]
  const pick=recommendAction(rows)
  const hint=(action:string,risk:number)=>{const row=rows.find(r=>r.action===action&&r.risk===risk);return row&&Number.isFinite(row.ev)?<small className="action-ev">EV {row.ev>=0?'+':''}{row.ev.toFixed(1)} · ±{row.margin.toFixed(1)}</small>:null}
  const favored=(action:string,risk:number)=>pick?.action===action&&pick.risk===risk?'action-favored':undefined
- const odds=state&&legal?callOdds(state):null
  const lastOpponent=history.filter(m=>m.id!==hand?.scenario.heroId).at(-1)
  return <section className="analysis-section practice-panel"><div className="practice-toolbar"><button type="button" onClick={start}>{hand?'New session':'Deal hand'}</button><details className="practice-settings"><summary>Settings</summary><div className="control-row"><label><input type="checkbox" checked={manual} onChange={e=>{setManual(e.target.checked);setArchive([]);setHand(null);setHistory([]);setCheckpoints([])}}/> Manual mode</label><label>Bot style <select disabled={!!hand&&!hand.result} value={style} onChange={e=>setStyle(e.target.value as BotStyle)}>{botStyles.map(s=><option key={s}>{s}</option>)}</select></label><label>Practice seed <input type="number" min={0} max={4294967295} value={seed} placeholder="Random" onChange={e=>setSeed(e.target.value)}/></label><label><input type="checkbox" checked={continuous} onChange={e=>setContinuous(e.target.checked)}/> Continuous session</label>{continuous&&<label>Opponent rebuy (0 = leave) <input type="number" min={0} max={1000000000} value={rebuy} onChange={e=>setRebuy(Number(e.target.value))}/></label>}<label><input type="checkbox" checked={quiz} onChange={e=>setQuiz(e.target.checked)}/> Think first</label></div>
  {!manual&&<OpponentSetup scenario={scenario} style={style} overrides={overrides} onChange={setOverrides} disabled={!!hand&&!hand.result}/>}</details></div>
@@ -91,7 +93,7 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  {!manual&&<div className="control-row playback-controls"><label>Speed <select value={pace} onChange={e=>setPace(Number(e.target.value))}><option value={1200}>Slow</option><option value={650}>Normal</option><option value={200}>Fast</option><option value={0}>Instant</option></select></label><button type="button" onClick={()=>setPaused(v=>!v)}>{paused?'Resume':'Pause'}</button>{paused&&!hand.result&&actor!==hand.scenario.heroId&&<button type="button" onClick={()=>{try{const r=runBots(hand,style,random.current,1,overrides);continueBots(r.hand,[...history,...r.moves])}catch(e){setError(String(e))}}}>Next opponent action</button>}</div>}
  <p role="status" className="practice-event">{history.length?(()=>{const m=history[history.length-1];return m.street+' · '+seatName(hand.scenario,m.id)+' '+m.action+(m.amount?' '+m.amount:'')+(m.street!==state.street?' → '+state.street:'')})():'Blinds posted · cards dealt'}</p>
  </div><aside className="practice-coaching"><h3>Coach</h3>
- {!quiz&&odds&&<p>Call {odds.call} into {odds.pot}: {(odds.threshold*100).toFixed(1)}% immediate break-even equity (whole-pot baseline).</p>}
+ {manualPrice&&!quiz&&<CallPrice projection={manualPrice}/>}
  {!quiz&&legal&&lastOpponent&&!hand.result&&lastOpponent.street===state.street&&<p><strong>Think about {seatName(hand.scenario,lastOpponent.id)}’s {lastOpponent.action}:</strong> {opponentPrompt(lastOpponent)}</p>}
  {legal&&!manual&&actor===hand.scenario.heroId&&(quiz?<DecisionQuiz key={handNumber+':'+history.length} hand={hand} amount={amount} onCommit={prediction=>recordPrediction({...prediction,street:hand.betting.street,seed:activeSeed,decision:history.length})}><DecisionCoach amount={amount} hand={hand} style={style} history={history} overrides={overrides}/></DecisionQuiz>:<DecisionCoach onEstimates={receiveEstimates} amount={amount} hand={hand} style={style} history={history} overrides={overrides}/>)}
 

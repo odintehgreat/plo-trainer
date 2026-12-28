@@ -1220,3 +1220,11 @@ p {
 .practice-table .practice-pot-pile strong {font-size:13px;font-variant-numeric:tabular-nums}
 .pot-pile-name {color:#c6dbc7;white-space:nowrap}
 .pot-pile-winners {color:#f3cd7e}
+
+.practice-table button.practice-pot-pile {cursor:pointer;min-height:44px;font:inherit;font-size:11px}
+.practice-table button.practice-pot-pile:hover {border-color:#78c8d2}
+.practice-table button.practice-pot-pile[aria-pressed="true"] {border-color:#8fe7eb;background:#1b504d;box-shadow:0 0 0 2px #8fe7eb66}
+.practice-table .practice-pot-eligible {box-shadow:inset 0 0 0 2px #8fe7eb,0 0 10px #8fe7eb55}
+.practice-table .pot-eligibility-status {flex-basis:100%;text-align:center;color:#a5edf1;font-size:11px;margin:2px 0 0;overflow-wrap:anywhere}
+.side-pot-coach {border-left:2px solid #78c8d2;padding-left:9px;margin:6px 0;overflow-wrap:anywhere}
+.side-pot-coach small {color:#b9c9c7}

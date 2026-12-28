@@ -2,6 +2,7 @@ import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {multiwayShowdown} from '../tests/fixtures/multiwayShowdown.ts'
+import {cappedCallSession} from '../tests/fixtures/cappedCall.ts'
 import {sessionKey} from '../src/engine/sessionArchive.ts'
 await mkdir('visual-results',{recursive:true})
 const engine=process.argv[2]==='webkit'?webkit:chromium
@@ -124,9 +125,38 @@ try{
    assert.equal(await table.locator('.practice-seat:not([data-seat-id="4"]) [aria-label="Hidden card"]').count(),0)
    for(const p of completed.result.players)assert.equal(Number(await table.locator('[data-seat-id="'+p.id+'"] .seat-stack strong').textContent()),p.stack)
    await page.getByRole('button',{name:'Deal next hand',exact:true}).waitFor()
+   const side=table.locator('[data-pot-index="2"]')
+   await side.click()
+   assert.equal(await side.getAttribute('aria-pressed'),'true')
+   assert.deepEqual((await table.locator('[data-pot-eligible="true"]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.seatId)))).sort((a,b)=>a-b),[3,5])
+   assert.equal(await folded.locator('[aria-label="Hidden card"]').count(),4)
+   await side.press('Space')
+   assert.equal(await side.getAttribute('aria-pressed'),'false')
+   assert.equal(await table.locator('[data-pot-eligible="true"]').count(),0)
    const geometry=await table.locator('.practice-seat,.board-area').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}))
    for(let i=0;i<geometry.length;i++){const a=geometry[i];assert.ok(a.x>=-2&&a.x+a.w<=width+2,'Side-pot layout overflow');for(let j=i+1;j<geometry.length;j++){const b=geometry[j];assert.ok(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<=2||Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)<=2,'Side-pot presentation overlaps seat')}}
    await table.screenshot({path:'visual-results/side-pots-'+width+'-'+motion+'.png'})
+  }finally{await page.close()}
+ }
+ // Capped river call: 75 projected chips exist, but hero can win only 45.
+ // The best possible hand makes the sampled payout deterministic.
+ for(const width of [390,1920]){
+  const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'})
+  try{
+   await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:sessionKey,value:JSON.stringify(cappedCallSession())})
+   await page.goto('http://localhost:4173')
+   const table=page.locator('.practice-main .practice-table')
+   const coach=page.getByRole('region',{name:'Pot-aware call coaching'})
+   await coach.waitFor()
+   assert.equal(await coach.locator('[data-call-eligible]').getAttribute('data-call-eligible'),'45')
+   assert.ok((await coach.textContent()).includes('30 not winnable'))
+   assert.ok((await coach.textContent()).includes('11.1%'))
+   await coach.getByText('40.00',{exact:true}).waitFor({timeout:15000})
+   const main=table.locator('[data-pot-index="0"]')
+   await main.click()
+   assert.equal(await table.locator('[data-pot-eligible="true"]').count(),3)
+   assert.equal(await table.locator('.practice-seat:not([data-hero="true"]) [aria-label="Hidden card"]').count(),8)
+   await table.screenshot({path:'visual-results/capped-call-'+width+'.png'})
   }finally{await page.close()}
  }
  for(const width of [390,820,1440]){

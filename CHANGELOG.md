@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M16.4/M2.7/M6.2 — Live eligible-pot coaching
+
+- Replaced the whole-pot call/fold shortcut and on-demand side-pot calculation with an automatic public projection and cancellable background estimate. Shows actual call cost, eligible/ineligible projected chips, weighted break-even share, call/fold EV, approximate uncertainty, and expandable per-pot expected payouts. Uses exact settlement with sampled hidden hands; other live players are assumed to match outstanding bets and no further betting occurs. The future-action response model remains separate; manual mode displays the public projection and think-first still hides coaching until commitment.
+- Pot piles are keyboard-accessible toggle buttons. A selected main/side pot outlines only its publicly eligible players; selection clears on hand-state changes.
+- Capped river fixture: 5-chip call, 45 eligible chips, 30 ineligible, 11.1% break-even share, known nuts +40 chip EV; tests also cover actual short-blind price, weighted payout invariants and private-card rejection. Prior regression 52379971723 and both-browser multiway visual run 52379971746 passed. Local build and 121 tests passed; lint succeeded with existing warnings. New capped-call and selectable-pot browser checks/deployment pending.
+
 ## 2026-12-28 — M16.5/M16.6/M5.7 — Multiway pot piles and settlement validation
 
 - Added graphical main/side-pot piles for swept chips, exact amounts and separate award origins. Total pot continues to include current-street wagers without drawing them twice. Winners remain unavailable until staged reveals, and paid piles clear.

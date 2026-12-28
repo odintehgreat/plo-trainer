@@ -13,9 +13,9 @@ Make practice feel like playing at a poker table with a coach, not operating a t
 - [x] M16.1 — Integrated graphical practice table: render the actual practice hand in a dedicated table, with 2–10 seats, hero cards, hidden opponent cards, community cards, dealer/position, stacks, pot, folded/all-in states and active-seat highlight. Replace the text-only primary practice display.
 - [x] M16.2 — Table-native controls: deal/redeal, fold/check/call, legal bet/raise sizing, pot/max and seed controls adjacent to the table. Keep the hero fixed near the bottom and adapt layout to tablet and mobile.
 - [ ] M16.3 — Visible action sequence (paced single-action playback, pause/step and instant mode implemented; action/pot pulses and card-deal animations implemented; felt-level proportional wager piles at all widths, wager-directed chip motion and round-end collection into the pot and presentation-only staged all-in board reveal implemented; pot-directed chip animation and delayed settlement controls implemented; engine settlement remains atomic): show opponent actions one at a time with seat-local bet/call/raise/fold labels, chip contributions and street transitions; offer adjustable pacing and skip/fast-forward. Do not reveal private cards.
-- [ ] M16.4 — Contextual graphical coach (dedicated default practice workspace and adjacent coach implemented; last discussed opponent highlight implemented; optional hero made-hand highlight implemented; straight/flush draw highlights implemented): display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
+- [ ] M16.4 — Contextual graphical coach (dedicated default practice workspace and adjacent coach implemented; last discussed opponent highlight implemented; optional hero made-hand highlight implemented; straight/flush draw highlights implemented; selectable public pot-eligibility highlights and automatic side-pot-aware call coaching implemented): display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
 - [x] M16.5 — Graphical showdown and replay: reveal eligible hands, highlight winning two-hole/three-board combinations, show separate main/side-pot piles, per-pot award flights and stack changes; legal five-seat three-winner fixture and folded-card privacy checks implemented; reuse the table for checkpoint review and alternative branches.
-- [ ] M16.6 — Usability pass (responsive seat wrapping, touch targets and keyboard focus implemented; source-level overflow and accessibility audit completed; clockwise responsive grid and reserved compact wager rows implemented to address measured wide-table overlaps; expanded geometry and chip-collection browser checks added; both browsers passed the revised grid matrix; new multiway payout animation and side-pot layout checks pending): responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
+- [ ] M16.6 — Usability pass (responsive seat wrapping, touch targets and keyboard focus implemented; source-level overflow and accessibility audit completed; clockwise responsive grid and reserved compact wager rows implemented to address measured wide-table overlaps; expanded geometry and chip-collection browser checks added; both browsers passed the revised grid matrix; multiway payout animation and side-pot layout checks passed; capped-call coaching and keyboard-selectable pot checks added, results pending): responsive 2–10-seat layout, touch targets, keyboard accessibility, reduced-motion support, and regression coverage for hidden information, action order and mobile/tablet presentation.
 
 - [x] M16.7 — Continuous table play: carry settled stacks forward, rotate dealer, post blinds, optionally rebuy busted opponents or remove them; stop on hero bust. Session-local, explicit next-hand control.
 
@@ -71,7 +71,7 @@ The numbered milestones below remain a capability inventory, not execution order
 - [x] M2.4 — Partial information, including constrained random completions of partially known hands.
 - [x] M2.5 — Dead cards.
 - [x] M2.6 — Wins/ties/equity.
-- [x] M2.7 — Side pots (sampled call settlement with eligible tiers; assumes remaining live players match current wager and no future betting).
+- [x] M2.7 — Side pots (automatic sampled call settlement with eligible/ineligible tiers and per-pot expected payout shares; assumes remaining live players match current wager and no future betting).
 - [x] M2.8 — Accuracy/confidence (quality presets, timing and conservative per-player sampling bounds).
 - [x] M2.9 — Cancellation/progress/cache (worker termination, sampled completion progress, indeterminate native progress, bounded session cache).
 - [x] M2.10 — Correctness fixtures (PLO two-hole rule, multiway splits, known outs, dead cards and partial completion reference; continue expanding).
@@ -121,7 +121,7 @@ The numbered milestones below remain a capability inventory, not execution order
 ## M6 — Decision mathematics
 
 - [x] M6.1 — Pot odds (immediate whole-pot break-even threshold; side-pot-adjusted and future-action analysis remain).
-- [x] M6.2 — Call/fold EV (whole-pot baseline plus on-demand pot-aware settlement estimate).
+- [x] M6.2 — Call/fold EV (automatic worker-backed pot-aware call/fold estimate, projected break-even share and per-pot payout details; separate future-action estimates).
 - [x] M6.3 — Bet/raise EV (initial heads-up fold-or-call sensitivity model).
 - [x] M6.4 — Fold equity (user-specified fold probability; predictive modeling pending).
 - [x] M6.5 — Bluff thresholds (pure bluff break-even fold frequency).
