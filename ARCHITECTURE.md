@@ -174,3 +174,8 @@ On-demand pot-aware call EV samples public-information completions, optionally w
 ## Context-aware opponent policy (M7.3–M7.9)
 
 Live bots now use dealer-relative position, number of live opponents, current street, call price and effective-stack-to-pot ratio in their shared stochastic action policy. Own-hand strength includes single-suit preflop structure and inexpensive direct straight/flush draw proxies, with extra weight for ace-high flush draws. These are heuristic features, not equity or calibrated bluff frequencies. Public strategic context is stored with action observations; older observations retain legacy thresholds and strength. Posterior likelihood and response simulations use the corresponding policy. Aggressive sizing remains uniform over legal amounts. No opponent private cards or future board enter the policy.
+
+
+## M17 statistical foundation
+
+Added retained-hand per-seat HUD statistics with position filters and explicit numerator/denominator counts, plus editable VPIP/PFR/3-bet/flop c-bet/fold-to-flop-c-bet targets. Targets are stored but not yet calibrated or used to drive play. RFI/3-bet opportunity measurement is preliminary and bot-only; see design/POKER-STATISTICS.md for definitions, references and outstanding metrics.

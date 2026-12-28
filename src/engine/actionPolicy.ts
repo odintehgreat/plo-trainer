@@ -4,7 +4,7 @@ import type { CardCode } from './cards.ts'
 import { fiveCardRank } from './madeHand.ts'
 import { analyzePreflop } from './preflop.ts'
 
-export interface BotProfile {aggression:number;fold:number}
+export interface BotProfile {aggression:number;fold:number;targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
 export interface ActionContext {check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number}}
 export interface ActionObservation {action:Action;board:CardCode[];context:ActionContext;profile:BotProfile}
 export interface ActionInference {live:ActionObservation[][];folded:ActionObservation[][]}
