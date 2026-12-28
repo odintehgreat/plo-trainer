@@ -43,7 +43,7 @@ Dead cards are explicitly excluded from manual selection, random dealing and the
 
 ## Draw intelligence
 
-`engine/draws.ts` enumerates available next cards for fully known flop/turn hands and tests legal two-hole/three-board combinations. It reports distinct straight and flush completion cards, excludes already-made categories, and labels straight draws with more than eight available completions as wraps. Known assigned and dead cards are excluded. App displays selected-seat draw descriptions and highlights contributing cards and picker completions on hover or selection. These are completion cards, not guaranteed winning outs; nut draws, redraws and backdoors remain separate milestones.
+`engine/draws.ts` enumerates available next cards for fully known flop/turn hands and tests legal two-hole/three-board combinations. It reports distinct straight and flush completion cards, excludes already-made categories, and labels straight draws with more than eight available completions as wraps. Known assigned and dead cards are excluded. App displays selected-seat draw descriptions and highlights contributing cards and picker completions on hover or selection. These are completion cards, not guaranteed winning outs; nut completion subsets compare the resulting best hand with theoretical board nuts and cache each candidate comparison within the analysis. Next-card probabilities divide distinct available completions by remaining unassigned cards under uniform unknown-card assumptions. Nut subsets describe next-street board nuts, not blocker-relative winning outs or guaranteed showdown wins. Redraws and backdoors remain separate milestones.
 
 ## Calculation scope
 

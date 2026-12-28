@@ -36,7 +36,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M3.1 — Made hands (legal five-card breakdown and selected-seat highlights).
 - [x] M3.2 — Nuts (board maximum and opponent-specific known-card bounds).
 - [x] M3.3 — Draws/wraps (next-card straight/flush completions, wrap counts and interactive highlights; redraws/backdoors separate).
-- [ ] M3.4 — Nut draws.
+- [x] M3.4 — Nut draws (next-card theoretical board nuts among draw completions, exact uniform next-card probabilities; blocker-relative winning outs remain M3.6).
 - [ ] M3.5 — Redraws/backdoors.
 - [ ] M3.6 — Clean/dirty outs.
 - [ ] M3.7 — Blockers.

@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.4 nut draws and probabilities
+
+- Added theoretical next-street nut completion subsets and uniform next-card probabilities, with selectable picker highlights.
+- Added regression fixtures for paired-board and lower flush completions, and corrected hover/click selection conflict. Previous M3.3 CI passed; new validation pending.
+
 ## 2026-12-28 — M3.3 draws and interactive highlights
 
 - Added legal next-card straight/flush completion enumeration and wrap labels, excluding known and dead cards.

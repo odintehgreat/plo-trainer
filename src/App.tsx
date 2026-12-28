@@ -22,14 +22,15 @@ function App() {
   const selectedIndex = scenario.seats.findIndex(seat => seat.id === selectedId)
   const boardCount = scenario.board.filter(Boolean).length
   const selectedCard = target ? targetCard(scenario, target) : null
-  const [activeDraw, setActiveDraw] = useState<'straight' | 'flush' | null>(null)
+  const [activeDraw, setActiveDraw] = useState<'straight' | 'flush' | 'straight-nut' | 'flush-nut' | null>(null)
   const draws = useMemo(() => {
     const hole = scenario.seats.find(seat=>seat.id===selectedId)?.cards.filter((card): card is CardCode=>card!==null) ?? []
     const board = scenario.board.filter((card): card is CardCode=>card!==null)
     if(scenario.board.slice(0,board.length).some(card=>card===null)) return []
     return findDraws(hole,board,assignedCards(scenario))
   },[scenario,selectedId])
-  const highlightedDraw = draws.find(draw=>draw.kind===activeDraw)
+  const highlightedDraw = draws.find(draw=>draw.kind===activeDraw || `${draw.kind}-nut`===activeDraw)
+  const highlightedOuts = activeDraw?.endsWith('-nut') ? highlightedDraw?.nutOuts : highlightedDraw?.outs
 
   function chooseTarget(next: CardTarget) {
     setTarget(next)
@@ -123,10 +124,11 @@ function App() {
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           {draws.length>0 && <section className="table-controls" aria-label="Draw analysis">
             <strong>{seatName(scenario,selectedId)} · Next-card draws</strong>
-            <div className="control-row">{draws.map(draw=><button key={draw.kind} className="text-button" type="button" aria-pressed={activeDraw===draw.kind} onClick={()=>setActiveDraw(current=>current===draw.kind?null:draw.kind)} onMouseEnter={()=>setActiveDraw(draw.kind)}>{draw.label} · {draw.outs.length} cards</button>)}
+            <div className="control-row">{draws.map(draw=><button key={draw.kind} className="text-button" type="button" aria-pressed={activeDraw===draw.kind} onClick={()=>setActiveDraw(draw.kind)} onMouseEnter={()=>setActiveDraw(draw.kind)}>{draw.label} · {draw.outs.length}/{draw.availableCount} ({(100*draw.outs.length/draw.availableCount).toFixed(1)}%)</button>)}
+            {draws.filter(draw=>draw.nutOuts.length>0).map(draw=><button key={`${draw.kind}-nut`} className="text-button" type="button" aria-pressed={activeDraw===`${draw.kind}-nut`} onClick={()=>setActiveDraw(draw.kind==='straight'?'straight-nut':'flush-nut')}>{draw.kind==='straight'?'Straight':'Flush'} completions to board nuts · {draw.nutOuts.length}/{draw.availableCount} ({(100*draw.nutOuts.length/draw.availableCount).toFixed(1)}%)</button>)}
             <button className="text-button" onClick={()=>setActiveDraw(null)}>Clear highlight</button></div>
-            {highlightedDraw && <p>{highlightedDraw.label}: {highlightedDraw.outs.join(' ')}. Highlighted cards show contributing combinations and available completions.</p>}
-            <p>Completion cards are not guaranteed winning outs. Known cards and dead cards are excluded.</p>
+            {highlightedDraw && <p>{highlightedDraw.label}: {highlightedOuts?.join(' ')}. Highlighted cards show contributing combinations and available completions.</p>}
+            <p>Next-card probabilities assume uniform unknown cards. Nut completions make the theoretical board nuts on the next street, not necessarily at showdown. Draws can overlap; known cards and dead cards are excluded.</p>
           </section>}
           <section className="table-controls" aria-label="Dead cards and calculation settings">
             <div className="control-row"><strong>Dead cards ({deadCards.length})</strong>
@@ -149,7 +151,7 @@ function App() {
             <span>{targetName}</span>
             {target && selectedCard && <button className="text-button clear-slot" type="button" onClick={() => { setScenario(setCard(scenario, target, null)); setTarget(null) }}>Clear</button>}
           </div>
-          <CardPicker blockedCards={assigned} allowedCard={selectedCard} fourColor={fourColor} onChoose={chooseCard} enabled={target !== null} highlightedCards={highlightedDraw?.outs} />
+          <CardPicker blockedCards={assigned} allowedCard={selectedCard} fourColor={fourColor} onChoose={chooseCard} enabled={target !== null} highlightedCards={highlightedOuts} />
           <div className="picker-footer">
             <div><strong>{52 - assigned.length}</strong><span> cards unassigned</span></div>
             <button className={`toggle-control${fourColor ? ' toggle-on' : ''}`} type="button" role="switch" aria-checked={fourColor} onClick={() => setFourColor(current => !current)}><span className="toggle-track"><i /></span><span>4-color deck</span></button>
