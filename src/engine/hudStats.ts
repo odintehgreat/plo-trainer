@@ -18,6 +18,21 @@ export function hudStats(hands:ArchivedHand[],filterPosition?:string){
  const won=hand.result.players.find(q=>q.id===p.id)!.payout>0
  if(sawFlop){add(row,'WTSD',showdown);add(row,'WWSF',won)}
  if(showdown)add(row,'W$SD',won)
+ let initiative=pre.filter(aggressive).at(-1)?.id
+ for(const street of ['Flop','Turn','River']){
+ const line=history.filter(m=>m.street===street)
+ const firstBet=line.findIndex(aggressive)
+ const opportunity=line.findIndex((m,i)=>m.id===initiative&&(firstBet<0||i<=firstBet)&&(m.action==='check'||m.action==='bet')&&(m.observation?.context.canAggress??true))
+ const cbet=opportunity>=0&&line[opportunity].action==='bet'
+ if(initiative===p.id&&opportunity>=0)add(row,street+' c-bet',cbet)
+ if(cbet){
+ const response=line.slice(opportunity+1)
+ const raiseIndex=response.findIndex(aggressive)
+ const reply=response.find((m,i)=>m.id===p.id&&(raiseIndex<0||i<=raiseIndex)&&['fold','call','raise'].includes(m.action))
+ if(reply)for(const action of ['fold','call','raise'])add(row,street+' '+action+' to c-bet',reply.action===action)
+ }
+ if(!cbet||line.slice(opportunity+1).some(aggressive))initiative=undefined
+ }
  for(const street of ['Flop','Turn','River']){
  const moves=history.filter(m=>m.street===street)
  for(const m of moves.filter(m=>m.id===p.id)){

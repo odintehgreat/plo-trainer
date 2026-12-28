@@ -1,3 +1,6 @@
+import type {HudRow} from '../engine/hudStats'
+import type {BotOverrides,BotStyle} from '../engine/bots'
+import {profileFor} from '../engine/bots'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {findDraws} from '../engine/draws'
 import {bestMadeHand} from '../engine/madeHand'
@@ -12,7 +15,7 @@ function Face({card,hidden=false,highlight=false}:{card:CardCode|null;hidden?:bo
  const suit=card?.slice(-1) as CardSuit|undefined
  return <span className={'playing-card practice-card'+(hidden?' practice-back':!card?' card-empty':'')+(highlight?' practice-winning-card':'')} role="img" aria-label={hidden?'Hidden card':(card??'Undealt card')+(highlight?' · winning combination':'')}>{card&&!hidden&&suit?<span className={'card-face '+cardColor(suit,true)}><strong>{card.slice(0,-1)}</strong><span>{SUIT_SYMBOL[suit]}</span></span>:hidden?'◆':''}</span>
 }
-export function PracticeTable({hand,history,manual,focusId,animate=false,onRevealComplete}:{hand:ManualHand;history:BotMove[];manual:boolean;focusId?:number;animate?:boolean;onRevealComplete?:()=>void}){
+export function PracticeTable({hand,history,manual,focusId,animate=false,onRevealComplete,hud,style='Balanced',overrides={}}:{hand:ManualHand;history:BotMove[];manual:boolean;focusId?:number;animate?:boolean;onRevealComplete?:()=>void;hud?:Record<number,HudRow>;style?:BotStyle;overrides?:BotOverrides}){
  const {scenario,betting}=hand
  const boardCount=scenario.board.filter(Boolean).length
  const previous=useRef(boardCount)
@@ -62,7 +65,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const cards=visiblePracticeCards(displayHand,p.id,manual)
  return <div key={p.id} data-seat-id={p.id} className={'practice-seat'+(active?' practice-active':'')+(p.folded?' practice-folded':'')+(won?' practice-winner':'')+(!result&&focusId===p.id?' practice-focus':'')} role="group" aria-label={seatName(scenario,p.id)+", "+position(scenario,p.id)+(active?", to act":"")+(p.folded?", folded":"")} aria-current={active?'true':undefined}>
  <div className="practice-seat-title"><strong>{seatName(scenario,p.id)}</strong> <span>{position(scenario,p.id)}</span>{p.id===scenario.dealerId&&<b className="practice-dealer" aria-label="Dealer">D</b>}</div>
- <div className="hole-cards">{cards.map((c,i)=><Face key={i} card={c} hidden={!c} highlight={!!c&&((winner===p.id&&!!combination?.hole.includes(c))||(p.id===hero&&(!!heroMade?.hole.includes(c)||!!draw?.hole.includes(c))))}/>)}</div>
+ {hud&&p.id!==hero&&<div className="practice-hud">{(['VPIP','PFR','Flop c-bet','Flop fold to c-bet'] as const).map((k,i)=>{const c=hud[p.id]?.[k],target=profileFor(style,overrides,p.id).targets?.[(['vpip','pfr','flopCbet','foldFlopCbet'] as const)[i]];return <span key={k}>{k}: {c?Math.round(100*c.hits/c.opportunities)+'% ('+c.opportunities+')':'—'}{target!==undefined?' / goal '+target+'%':''} </span>})}</div>}<div className="hole-cards">{cards.map((c,i)=><Face key={i} card={c} hidden={!c} highlight={!!c&&((winner===p.id&&!!combination?.hole.includes(c))||(p.id===hero&&(!!heroMade?.hole.includes(c)||!!draw?.hole.includes(c))))}/>)}</div>
  <div>{final?.stack??p.remaining} chips · {p.folded?'Folded':active?'To act':p.remaining===0&&!result?'All-in':last?last.action+' '+(last.amount||''):''}</div>
  {won&&<button type="button" className="practice-winner-select" aria-pressed={winner===p.id} onClick={()=>setSelectedWinner(p.id)}>{winningCombination(hand,p.id)?.category??'Wins uncontested'} · {final?.payout} chips</button>}
  {latest?.id===p.id&&!result&&<span key={history.length} className="practice-action-flash">{latest.action} {latest.amount||''}</span>}

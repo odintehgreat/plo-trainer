@@ -227,3 +227,8 @@ Live bots now use dealer-relative position, number of live opponents, current st
 ## M17 statistical foundation
 
 Added retained-hand per-seat HUD statistics with position filters and explicit numerator/denominator counts, plus editable VPIP/PFR/3-bet/flop c-bet/fold-to-flop-c-bet targets. Targets are stored but not yet calibrated or used to drive play. RFI/3-bet opportunity measurement is preliminary and bot-only; see design/POKER-STATISTICS.md for definitions, references and outstanding metrics.
+
+
+## Initial calibration and continuation HUD
+
+Initial calibration fits two legacy weights to VPIP/PFR using 25 candidates and 100 seeded hands each, then evaluates 200 independent holdout hands. All seats play the actual bot policy with rotating dealers and reset stacks; applying the fitted weights is explicit. Other targets are not fitted. Runs are synchronous after a short UI yield and may block on large tables. HUD now tracks continuation opportunities and first responses on flop/turn/river, excluding intervening raises and ending continuation after a raise; historical human check legality is inferred. Seat HUD uses prior completed retained hands, shows opportunity counts and configured goals. Definitions follow PokerTracker statistical reference (https://www.pokertracker.com/guides/PT3/general/statistical-reference-guide), with the stated conservative continuation convention. No claim of calibrated real-world population behavior.

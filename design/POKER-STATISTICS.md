@@ -17,3 +17,8 @@ Completed hands only; per seat and optional position filter. VPIP = hands with v
 
 ## Profile targets
 VPIP, PFR, 3-bet, flop c-bet and fold to flop c-bet can be entered per seat. Values are illustrative goals, not measured statistics or direct probabilities. PFR cannot exceed VPIP. Existing policy weights remain active until calibration is implemented.
+
+
+## Initial calibration and continuation HUD
+
+Initial calibration fits two legacy weights to VPIP/PFR using 25 candidates and 100 seeded hands each, then evaluates 200 independent holdout hands. All seats play the actual bot policy with rotating dealers and reset stacks; applying the fitted weights is explicit. Other targets are not fitted. Runs are synchronous after a short UI yield and may block on large tables. HUD now tracks continuation opportunities and first responses on flop/turn/river, excluding intervening raises and ending continuation after a raise; historical human check legality is inferred. Seat HUD uses prior completed retained hands, shows opportunity counts and configured goals. Definitions follow PokerTracker statistical reference (https://www.pokertracker.com/guides/PT3/general/statistical-reference-guide), with the stated conservative continuation convention. No claim of calibrated real-world population behavior.
