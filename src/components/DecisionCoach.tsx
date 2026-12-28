@@ -8,9 +8,14 @@ import {type BotStyle,type BotMove,type BotOverrides} from '../engine/bots'
 import {useEquity} from '../hooks/useEquity'
 import {publicEquityScenario,publicActionInference} from '../engine/coaching'
 import {actorLegal,profileFor} from '../engine/bots'
+import {stackPotRatios} from '../engine/chipDisplay'
+import {seatName} from '../engine/scenario'
+import {useChipDisplay} from './ChipDisplayContext'
 import type {ManualHand} from '../engine/manualHand'
 export function DecisionCoach({hand,style,history,overrides,amount,onEstimates}:{hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides;amount?:number;onEstimates?:(rows:ActionEstimate[])=>void}){
  const id=hand.scenario.heroId
+ const {amount:chipAmount}=useChipDisplay(hand.betting.bigBlind)
+ const ratios=stackPotRatios(hand.betting,id)
  const [infer,setInfer]=useState(true)
  const scenario=publicEquityScenario(hand,id)
  const evidence=publicActionInference(hand,scenario,history)
@@ -23,9 +28,10 @@ export function DecisionCoach({hand,style,history,overrides,amount,onEstimates}:
  const ess=calculation.result?.effectiveSamples
  const weak=ess!==undefined&&ess<200
  return <section className="analysis-section" aria-label="Decision coach"><details className="coach-options"><summary>Model settings</summary><label><input type="checkbox" checked={infer} onChange={e=>setInfer(e.target.checked)}/> Condition equity on observed bot actions</label></details>
+ {ratios.length>0&&<details className="spr-context"><summary>SPR {Math.min(...ratios.map(r=>r.spr)).toFixed(2)}{ratios.length>1&&Math.max(...ratios.map(r=>r.spr))!==Math.min(...ratios.map(r=>r.spr))?'–'+Math.max(...ratios.map(r=>r.spr)).toFixed(2):''}</summary><p>Remaining effective stack ÷ current total pot (including current wagers). Varies by opponent; excludes folded and all-in seats.</p>{ratios.map(r=><p key={r.id}>{seatName(hand.scenario,r.id)}: {chipAmount(r.effective)} effective · SPR {r.spr.toFixed(2)}</p>)}</details>}
  {call>0&&<SidePotCoach key={JSON.stringify([hand.betting,scenario,history,infer])} hand={hand} history={history} infer={infer}/>}
  {calculation.error?<p role="alert">{calculation.error} <button onClick={calculation.restart}>Retry</button></p>:equity===undefined?<p>Estimating equity against unknown hands…</p>:<><p>Whole-field showdown equity: <strong>{(equity*100).toFixed(1)}%</strong></p>{ess!==undefined&&<details><summary>{weak?'Low confidence · ':''}Samples {Math.round(ess).toLocaleString()}</summary><p>{Math.round(ess)} effective / {calculation.result?.equity.runouts} proposals. Approximate sampling margin.</p></details>}
- {<ResponseCoach key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer} amount={amount} onEstimates={onEstimates}/>}
+ {<ResponseCoach key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer} amount={amount} equity={equity} onEstimates={onEstimates}/>}
  {!weak&&<details><summary>EV sensitivity</summary><AggressionCoach hand={hand} equity={equity} style={style} overrides={overrides}/></details>}
  </>}
 

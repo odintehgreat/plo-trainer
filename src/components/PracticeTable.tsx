@@ -16,6 +16,7 @@ import {wagerChipCount} from './wagerChips'
 import {tableSeatPlacement} from './tableLayout'
 import {collectedWagers,COLLECTION_MS} from './wagerCollection'
 import {centralPots} from './potPresentation'
+import {useChipDisplay} from './ChipDisplayContext'
 function Face({card,hidden=false,highlight=false,delay=0}:{card:CardCode|null;hidden?:boolean;highlight?:boolean;delay?:number}){
  const suit=card?.slice(-1) as CardSuit|undefined
  return <span className={'playing-card practice-card'+(hidden?' practice-back':!card?' card-empty':'')+(highlight?' practice-winning-card':'')} style={{animationDelay:delay+'ms'}} role="img" aria-label={hidden?'Hidden card':(card??'Undealt card')+(highlight?' · winning combination':'')}>{card&&!hidden&&suit?<span className={'card-face '+cardColor(suit,true)}><strong>{card.slice(0,-1)}</strong><span>{SUIT_SYMBOL[suit]}</span></span>:hidden?<span className="card-back-mark" aria-hidden="true">♦</span>:''}</span>
@@ -26,6 +27,7 @@ function ChipPiles({amount,bigBlind}:{amount:number;bigBlind:number}){
 }
 export function PracticeTable({hand,history,manual,focusId,animate=false,onRevealComplete,hud,style='Balanced',overrides={}}:{hand:ManualHand;history:BotMove[];manual:boolean;focusId?:number;animate?:boolean;onRevealComplete?:()=>void;hud?:Record<number,HudRow>;style?:BotStyle;overrides?:BotOverrides}){
  const {scenario,betting}=hand
+ const {format,amount}=useChipDisplay(betting.bigBlind)
  const piles=centralPots(hand)
  const [potSelection,setPotSelection]=useState<{hand:ManualHand;index:number}|null>(null)
  const selectedPotIndex=potSelection?.hand===hand&&piles[potSelection.index]?potSelection.index:null
@@ -142,7 +144,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  if(hand.result||p.street<=0)return null
  return <div data-wager-id={p.id} className="inward-wager" role="img" aria-label={seatName(scenario,p.id)+" wager "+p.street+" chips"}>
  <ChipPiles amount={p.street} bigBlind={betting.bigBlind}/>
- <span className="wager-amount">{p.street}</span>
+ <span className="wager-amount" data-chip-value={p.street} title={p.street+' chips'}>{format(p.street)}</span>
  </div>
  }
  function seat(p:typeof betting.players[number]){
@@ -155,16 +157,16 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  return <div key={p.id} className="practice-seat-unit" data-seat-unit={p.id} data-facing={facing} style={{gridRow,gridColumn}}><div data-seat-id={p.id} data-hero={p.id===hero} data-pot-eligible={selectedPot?.eligible.includes(p.id)?true:undefined} className={'practice-seat'+(active?' practice-active':'')+(p.folded?' practice-folded':'')+(won?' practice-winner':'')+(selectedPot?.eligible.includes(p.id)?' practice-pot-eligible':'')+(!result&&focusId===p.id?' practice-focus':'')} role="group" aria-label={seatName(scenario,p.id)+", "+position(scenario,p.id)+(active?", to act":"")+(p.folded?", folded":"")+(selectedPot?.eligible.includes(p.id)?", eligible for selected pot":"")} aria-current={active?'true':undefined}>
  <div className="practice-seat-title"><strong>{seatName(scenario,p.id)}</strong> <span>{position(scenario,p.id)}</span>{p.id===scenario.dealerId&&<b className="mobile-dealer" aria-label="Dealer">D</b>}</div>
  {hud&&p.id!==hero&&<div className="practice-hud">{(['VPIP','PFR','Flop c-bet','Flop fold to c-bet'] as const).map((k,i)=>{const c=hud[p.id]?.[k],target=profileFor(style,overrides,p.id).targets?.[(['vpip','pfr','flopCbet','foldFlopCbet'] as const)[i]];return <span key={k}>{k}: {c?Math.round(100*c.hits/c.opportunities)+'% ('+c.opportunities+')':'—'}{target!==undefined?' / goal '+target+'%':''} </span>})}</div>}<div className="hole-cards">{cards.map((c,i)=><Face key={i+':'+(c??'hidden')} delay={animate?i*65:0} card={c} hidden={!c} highlight={!!c&&((winner===p.id&&!!combination?.hole.includes(c))||(p.id===hero&&(!!heroMade?.hole.includes(c)||!!draw?.hole.includes(c))))}/>)}</div>
- <div className="seat-stack"><strong>{final?.stack??p.remaining}</strong><span>{p.folded?'Folded':active?'To act':p.remaining===0&&!result?'All-in':last?last.action+' '+(last.amount||''):''}</span></div>
- {won&&<button type="button" className="practice-winner-select" aria-pressed={winner===p.id} onClick={()=>setSelectedWinner(p.id)}>{winningCombination(hand,p.id)?.category??'Wins uncontested'} · {result?.players.find(q=>q.id===p.id)?.payout} chips</button>}
- {latest?.id===p.id&&!result&&<span key={history.length} className="practice-action-flash">{latest.action} {latest.amount||''}</span>}
+ <div className="seat-stack"><strong data-chip-value={final?.stack??p.remaining} title={(final?.stack??p.remaining)+' chips'}>{format(final?.stack??p.remaining)}</strong><span>{p.folded?'Folded':active?'To act':p.remaining===0&&!result?'All-in':last?last.action+' '+(last.amount?format(last.amount):''):''}</span></div>
+ {won&&<button type="button" className="practice-winner-select" aria-pressed={winner===p.id} onClick={()=>setSelectedWinner(p.id)}>{winningCombination(hand,p.id)?.category??'Wins uncontested'} · {amount(result?.players.find(q=>q.id===p.id)?.payout??0)}</button>}
+ {latest?.id===p.id&&!result&&<span key={history.length} className="practice-action-flash">{latest.action} {latest.amount?format(latest.amount):''}</span>}
  </div><div className="practice-wager-slot" data-wager-slot={p.id}>{wager(p)}</div></div>
  }
  return <section ref={tableRef} className={'table-section practice-table'+(animate?' practice-motion':'')+(result?' practice-settled':'')} data-seats={scenario.seats.length} aria-label="Live practice poker table"><div className="table-meta"><span>{scenario.seats.length}-PLAYER PLO</span><span>{delayed?'All-in runout':betting.street}</span></div><div className="felt-table"><div className="felt-inner">
  <div className="perimeter-seats">{ordered.map(seat)}</div>
- <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?paid?'HAND COMPLETE':'SHOWDOWN':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c)||!!draw?.board.includes(c))}/>)}</div><div className="pot-label" title="Total pot, including wagers still in front of players">{result&&paid?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{piles.length>0&&<div className={'practice-pot-piles'+(result&&ready?' practice-awards':'')} role="group" aria-label={paid?'Awarded pots':'Collected pots'}>
+ <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?paid?'HAND COMPLETE':'SHOWDOWN':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c)||!!draw?.board.includes(c))}/>)}</div><div className="pot-label" title="Total pot, including wagers still in front of players">{result&&paid?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse" data-chip-value={pot(betting)}>{format(pot(betting))}</strong></div>{piles.length>0&&<div className={'practice-pot-piles'+(result&&ready?' practice-awards':'')} role="group" aria-label={paid?'Awarded pots':'Collected pots'}>
  {piles.map((p,i)=><button type="button" className="practice-pot-pile" key={i} aria-pressed={selectedPotIndex===i} onClick={()=>setPotSelection(selectedPotIndex===i?null:{hand,index:i})} data-pot-index={i} data-pot-amount={p.amount} title={'Eligible: '+p.eligible.map(id=>seatName(scenario,id)).join(', ')}>
- <span className="pot-pile-name">{i?'Side pot '+i:'Main pot'}</span>{!paid&&<ChipPiles amount={p.amount} bigBlind={betting.bigBlind}/>}<strong>{p.amount}</strong>
+ <span className="pot-pile-name">{i?'Side pot '+i:'Main pot'}</span>{!paid&&<ChipPiles amount={p.amount} bigBlind={betting.bigBlind}/>}<strong title={p.amount+' chips'}>{format(p.amount)}</strong>
  {result&&ready&&<span className="pot-pile-winners">→ {result.awards[i].winners.map(id=>seatName(scenario,id)).join(', ')}</span>}
  </button>)}
  {selectedPot&&<p className="pot-eligibility-status" role="status">{selectedPotIndex?'Side pot '+selectedPotIndex:'Main pot'} eligible: {selectedPot.eligible.map(id=>seatName(scenario,id)).join(', ')}</p>}

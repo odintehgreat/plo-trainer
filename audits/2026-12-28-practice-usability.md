@@ -15,3 +15,8 @@ Outstanding: verify 2, 6 and 10 seats at 320, 390, 820 and 1440px; keyboard navi
 - The new fixture uses a legal seeded five-seat preflop checkpoint with one folded player and three separate pots, testing hidden cards, pot-specific awards, chip cleanup, final stacks, next-hand gating and geometry under normal and reduced motion at 390/1920px. Unit tests cover exact payout/refund/conservation and nine possible tiers with ten seats. New browser results remain pending; physical tablet testing is outstanding.
 
 - Follow-up: prior multiway workflow 52379971746 passed both engines. Added capped-call coaching and keyboard pot-selection checks at 390/1920px, including hidden-card invariance and exact deterministic EV. New browser run pending.
+
+## Follow-up: decision comparison and display units
+
+- Capped-call and keyboard-pot-selection browser workflow 52381326005 passed in Chromium and WebKit; regression 52381326128 passed.
+- Added BB toggle checks at 390/1920px in the capped-call fixture: stack, total pot, eligible-pot projection, call price and EV convert while the underlying raw pot is unchanged; switching back restores chip labels. New browser CI pending. Local build and 125 tests passed; lint completed with existing warnings. Physical device testing remains outstanding.

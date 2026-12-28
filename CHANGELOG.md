@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M11.4/M17.6/M16.4 — Decision explanations and BB display
+
+- Candidate-action comparisons now explain the modeled EV gap through additive outcome contributions and relevant opponent-response contrasts, with explicit uncertainty and side-pot context. This is a descriptive simulation breakdown, not proof of optimal play or a causal sensitivity analysis.
+- Added a persistent chips/BB switch for the practice table and core coach, with raw chip sizing preserved; current effective SPR is displayed for funded opponents. Advanced panels and historical summaries may still use chips.
+- Added four unit tests for comparison, uncertainty, unit conversion and SPR plus an EV decomposition invariant. Local build, lint (existing warnings) and all 125 tests passed. Previous regression 52381326128 and capped-call Chromium/WebKit run 52381326005 passed. Expanded BB browser checks and deployment verification pending.
+
 ## 2026-12-28 — M16.4/M2.7/M6.2 — Live eligible-pot coaching
 
 - Replaced the whole-pot call/fold shortcut and on-demand side-pot calculation with an automatic public projection and cancellable background estimate. Shows actual call cost, eligible/ineligible projected chips, weighted break-even share, call/fold EV, approximate uncertainty, and expandable per-pot expected payouts. Uses exact settlement with sampled hidden hands; other live players are assumed to match outstanding bets and no further betting occurs. The future-action response model remains separate; manual mode displays the public projection and think-first still hides coaching until commitment.
