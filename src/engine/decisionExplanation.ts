@@ -1,4 +1,4 @@
-import {recommendAction,type ActionEstimate} from './actionRecommendation.ts'
+import {actionGap,recommendAction,type ActionEstimate} from './actionRecommendation.ts'
 export interface ExplainableEstimate extends ActionEstimate {
  branchEV:{uncontested:number;contested:number;aggression:number}
  futureDelta:number
@@ -22,5 +22,5 @@ export function explainDecision(rows:ExplainableEstimate[]){
   if(!q)return []
   return (['fold','call','raise'] as const).map(action=>({id:r.id,action,best:r.reached*r[action],other:q.reached*q[action]}))
  }).sort((a,b)=>Math.abs(b.best-b.other)-Math.abs(a.best-a.other))
- return {best,other,separated,gap:best.ev-other.ev,drivers,opponent:contrasts.find(c=>Math.abs(c.best-c.other)>=.05)??null}
+ return {best,other,separated,gap:best.ev-other.ev,comparison:actionGap(best,other),alternatives:candidates.slice(1).map(row=>({row,comparison:actionGap(best,row)})),drivers,opponent:contrasts.find(c=>Math.abs(c.best-c.other)>=.05)??null}
 }

@@ -25,3 +25,8 @@ Outstanding: verify 2, 6 and 10 seats at 320, 390, 820 and 1440px; keyboard navi
 
 - Previous regression 52383656490 passed. In layout run 52383656375 Chromium passed; WebKit failed at the multiway animation assertion (no award nodes remained when read after waiting). The new observer starts before the call and records real award DOM insertions, rather than inspecting transient elements in a later query. It still asserts each pot/winner pair, pre-award piles and final settlement. This does not establish that the WebKit failure is fixed until rerun.
 - Added heads-up pot shortcut checks for raw slider values and no committed chips, including switching BB mode, across the viewport matrix. Capped-call fixture exercises the sensitivity panel with matched call/fold candidate rows and read-only ledger, plus clear control. Future rollout and weighting tested in engine fixtures; the river browser fixture does not exercise later streets. Local build, lint with existing warnings and 130 tests passed; latest browser CI and physical device verification pending.
+
+## Follow-up: paired confidence and raise-to presentation
+
+- Prior regression 52384659255 passed. Both layout jobs of 52384659256 reached the capped-call sensitivity fixture and timed out at the exact Opponent accessible label; earlier payout and pot-fraction checks did not report failures before that point. Explicit aria-label added; new execution is required to confirm.
+- New browser assertions check raw additional-size slider, derived street-total preview in chips and BB, paired confidence table on the capped call, and sensitivity selection. Local build, 135 tests and lint (existing warnings) passed; browser rerun, deployment and physical tablet validation pending.

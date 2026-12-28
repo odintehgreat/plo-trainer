@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M17.7/M17.8/M16.2 — Paired action confidence and raise-to sizing
+
+- Main response EV now accumulates all candidate pair differences from the same weighted proposals, including virtual fold. Uses stable online moments and conservative simultaneous approximate normal margins. Highlighting requires separation from every evaluated alternative and sufficient ESS; learning feedback uses the same comparison rule. Ordinary individual EV margins remain visible, alongside expandable paired EV gaps.
+- Sizing controls show additional chips and the conventional raise-to street total, including BB display; raw input and ledger remain additional chips. Corrected the explicit accessible name for the sensitivity opponent selector.
+- Local production build, lint (existing warnings) and all 135 tests passed. Prior regression 52384659255 passed; both layout jobs in 52384659256 reached the sensitivity opponent selector and timed out. New paired-confidence and raise-to browser checks added, results and deployment pending.
+
 ## 2026-12-28 — M11.5/M17.7/M16.2 — Paired sensitivity and quick sizing
 
 - On-demand opponent sensitivity now supports future streets or showdown-only, shares matched posterior proposals across one opponent's lower/current/higher fold-policy variants, and shows each candidate's EV, paired EV changes and fixed baseline top-two action gap with approximate sampling margins. Historical evidence remains fixed; not a forecast of real-world frequency changes or optimal strategy.

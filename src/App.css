@@ -1240,3 +1240,5 @@ p {
 .practice-actions .pot-sizing-presets button{flex:1 1 auto;min-height:44px;padding:6px 10px;font-size:.84rem}
 .practice-actions .pot-sizing-presets button[aria-pressed=true]{border-color:#81cfa2;background:#355d47}
 .sensitivity-result{overflow-x:auto;margin-top:8px}.sensitivity-result table{width:100%;font-size:.82rem}.sensitivity-result td,.sensitivity-result th{padding:5px 4px;vertical-align:top}.sensitivity-result td small{display:block}
+
+.raise-to-preview{font-size:.88rem;color:#b9dfca;font-variant-numeric:tabular-nums}

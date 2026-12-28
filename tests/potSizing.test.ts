@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {potSizingPresets} from '../src/engine/potSizing.ts'
+import {aggressiveSizePreview,potSizingPresets} from '../src/engine/potSizing.ts'
 import {startBetting,playAction,type BettingState} from '../src/engine/betting.ts'
 import {presetScenario} from '../src/engine/scenario.ts'
 import {actorLegal} from '../src/engine/bots.ts'
@@ -21,4 +21,14 @@ test('short-stack clamps and all-in opponent disables shortcuts',()=>{
  assert.deepEqual(potSizingPresets(allin),[])
  const bet={...river,currentBet:0,players:river.players.map(p=>({...p,street:0,actedAt:undefined}))}
  assert.deepEqual(potSizingPresets(bet).map(s=>s.amount),[2,13,20,27,40]) // opening minimum is one big blind
+})
+
+test('raise-to preview includes only the acting seat current-street contribution',()=>{
+ const opening=startBetting(presetScenario())
+ const before=structuredClone(opening)
+ assert.deepEqual(aggressiveSizePreview(opening,5),{action:'raise',additional:5,streetTotal:6})
+ assert.equal(aggressiveSizePreview(opening,6),null)
+ assert.equal(aggressiveSizePreview(opening,3.5),null)
+ assert.deepEqual(opening,before)
+ assert.deepEqual(aggressiveSizePreview(river,50),{action:'raise',additional:50,streetTotal:50})
 })

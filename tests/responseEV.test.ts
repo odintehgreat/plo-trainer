@@ -11,7 +11,7 @@ test('response model is repeatable and probabilities normalize',()=>{
  const rows=responseEV(view,hand.betting,evidence,'Balanced',{},100,5)
  assert.ok(rows.length>0)
  assert.deepEqual(rows,responseEV(view,hand.betting,evidence,'Balanced',{},100,5))
- for(const row of rows){assert.ok(Number.isFinite(row.ev));assert.ok(Math.abs(row.ev-row.branchEV.uncontested-row.branchEV.contested-row.branchEV.aggression-row.futureDelta)<1e-8);for(const r of row.responses)if(r.reached)assert.ok(Math.abs(r.fold+r.call+r.raise-1)<1e-9)}
+ for(const row of rows){assert.ok(Number.isFinite(row.ev));for(const pair of row.paired){const other=rows.find(r=>r.action===pair.action&&r.risk===pair.risk);assert.ok(pair.margin>=0);assert.ok(Math.abs(pair.gap-(row.ev-(other?.ev??0)))<1e-8)}assert.ok(Math.abs(row.ev-row.branchEV.uncontested-row.branchEV.contested-row.branchEV.aggression-row.futureDelta)<1e-8);for(const r of row.responses)if(r.reached)assert.ok(Math.abs(r.fold+r.call+r.raise-1)<1e-9)}
 })
 test('seed reproduces deal and bot continuation',()=>{
  const play=()=>{const random=seededRandom(123),hand=beginHand(presetScenario(),random);return runBots(actHand(hand,1,'call',0,random),'Balanced',random)}
