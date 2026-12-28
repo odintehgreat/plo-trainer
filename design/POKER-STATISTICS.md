@@ -67,3 +67,8 @@ Response simulation now checks an elapsed-time budget between complete joint pro
 ## Adaptive stopping and opponent sensitivity
 
 Adaptive response stopping checks every 64 proposals for at least 400 effective samples and margins within one big blind, in addition to the existing time cap. Fixed-count calls return zero timing metadata to preserve seeded equality; prior CI failure was solely nondeterministic elapsedMs (100/101 tests passed). Added optional per-opponent sensitivity sweep of fold policy weights ±0.2, with identical seeded proposals and historical evidence held fixed, using showdown-only EV and uncertainty labels. This is not a calibrated change in observed fold frequency. Actual device benchmarks and improved proposal distributions remain outstanding.
+
+
+## Posterior proposals and decision feedback
+
+Outer response and range models use four uniform candidate deals per conditioned proposal, selecting proportional to action likelihood and weighting by the batch mean likelihood. This preserves the target in importance-weighted expectations while reducing expensive rollout work on low-likelihood deals; unconditioned sampling remains single-draw. ESS counts selected batches, not raw deals; actual speed and variance improvements require benchmarks. Learning journal now records actual non-quiz hero choices when a separated recommendation and matching evaluated action are available, with street-level modeled gaps and clearly lower-EV counts, retained locally for 200 decisions. Not a solver grade or complete decision history. Fixed sensitivity syntax error from prior CI (101/101 tests passed before lint failed).

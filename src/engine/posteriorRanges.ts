@@ -1,5 +1,5 @@
-import {actionLikelihood,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
-import {createCompletionSampler} from './partialEquity.ts'
+import {createPosteriorProposal} from './posteriorProposal.ts'
+import {createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {boardNuts} from './boardIntelligence.ts'
 import {deck} from './scenario.ts'
@@ -7,14 +7,13 @@ import {bestMadeHand,compareRanks} from './madeHand.ts'
 export function posteriorRanges(view:Scenario,evidence:ActionInference,trials=1500,seed=42){
  const prepared=prepareEquity(view)
  if(!prepared.input||view.seats.some(s=>s.id!==view.heroId&&s.cards.some(Boolean)))throw Error('Public scenario required')
- const sample=createCompletionSampler({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},seed)
- const strength=createStrengthEvaluator(),lines=[...evidence.live,...evidence.folded],board=prepared.input.board
+ const sample=createPosteriorProposal({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},evidence,seed)
+ const strength=createStrengthEvaluator(),board=prepared.input.board
  const nuts=boardNuts(board)
  const rows=view.seats.map(s=>({id:s.id,buckets:[0,0,0],draw:0,nuts:0,nutFlush:0,wrap:0,straightDraw:0,missed:0}))
  let total=0,squares=0,maxLog=-Infinity
  for(let i=0;i<trials;i++){
- const deal=sample();let log=0
- lines.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board,!!o.context.strategy)))})
+ const {deal,log}=sample()
  if(!Number.isFinite(log))continue
  if(log>maxLog){const scale=Math.exp(maxLog-log);total*=scale;squares*=scale*scale;for(const r of rows){r.buckets=r.buckets.map(n=>n*scale);r.draw*=scale;r.nuts*=scale;r.nutFlush*=scale;r.wrap*=scale;r.straightDraw*=scale;r.missed*=scale}maxLog=log}
  const w=Math.exp(log-maxLog);total+=w;squares+=w*w

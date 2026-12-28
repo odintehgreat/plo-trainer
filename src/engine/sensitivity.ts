@@ -5,7 +5,7 @@ export function sensitivity(args:Parameters<typeof responseEV>,id:number){
  const base=profileFor(style,overrides,id)
  return [-.2,0,.2].map(delta=>{
  const fold=Math.max(0,Math.min(1,base.fold+delta))
- const weights=base.weights?{...base.weights,preFold:Math.max(0,Math.min(1,base.weights.preFold+delta)),flopFold:Math.max(0,Math.min(1,base.weights.flopFold+delta)))}:undefined
+ const weights=base.weights?{...base.weights,preFold:Math.max(0,Math.min(1,base.weights.preFold+delta)),flopFold:Math.max(0,Math.min(1,base.weights.flopFold+delta))}:undefined
  const rows=responseEV(view,state,evidence,style,{...overrides,[id]:{...base,fold,weights}},256,42,args[7],false)
  const options=rows.map(r=>({action:r.action,risk:r.risk,ev:r.ev,margin:r.margin}))
  if(rows.some(r=>r.action==='call'))options.push({action:'fold',risk:0,ev:0,margin:0})

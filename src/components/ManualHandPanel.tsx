@@ -1,7 +1,8 @@
+import {decisionFeedback} from '../engine/decisionFeedback'
 import {recommendAction,type ActionEstimate} from '../engine/actionRecommendation'
 import {hudStats} from '../engine/hudStats'
 import {HudStats} from './HudStats'
-import {LearningJournal,recordPrediction} from './LearningJournal'
+import {LearningJournal,recordPrediction,recordFeedback} from './LearningJournal'
 import {DecisionQuiz} from './DecisionQuiz'
 import {SessionAnalytics} from './SessionAnalytics'
 import {parseSession,sessionKey,sessionStats,type ArchivedHand,type SavedSession} from '../engine/sessionArchive'
@@ -69,7 +70,7 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  continueBots(beginHand(next.scenario,random.current),[])
  setArchive(prev=>[...prev,{number:handNumber,hand,history,checkpoints}].slice(-50));setActiveSeed(n);setHandNumber(v=>v+1);setAdded(v=>v+next.added);setCheckpoints([]);setPaused(false);setError('')
  }catch(e){setError(String(e))}}
- const act=(action:Action,n=0)=>{try{if(hand&&hand.betting.actorId!==null){const id=hand.betting.actorId;const move={id,action,amount:action==='call'?(actorLegal(hand.betting)?.call??0):n,street:hand.betting.street,potBefore:pot(hand.betting),board:hand.scenario.board.filter((c):c is CardCode=>c!==null)};const next=actHand(hand,id,action,n,random.current);continueBots(next,[...history,move]);if(id===hand.scenario.heroId)setCheckpoints(prev=>[...prev,{hand,history,chosen:move,style,overrides}])}setError('')}catch(e){setError(String(e))}}
+ const act=(action:Action,n=0)=>{try{if(hand&&hand.betting.actorId!==null){const id=hand.betting.actorId;const move={id,action,amount:action==='call'?(actorLegal(hand.betting)?.call??0):n,street:hand.betting.street,potBefore:pot(hand.betting),board:hand.scenario.board.filter((c):c is CardCode=>c!==null)};const next=actHand(hand,id,action,n,random.current);continueBots(next,[...history,move]);if(id===hand.scenario.heroId&&!manual&&!quiz){const feedback=decisionFeedback(rows,action,move.amount);if(feedback)recordFeedback({...feedback,street:move.street})}if(id===hand.scenario.heroId)setCheckpoints(prev=>[...prev,{hand,history,chosen:move,style,overrides}])}setError('')}catch(e){setError(String(e))}}
  const completed=hand?.result&&!revealing?[...archive,{number:handNumber,hand,history,checkpoints}]:archive
  const stats=sessionStats(completed)
  const state=hand?.betting

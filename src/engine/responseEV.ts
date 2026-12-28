@@ -1,8 +1,9 @@
+import {createPosteriorProposal} from './posteriorProposal.ts'
 import {continuationMove,continuationEquity} from './continuationPolicy.ts'
 import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
 import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
-import {actionLikelihood,actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference,type ActionObservation} from './actionPolicy.ts'
-import {createCompletionSampler,seededRandom} from './partialEquity.ts'
+import {actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference,type ActionObservation} from './actionPolicy.ts'
+import {seededRandom} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
 
@@ -14,7 +15,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  if(!prepared.input||state.actorId!==hero||!legal)return []
  if(view.seats.some(s=>s.id!==hero&&s.cards.some(c=>c!==null)))throw Error('Response model requires hidden opponents')
  const sizes=legal.min===null||legal.max===null?[]:[...new Set([legal.min,Math.round((legal.min+legal.max)/2),legal.max,...(selected!==undefined&&Number.isSafeInteger(selected)&&selected>=legal.min&&selected<=legal.max?[selected]:[])])].sort((a,b)=>a-b)
- const sample=createCompletionSampler({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},seed)
+ const sample=createPosteriorProposal({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},evidence,seed)
  const strength=createStrengthEvaluator(),random=seededRandom(seed^0x9e3779b9)
  const candidates=[{action:legal.check?'check' as const:'call' as const,risk:legal.call},...sizes.map(risk=>({action:legal.aggressive,risk}))]
  const rows=candidates.map(({action,risk})=>({action,risk,ev:0,ev2:0,futureDelta:0,allFold:0,reraise:0,responses:view.seats.filter(s=>s.id!==hero).map(s=>({id:s.id,fold:0,call:0,raise:0,reached:0}))}))
@@ -24,9 +25,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   if(i>=64&&performance.now()-started>=budgetMs)break
   if(Number.isFinite(budgetMs)&&i>=256&&i%64===0&&squares>0&&total*total/squares>=400&&rows.every(row=>2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares))<=state.bigBlind))break
   proposals++
-  const deal=sample(),lines=[...evidence.live,...evidence.folded]
-  let log=0
-  lines.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board,!!o.context.strategy)))})
+  const {deal,log}=sample()
   if(!Number.isFinite(log))continue
   if(log>maxLog){
    const scale=Math.exp(maxLog-log);total*=scale;squares*=scale*scale

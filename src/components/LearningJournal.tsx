@@ -1,9 +1,15 @@
+import type {decisionFeedback} from '../engine/decisionFeedback'
 import {useState} from 'react'
 type Prediction={choice:string;reason:string;street:string;seed:number|null;decision:number}
+type Feedback=NonNullable<ReturnType<typeof decisionFeedback>>&{street:string}
+const feedbackKey='plometry.feedback.v1'
+function readFeedback():Feedback[]{try{const x=JSON.parse(localStorage.getItem(feedbackKey)??'[]');return Array.isArray(x)?x:[]}catch{return []}}
+export function recordFeedback(f:Feedback){try{localStorage.setItem(feedbackKey,JSON.stringify([...readFeedback(),f].slice(-200)))}catch{/* optional local history */}}
 const key='plometry.learning.v1'
 function read():Prediction[]{try{const data=JSON.parse(localStorage.getItem(key)??'[]');return Array.isArray(data)?data:[]}catch{return []}}
 export function recordPrediction(p:Prediction){try{localStorage.setItem(key,JSON.stringify([...read(),p].slice(-200)))}catch{/* Practice remains usable when storage is unavailable. */}}
 export function LearningJournal(){
  const [rows,setRows]=useState(read)
- return <details className="analysis-section" onToggle={e=>{if(e.currentTarget.open)setRows(read())}}><summary>Learning journal · saved predictions</summary><p>Review your last 200 committed predictions and reasoning. These are not graded; compare your reasoning with the coach at the original decision.</p><button type="button" onClick={()=>setRows(read())}>Refresh journal</button>{rows.slice().reverse().map((p,i)=><section key={i}><strong>{p.street} · {p.choice}</strong><p>{p.reason}</p><small>Seed {p.seed} · decision {p.decision}</small></section>)}</details>
+ const [feedback,setFeedback]=useState(readFeedback)
+ return <details className="analysis-section" onToggle={e=>{if(e.currentTarget.open){setRows(read());setFeedback(readFeedback())}}}><summary>Learning journal</summary><p>Modeled decisions: {feedback.length} · clearly lower EV choices: {feedback.filter(f=>f.separated).length}</p>{['Preflop','Flop','Turn','River'].map(street=>{const group=feedback.filter(f=>f.street===street);return group.length?<p key={street}>{street}: {group.filter(f=>f.separated).length}/{group.length} clearly lower EV · average modeled gap {(group.reduce((n,f)=>n+f.gap,0)/group.length).toFixed(1)} chips</p>:null})}<small>Only decisions with separated model estimates are recorded; not a solver grade.</small><p>Review your last 200 committed predictions and reasoning. These are not graded; compare your reasoning with the coach at the original decision.</p><button type="button" onClick={()=>setRows(read())}>Refresh journal</button>{rows.slice().reverse().map((p,i)=><section key={i}><strong>{p.street} · {p.choice}</strong><p>{p.reason}</p><small>Seed {p.seed} · decision {p.decision}</small></section>)}</details>
 }

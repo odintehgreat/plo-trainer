@@ -291,3 +291,8 @@ M17.8/M15.7: soft response budgets, actual timing diagnostics and optional refin
 ## Adaptive stopping and opponent sensitivity
 
 M17.8/M14.7: adaptive precision stopping delivered; next benchmark fixed-count versus budgeted runs and improve proposal distributions for low ESS. M11.4/M11.5: optional opponent sensitivity sweep delivered; extend to future streets and paired uncertainty.
+
+
+## Posterior proposals and decision feedback
+
+M17.8/M14.7: likelihood-selected batch proposals delivered; next benchmark against uniform proposals with equal compute and validate multiway calibration. M11.2/M12.5: local decision feedback delivered; next add per-action trends and targeted drills.
