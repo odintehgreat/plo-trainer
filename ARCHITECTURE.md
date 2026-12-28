@@ -84,3 +84,7 @@ Standalone `plometry.ranges` version 1 JSON stores named class-rule arrays, vali
 ## Betting ledger
 
 `betting.ts` initializes a chip-conserving ledger from scenario stacks and dealer-relative blinds, caps blind posts at available stacks, records current-street and total contributions, and resets only street contributions on advancement. BettingPanel is an independent manual practice ledger, reset when seat order, stacks, blinds or dealer change; it is not persisted or synchronized with board cards yet. Legal actions, action order, settlement and side pots are subsequent milestones.
+
+## Seat-local betting actions
+
+The betting engine tracks current wager, last full raise, folded status and wager faced at last action. Legal aggression uses additional-chip maximum min(remaining, pot + 2 × amount to call), minimum full raise and short all-in allowance. The practice UI replaces raw transfers with action controls. Turn order, automatic round completion, short-blind and reopening edge cases, board synchronization, uncalled returns and settlement remain unfinished. Do not treat the manual practice ledger as a complete poker game.

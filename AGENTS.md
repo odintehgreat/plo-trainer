@@ -8,6 +8,7 @@ Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten p
 
 - Shoot for the moon. Prefer ambitious experimentation and rapid iteration over excessive caution, bureaucracy, or incrementalism.
 - Agents have broad authority to design, implement, refactor, test, commit, and deploy ordinary project changes without repeated approval. Make reasonable decisions independently.
+- Follow the playable coaching priority path in ROADMAP.md before exhaustive strategic modeling.
 - Treat the roadmap as a living direction, not a rigid execution contract. Pursue promising ideas, challenge existing assumptions, and simplify or discard unsuccessful approaches.
 - Ask the owner only when a decision materially changes the project's mission, introduces meaningful recurring costs, exposes private data or secrets, or risks irreversible loss. Ordinary production changes do not require separate approval.
 - Production is a place to learn. Favor reversible changes, useful feedback, and quick fixes over mandatory release ceremonies. Run proportionate checks when practical; disclose failures and limitations rather than inventing evidence or imposing blanket gates.

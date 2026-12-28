@@ -6,6 +6,15 @@ A customizable four-card Pot-Limit Omaha laboratory, strategic simulator and int
 
 This is a living, ambitious roadmap, not a gated execution contract. Milestones may overlap, be reordered, split or discarded. Ordinary implementation is autonomous under AGENTS.md. Prefer useful vertical slices and proportionate validation. No dates or mandatory release gates are implied.
 
+## Priority delivery path — playable coaching prototype
+
+1. Finish core betting: M5.4–M5.8, including legal sizes, all-ins, settlement, action order and synchronized streets.
+2. Deliver M10.1–M10.4 as a vertical slice: deal hidden hands, run simple legal-action bots, complete hands and settle chips at 2–10 seats.
+3. Integrate M6.1–M6.2 and M11.2/M11.4/M11.5/M11.7: pot odds, simplified EV, candidate-action feedback and opponent-action interpretation prompts during play.
+4. Iterate on replay, profiles, range inference and deeper EV using actual prototype experience. Defer exhaustive M7–M9 modeling, advanced research and optional polish until the playable loop exists.
+
+The numbered milestones below remain a capability inventory, not execution order.
+
 ## M1 — Multiway table and scenario customization
 
 - [x] M1.1 — 2–10 seats.
@@ -64,8 +73,8 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M5.1 — Blinds/stacks (configurable starting stacks, blinds and pairwise effective stacks; posting belongs to M5.2).
 - [x] M5.2 — Contributions (automatic blind posting, chip-conserving manual ledger, remaining stacks and pot).
 - [x] M5.3 — Streets (manual street progression and street/hand contribution separation; board synchronization and legal advancement remain).
-- [ ] M5.4 — Legal actions.
-- [ ] M5.5 — Pot-limit bounds.
+- [x] M5.4 — Legal actions (seat-local fold/check/call/bet/raise validation; action order and round completion pending M5.8).
+- [x] M5.5 — Pot-limit bounds (additional-chip sizing, minimum full raise, stack cap and short all-in allowance; full reopening edge cases pending M5.6).
 - [ ] M5.6 — All-ins/reopening.
 - [ ] M5.7 — Side pots.
 - [ ] M5.8 — Action order.

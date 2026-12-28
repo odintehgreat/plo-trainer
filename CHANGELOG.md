@@ -1,3 +1,8 @@
+## 2026-12-28 — M5.4/M5.5 legal actions and pot-limit sizing
+
+- Added seat-local action validation, minimum and maximum aggression sizes, fold state and practice controls.
+- Prioritized playable coaching vertical slice in ROADMAP and AGENTS. Full round control and settlement remain pending; new CI pending.
+
 # Changelog — PLOmetry
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.

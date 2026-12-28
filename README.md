@@ -35,3 +35,5 @@ The range builder also offers editable illustrative opening, calling and raising
 Save reusable named ranges independently of scenarios and import/export them as JSON. Configure starting stacks and blinds in the expandable stack panel; effective stacks are shown in chips and big blinds.
 
 The manual betting ledger posts blinds, tracks remaining chips and pot contributions, and advances betting streets. It is a foundation for playable training hands with contextual feedback and opponent-action interpretation, not yet a legal-action simulator.
+
+Betting practice now exposes fold/check/call/bet/raise and pot-limit sizing bounds. Turn order and settlement are not yet enforced. The prioritized roadmap targets a playable coached prototype before advanced opponent modeling.
