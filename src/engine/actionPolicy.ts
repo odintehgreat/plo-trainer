@@ -105,7 +105,8 @@ export function createStrengthEvaluator(){
 export function sizingChoices(min:number,max:number,strength:number,profile:BotProfile){
  const sizes=[min,Math.round((min+max)/2),max]
  const large=Math.max(.1,Math.min(.8,.15+.5*strength+.2*profile.aggression))
- return {sizes,weights:[.7-large*.6,.3-large*.4,large]}
+ const first=.7-large*.6,second=Math.max(0,.3-large*.4)
+ return {sizes,weights:[first,second,1-first-second]}
 }
 export function sizingProbability(min:number,max:number,amount:number,strength:number,profile:BotProfile){
  if(amount<min||amount>max)return 0

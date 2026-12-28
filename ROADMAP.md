@@ -281,3 +281,8 @@ M17.7/M17.8: initial independent equity sampling delivered; next use action-cond
 ## Action-conditioned continuation and concise coaching
 
 M17.7/M17.8: initial continuation action conditioning delivered; next benchmark latency, effective sample size and paired EV stability, including folded-card removal. M11.4/M17.6: concise contextual recommendation facts delivered; next add decision-specific counterfactual explanations.
+
+
+## Budgeted simulation and comparative coaching
+
+M17.8/M15.7: soft response budgets, actual timing diagnostics and optional refinement delivered; next run representative device benchmarks and improve low-ESS sampling. M11.4: comparative EV gap delivered; causal sensitivity explanations remain.
