@@ -1074,3 +1074,27 @@ p {
 
 .range-composition-row { display:grid; grid-template-columns:minmax(90px,1fr) minmax(70px,2fr) 60px; align-items:center; gap:8px; margin:5px 0; font-size:12px; }
 .range-composition-row progress { width:100%; }
+
+/* Live practice table: noninteractive cards, responsive wrapped seats. */
+.practice-table {margin:12px 0;}
+.practice-table .felt-inner {border-radius:36px;gap:16px;}
+.practice-seat {width:144px;max-width:100%;padding:8px 4px;border:1px solid #73908066;border-radius:9px;background:#13271ee8;text-align:center;font-size:12px;display:grid;gap:5px;justify-items:center;}
+.practice-seat-title {display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;}
+.practice-seat-title span {color:#b8c9b8;}
+.practice-dealer {background:#eee;color:#222;border-radius:50%;width:18px;height:18px;line-height:18px;}
+.practice-active {outline:2px solid #e6b85c;box-shadow:0 0 14px #e6b85c55;}
+.practice-folded {opacity:.55;}
+.practice-card {display:inline-block;cursor:default;width:29px;height:42px;}
+.practice-card:hover {transform:none;}
+.practice-card .card-face {padding:3px;}
+.practice-card .card-face strong {font-size:17px;}
+.practice-card .card-face > span {font-size:13px;}
+.practice-back {display:grid;place-items:center;color:#b8c9df;background:repeating-linear-gradient(45deg,#354c69,#354c69 4px,#415b7a 4px,#415b7a 8px);border:1px solid #a6b8cb;}
+.practice-hero .practice-seat {width:200px;border-color:#b5e36b;}
+.practice-hero .practice-card,.practice-table .community-cards .practice-card {width:36px;height:50px;}
+.practice-contribution {color:#c6dca8;}
+.practice-actions {padding:12px;background:#1a251d;border-radius:8px;margin:8px 0;}
+.practice-actions button,.practice-panel > .control-row button {min-height:44px;padding:8px 12px;border:1px solid #62785a;border-radius:6px;background:#25392a;color:#edf2ed;font-weight:600;}
+.practice-actions button:disabled {opacity:.45;}
+.practice-actions input,.practice-panel > .control-row input[type=number] {max-width:110px;}
+@media(max-width:480px){.practice-seat{width:126px}.practice-card{width:25px;height:36px}.practice-table .felt-table{padding:8px 4px}.practice-table .felt-inner{padding:12px 4px}.practice-table .community-cards{gap:3px}}

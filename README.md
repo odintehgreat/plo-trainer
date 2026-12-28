@@ -58,3 +58,8 @@ In **Review your decisions**, select an earlier hero decision and choose **Try a
 ## Posterior response estimates and seeded practice
 
 Posterior response coaching samples collision-free hidden hands, weights them by observed bot actions when enabled, and evaluates minimum/midpoint/maximum legal wagers using sequential bot response probabilities. It stops on a reraise (hero folds), otherwise settles an immediate showdown including side pots. Per-seat frequencies are conditional on being reached. The original editable sensitivity model remains available. The on-demand estimate uses 600 proposals and a fixed analysis seed; low effective sample size is flagged. Practice hands accept an unsigned 32-bit seed, shared by dealing and bot decisions; identical configuration and hero actions reproduce the sequence. Alternative branches still use fresh randomness.
+
+
+## Graphical practice table (M16.1–M16.2)
+
+Live PracticeTable renders the actual ManualHand state with read-only card faces, concealed opponent cards, hero anchored below the board, wrapped seats, position/dealer, stacks, contributions, pot and active-seat highlighting. Practice controls now sit immediately below the table and reset sizing to the legal minimum after actions. The sandbox remains independent. Opponent actions still execute in batches; animation, full-width mode and graphical review remain future work.

@@ -10,8 +10,8 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 
 Make practice feel like playing at a poker table with a coach, not operating a text ledger. Reuse the existing card and table components and betting engine; preserve hidden information and the sandbox as a separate mode. Execute this sequence before further decision-math expansion.
 
-- [ ] M16.1 — Integrated graphical practice table: render the actual practice hand in a dedicated table, with 2–10 seats, hero cards, hidden opponent cards, community cards, dealer/position, stacks, pot, folded/all-in states and active-seat highlight. Replace the text-only primary practice display.
-- [ ] M16.2 — Table-native controls: deal/redeal, fold/check/call, legal bet/raise sizing, pot/max and seed controls adjacent to the table. Keep the hero fixed near the bottom and adapt layout to tablet and mobile.
+- [x] M16.1 — Integrated graphical practice table: render the actual practice hand in a dedicated table, with 2–10 seats, hero cards, hidden opponent cards, community cards, dealer/position, stacks, pot, folded/all-in states and active-seat highlight. Replace the text-only primary practice display.
+- [x] M16.2 — Table-native controls: deal/redeal, fold/check/call, legal bet/raise sizing, pot/max and seed controls adjacent to the table. Keep the hero fixed near the bottom and adapt layout to tablet and mobile.
 - [ ] M16.3 — Visible action sequence: show opponent actions one at a time with seat-local bet/call/raise/fold labels, chip contributions and street transitions; offer adjustable pacing and skip/fast-forward. Do not reveal private cards.
 - [ ] M16.4 — Contextual graphical coach: display current decision, pot odds, estimated equity, candidate EV and opponent interpretation beside/below the table, with relevant seat/card highlights. Keep advanced assumptions expandable and avoid obscuring play.
 - [ ] M16.5 — Graphical showdown and replay: reveal eligible hands, highlight winning two-hole/three-board combinations, show side-pot awards and stack changes; reuse the table for checkpoint review and alternative branches.
