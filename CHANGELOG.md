@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.6 clean/dirty outs and M3.10 runout matrix
+
+- Added next-card outcome classification, conservative unknown-opponent bounds, draw outcome counts and an interactive matrix with deal action.
+- Corrected the M3.5 failing backdoor flush fixture: 44 ordinary flush pairs plus one straight-flush pair, not 45 ordinary flushes. New CI pending.
+
 ## 2026-12-28 — M3.5 redraws/backdoors and background analysis
 
 - Added next-card rank improvements and exact unordered runner-runner category counts.

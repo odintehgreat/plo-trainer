@@ -1057,3 +1057,9 @@ p {
 .nut-status { font-size: 11px; color: #e6b85c; text-align: center; }
 
 .picker-card.picker-draw-out { outline: 2px solid #e6b85c; outline-offset: -2px; background: #39432a; }
+
+.runout-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; max-width:360px; }
+.runout-grid button,.runout-legend span { padding:5px; border:1px solid #68746c; border-radius:4px; color:#fff; font-size:12px; }
+.runout-grid button[aria-pressed=true] { outline:2px solid white; }
+.runout-ahead { background:#236342; } .runout-tied { background:#756022; } .runout-behind { background:#873a3a; } .runout-uncertain { background:#435a78; } .runout-blocked { background:#303633; opacity:.45; }
+.runout-legend { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }

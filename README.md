@@ -14,6 +14,8 @@ On the flop or turn, select a fully known player to see straight and flush draws
 
 Hand improvements show next-card redraws and runner-runner probabilities on the flop. Expensive board and draw analysis runs in a separate background worker.
 
+The next-card matrix distinguishes ahead, tied, behind and uncertain outcomes, marks improvements, and lets you deal a selected card. Unknown opponents use conservative bounds rather than assumed hands.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

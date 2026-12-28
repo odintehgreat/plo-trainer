@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
+import { RunoutMatrix } from './components/RunoutMatrix'
 import { CardPicker } from './components/CardPicker'
 import { PokerTable } from './components/PokerTable'
 import { EquityPanel } from './components/EquityPanel'
@@ -121,6 +122,7 @@ function App() {
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           {analysis.pending && <p role="status">Analyzing hands and draws…</p>}
           {analysis.error && <p role="alert">{analysis.error}</p>}
+          {!!analysis.result?.runouts.length && <RunoutMatrix key={JSON.stringify([scenario,selectedId])} runouts={analysis.result.runouts} onApply={card=>{setScenario(setCard(scenario,{type:'board',index:boardCount},card));setTarget(null)}} />}
           {improvements.length>0 && <section className="table-controls" aria-label="Redraws and backdoors">
             <strong>{seatName(scenario,selectedId)} · Hand improvements</strong>
             {improvements.map(item=><p key={item.label}>{item.label}: {item.count}/{item.total} ({(100*item.count/item.total).toFixed(1)}%)</p>)}
@@ -131,7 +133,7 @@ function App() {
             <div className="control-row">{draws.map(draw=><button key={draw.kind} className="text-button" type="button" aria-pressed={activeDraw===draw.kind} onClick={()=>setActiveDraw(draw.kind)} onMouseEnter={()=>setActiveDraw(draw.kind)}>{draw.label} · {draw.outs.length}/{draw.availableCount} ({(100*draw.outs.length/draw.availableCount).toFixed(1)}%)</button>)}
             {draws.filter(draw=>draw.nutOuts.length>0).map(draw=><button key={`${draw.kind}-nut`} className="text-button" type="button" aria-pressed={activeDraw===`${draw.kind}-nut`} onClick={()=>setActiveDraw(draw.kind==='straight'?'straight-nut':'flush-nut')}>{draw.kind==='straight'?'Straight':'Flush'} completions to board nuts · {draw.nutOuts.length}/{draw.availableCount} ({(100*draw.nutOuts.length/draw.availableCount).toFixed(1)}%)</button>)}
             <button className="text-button" onClick={()=>setActiveDraw(null)}>Clear highlight</button></div>
-            {highlightedDraw && <p>{highlightedDraw.label}: {highlightedOuts?.join(' ')}. Highlighted cards show contributing combinations and available completions.</p>}
+            {highlightedDraw && <p>{highlightedDraw.label}: {highlightedOuts?.join(' ')}. {(['ahead','tied','behind','uncertain'] as const).map(outcome=>outcome+': '+(analysis.result?.runouts.filter(r=>highlightedOuts?.includes(r.card)&&r.outcome===outcome).length??0)).join(' · ')}. Highlighted cards show contributing combinations and available completions.</p>}
             <p>Next-card probabilities assume uniform unknown cards. Nut completions make the theoretical board nuts on the next street, not necessarily at showdown. Draws can overlap; known cards and dead cards are excluded.</p>
           </section>}
           <section className="table-controls" aria-label="Dead cards and calculation settings">

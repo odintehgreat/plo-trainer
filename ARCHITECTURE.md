@@ -52,3 +52,7 @@ Equity requests use the `PLO` variant, with exact enumeration when at most 20,00
 Correctness fixtures include hand-derived PLO rule and out-count expectations, multiway splits, dead-card exclusion and a seeded partial-information simulation compared with enumerated completions.
 
 Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight checks. GitHub Actions runs these checks on pushes and pull requests. The app remains browser-only and hosted through Cloudflare Pages.
+
+## Next-card outcomes
+
+`engine/runouts.ts` evaluates each available next card in the intelligence worker. Fully known opponents are compared exactly; partial/unknown opponents use maximum attainable rank bounds. A known superior hand means behind, a possible equal or superior unknown hand means uncertain, and ahead requires beating every bound. Ties are confirmed against known opponents only when all unknown bounds are lower. Improvement is a separate rank comparison. RunoutMatrix displays outcomes and allows applying a card to the next board slot. No future-street equity or opponent-range probabilities are implied.
