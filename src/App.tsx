@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ScenarioLibrary } from './components/ScenarioLibrary'
 import { CardPicker } from './components/CardPicker'
 import { PokerTable } from './components/PokerTable'
 import { EquityPanel } from './components/EquityPanel'
@@ -118,6 +119,7 @@ function App() {
             <div className="control-row"><label className="seat-select">Simulation quality <select value={trials} onChange={event => setTrials(Number(event.target.value))}><option value={5000}>Fast · 5,000</option><option value={30000}>Standard · 30,000</option><option value={100000}>High precision · 100,000</option></select></label></div>
           </section>
           <EquityPanel scenario={scenario} {...equity} />
+          <ScenarioLibrary scenario={scenario} trials={trials} onLoad={entry => { setScenario(entry.scenario); setTrials(entry.trials); setSelectedId(entry.scenario.heroId); setTarget(null) }} />
         </section>
         <aside className={`sidebar${target ? ' picker-open' : ''}`} aria-label="Card selection">
           <div className="sidebar-heading">

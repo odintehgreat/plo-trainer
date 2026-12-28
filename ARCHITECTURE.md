@@ -19,7 +19,7 @@ tests/          Scenario and evaluator regression fixtures
 
 - `engine/scenario.ts` is the reusable, UI-independent scenario model: two to ten ordered seats with stable IDs, four editable slots per seat, hero/dealer assignments, five board slots, card uniqueness, position labels, and random dealing. Seat order is clockwise; moving a seat preserves its identity and hand. A completely empty hand represents a uniformly random hand; partially filled hands preserve known cards and sample missing cards.
 - `engine/equity.worker.ts` loads pi-poker-eval's WASM and accepts an ordered list of hands and known board cards. All players' results use the request order. Completely unknown hands are passed as empty arrays; their current made-hand description is not available.
-- `hooks/useEquity.ts` validates and translates scenario changes to worker requests, coalesces pending work, and suppresses stale results. Only one request is active at a time; this does not yet interrupt an active simulation.
+- `hooks/useEquity.ts` validates and translates scenario changes to worker requests, uses a worker per uncached calculation, terminates superseded or cancelled workers, and suppresses stale messages. A 32-entry in-memory LRU cache keys results by ordered input and trial count. Partial/dead-card sampling reports measured progress; native WASM calls report indeterminate progress.
 - `components/` renders cards, the configurable table, and per-player equity results. It does not calculate poker results.
 - `App.tsx` composes the workspace and applies user-initiated scenario edits. CSS arranges seats in two bands with the board between them, wrapping on narrower screens; mobile card selection uses a bottom panel.
 
@@ -28,6 +28,10 @@ tests/          Scenario and evaluator regression fixtures
 ## Dead cards and simulation quality
 
 Dead cards are explicitly excluded from manual selection, random dealing and the shared completion sampler. Reserve enough cards for four per seat and five community cards. Dead-card scenarios use the same sampled-showdown path as partial hands; exact enumeration is not yet implemented for those scenarios. Fast, Standard and High precision request 5,000, 30,000 and 100,000 samples respectively; native exact calculations remain exact. Worker results include calculation duration and the UI reports a conservative per-player 95% Hoeffding sampling bound (not model uncertainty).
+
+## Local scenario library
+
+`engine/scenarioLibrary.ts` validates versioned local-storage entries; `components/ScenarioLibrary.tsx` saves named snapshots of scenario and quality, loads, duplicates and deletes them. Storage is browser-local, not synchronized or backed up. Draft boards can be saved even before they are valid for equity calculation.
 
 ## Calculation scope
 

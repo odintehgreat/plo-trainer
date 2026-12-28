@@ -4,6 +4,8 @@ Browser-based four-card PLO equity laboratory for 2–10 players. [Open the app]
 
 Configure seats, hero, dealer, known or random hole cards, board and dead cards. Choose Fast (5k), Standard (30k) or High precision (100k) simulation quality. Exact results are used where supported; sampled results show a conservative per-player sampling bound. No betting or opponent ranges yet.
 
+Cancel or retry calculations, revisit cached results, and save named scenarios in the local browser library. Partial/dead-card simulations show measured progress; native calculations show an indeterminate indicator. Saved scenarios do not sync between devices.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

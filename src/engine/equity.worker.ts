@@ -24,7 +24,7 @@ self.onmessage = (event: MessageEvent<EquityWorkerRequest>) => {
     const result = (deadCards?.length || players.some(hand => hand.length > 0 && hand.length < 4))
       ? calculatePartialEquity({ players, board, deadCards }, id, completed => equity({
         variant: 'PLO', ...completed, method: { type: 'auto', maxExact: 20_000, trials: 1, seed: id },
-      }), trials)
+      }), trials, progress => self.postMessage({ id, progress } satisfies EquityWorkerResponse))
       : equity({
       variant: 'PLO',
       players,

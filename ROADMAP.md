@@ -28,7 +28,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M2.6 — Wins/ties/equity.
 - [ ] M2.7 — Side pots.
 - [x] M2.8 — Accuracy/confidence (quality presets, timing and conservative per-player sampling bounds).
-- [ ] M2.9 — Cancellation/progress/cache (latest-request coalescing implemented).
+- [x] M2.9 — Cancellation/progress/cache (worker termination, sampled completion progress, indeterminate native progress, bounded session cache).
 - [ ] M2.10 — Correctness fixtures (initial multiway, exact and tie fixtures implemented; expand coverage).
 
 ## M3 — Hand and board intelligence
@@ -161,7 +161,7 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [ ] M12.4 — Spaced practice.
 - [ ] M12.5 — Skill tracking.
 - [ ] M12.6 — Weakness reports.
-- [ ] M12.7 — Custom drills.
+- [ ] M12.7 — Custom drills (local named scenario library implemented as foundation).
 - [ ] M12.8 — Local persistence and export.
 
 ## M13 — Advanced strategy research

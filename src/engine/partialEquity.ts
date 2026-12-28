@@ -31,12 +31,14 @@ export function createCompletionSampler(input: EquityInput, seed: number) {
   }
 }
 
-export function calculatePartialEquity(input: EquityInput, seed: number, showdown: (completed: EquityInput) => EquityResult, trials = 30_000): EquityResult {
+export function calculatePartialEquity(input: EquityInput, seed: number, showdown: (completed: EquityInput) => EquityResult, trials = 30_000, onProgress?: (fraction: number) => void): EquityResult {
   if (!Number.isInteger(trials) || trials < 1) throw new Error('Invalid trial count.')
   const sample = createCompletionSampler(input, seed)
   const first = showdown(sample())
+  const interval = Math.max(1, Math.floor(trials / 100))
   const sums = first.players.map(player => ({ ...player }))
   for (let i = 1; i < trials; i++) {
+    if (i % interval === 0) onProgress?.(i / trials)
     const result = showdown(sample())
     result.players.forEach((player, index) => {
       sums[index].win += player.win

@@ -1,71 +1,55 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { prepareEquity, type Scenario, type EquityInput } from '../engine/scenario'
-import type { EquityWorkerRequest, EquityWorkerResponse } from '../engine/workerTypes'
-
-type Pending = { input: EquityInput; message: EquityWorkerRequest }
-type Completed = { input: EquityInput; response: EquityWorkerResponse }
-
+import { prepareEquity, type Scenario } from '../engine/scenario'
+import type { EquityWorkerResponse } from '../engine/workerTypes'
+type Result = NonNullable<EquityWorkerResponse['result']>
+type Status = { key: string; result?: Result; error?: string; progress?: number; cached?: boolean; cancelled?: boolean }
 export function useEquity(scenario: Scenario, trials: number) {
   const { seats, board, deadCards } = scenario
-  const preparation = useMemo(() => prepareEquity({ seats, board, deadCards }), [seats, board, deadCards, trials])
+  const preparation = useMemo(() => prepareEquity({ seats, board, deadCards }), [seats, board, deadCards])
   const input = preparation.input
+  const key = input ? JSON.stringify([input, trials]) : ''
+  const cache = useRef(new Map<string, Result>())
   const worker = useRef<Worker | null>(null)
-  const ready = useRef(false)
-  const pending = useRef<Pending | null>(null)
-  const active = useRef<Pending | null>(null)
-  const id = useRef(0)
-  const [completed, setCompleted] = useState<Completed | null>(null)
-  const [fatalError, setFatalError] = useState<string | null>(null)
-
-  function dispatchLatest() {
-    if (!ready.current || active.current || !pending.current || !worker.current) return
-    active.current = pending.current
-    pending.current = null
-    worker.current.postMessage(active.current.message)
-  }
-
+  const sequence = useRef(0)
+  const [status, setStatus] = useState<Status | null>(null)
+  const [retry, setRetry] = useState(0)
   useEffect(() => {
-    const instance = new Worker(new URL('../engine/equity.worker.ts', import.meta.url), { type: 'module' })
+    if (!input) return
+    const hit = cache.current.get(key)
+    if (hit) { cache.current.delete(key); cache.current.set(key, hit); setStatus({ key, result: hit, cached: true }); return }
+    const id = ++sequence.current
+    setStatus({ key })
+    let instance: Worker
+    try { instance = new Worker(new URL('../engine/equity.worker.ts', import.meta.url), { type: 'module' }) }
+    catch (error) { setStatus({ key, error: String(error) }); return }
     worker.current = instance
     instance.onmessage = (event: MessageEvent<EquityWorkerResponse>) => {
-      if (event.data.ready) {
-        ready.current = true
-        dispatchLatest()
-        return
+      if (worker.current !== instance) return
+      const data = event.data
+      if (data.ready) { instance.postMessage({ id, ...input, trials }); return }
+      if (data.id !== id) return
+      if (data.progress !== undefined) { setStatus({ key, progress: data.progress }); return }
+      if (data.result) {
+        cache.current.set(key, data.result)
+        if (cache.current.size > 32) cache.current.delete(cache.current.keys().next().value!)
       }
-      if (active.current?.message.id !== event.data.id) return
-      const request = active.current
-      active.current = null
-      if (event.data.id === id.current) setCompleted({ input: request.input, response: event.data })
-      dispatchLatest()
+      setStatus({ key, result: data.result, error: data.error })
+      instance.terminate(); worker.current = null
     }
-    instance.onerror = (event) => {
-      setFatalError(event.message || 'The equity worker could not complete the calculation.')
-      ready.current = false
-      active.current = null
-      pending.current = null
+    instance.onerror = event => {
+      if (worker.current !== instance) return
+      setStatus({ key, error: event.message || 'Equity worker failed.' })
+      instance.terminate(); worker.current = null
     }
-    return () => {
-      instance.terminate()
-      worker.current = null
-      ready.current = false
-      active.current = null
-      pending.current = null
-    }
-  }, [])
-
-  useEffect(() => {
-    const newId = ++id.current
-    pending.current = input ? { input, message: { id: newId, ...input, trials } } : null
-    dispatchLatest()
-  }, [input])
-
-  const response = completed?.input === input ? completed?.response : undefined
+    return () => { instance.terminate(); if (worker.current === instance) worker.current = null }
+  }, [key, retry])
+  const current = status?.key === key ? status : null
   return {
-    result: response?.result,
-    error: fatalError ?? response?.error,
-    reason: preparation.reason,
-    calculating: !!input && !response && !fatalError,
+    result: current?.result, error: current?.error, reason: preparation.reason,
+    progress: current?.progress, cached: current?.cached, cancelled: current?.cancelled,
+    calculating: !!input && !current?.result && !current?.error && !current?.cancelled,
+    cancel: () => { worker.current?.terminate(); worker.current = null; setStatus({ key, cancelled: true }) },
+    restart: () => { setStatus(null); setRetry(n => n + 1) },
     unknownCount: input?.players.filter(hand => hand.length === 0).length ?? 0,
     partialCount: input?.players.filter(hand => hand.length > 0 && hand.length < 4).length ?? 0,
   }

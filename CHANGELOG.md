@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M2.9 calculation management and scenario library
+
+- Added worker termination on cancellation or changed inputs, retry, measured partial/dead-card simulation progress and indeterminate native progress, plus a bounded 32-entry result cache.
+- Added named local scenario snapshots with save, load, duplicate and delete; validates persisted cards and seat assignments.
+- Added library regression fixture. CI and live deployment not yet verified.
+
 ## 2026-12-28 — PLOmetry rebrand
 
 - Renamed the product from River Lab to PLOmetry across the application, metadata, package identity and documentation; replaced the starter favicon. Existing repository and Cloudflare deployment URLs remain unchanged.

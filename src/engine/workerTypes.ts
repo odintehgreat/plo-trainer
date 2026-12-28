@@ -9,6 +9,7 @@ export interface EquityWorkerRequest extends EquityInput {
 export interface EquityWorkerResponse {
   id: number
   ready?: boolean
+  progress?: number
   result?: {
     equity: EquityResult
     durationMs: number
