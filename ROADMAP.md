@@ -309,3 +309,8 @@ M17.8/M14.7: automated benchmark execution added; review measured logs and tune 
 
 
 M16.6: validate fixed hero/board anchors across consecutive hands and narrow table widths.
+
+
+## Measured sampling and layout regression checks
+
+M17.8/M14.7: provisional sampling policy delivered; next benchmark dense action lines and future-street EV at equal wall time. M16.6: browser geometry checks and screenshots added; extend to overlap, showdown and WebKit.

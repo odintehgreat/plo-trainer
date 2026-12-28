@@ -1,3 +1,4 @@
+import {responseBatch} from './samplingPolicy.ts'
 import {createPosteriorProposal} from './posteriorProposal.ts'
 import {continuationMove,continuationEquity} from './continuationPolicy.ts'
 import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
@@ -9,13 +10,13 @@ import {settleHand} from './settlement.ts'
 
 /** Current-round fold-to-aggression baseline followed by optional fixed-policy future streets.
  * Inputs must be public: hero cards only, plus action-time observations. */
-export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number,future=true,budgetMs=Infinity,proposalBatch=4){
+export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number,future=true,budgetMs=Infinity,proposalBatch?:number){
  const hero=view.heroId,legal=actorLegal(state)
  const prepared=prepareEquity(view)
  if(!prepared.input||state.actorId!==hero||!legal)return []
  if(view.seats.some(s=>s.id!==hero&&s.cards.some(c=>c!==null)))throw Error('Response model requires hidden opponents')
  const sizes=legal.min===null||legal.max===null?[]:[...new Set([legal.min,Math.round((legal.min+legal.max)/2),legal.max,...(selected!==undefined&&Number.isSafeInteger(selected)&&selected>=legal.min&&selected<=legal.max?[selected]:[])])].sort((a,b)=>a-b)
- const sample=createPosteriorProposal({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},evidence,seed,proposalBatch)
+ const sample=createPosteriorProposal({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},evidence,seed,proposalBatch??responseBatch(view.seats.length,[...evidence.live,...evidence.folded].reduce((n,l)=>n+l.length,0)))
  const strength=createStrengthEvaluator(),random=seededRandom(seed^0x9e3779b9)
  const candidates=[{action:legal.check?'check' as const:'call' as const,risk:legal.call},...sizes.map(risk=>({action:legal.aggressive,risk}))]
  const rows=candidates.map(({action,risk})=>({action,risk,ev:0,ev2:0,futureDelta:0,allFold:0,reraise:0,responses:view.seats.filter(s=>s.id!==hero).map(s=>({id:s.id,fold:0,call:0,raise:0,reached:0}))}))
