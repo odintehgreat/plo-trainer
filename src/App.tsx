@@ -17,6 +17,7 @@ import { useEquity } from './hooks/useEquity'
 import './App.css'
 
 function App() {
+  const [mode,setMode]=useState<'practice'|'sandbox'>('practice')
   const [scenario, setScenario] = useState(() => clearCards(presetScenario()))
   const [selectedId, setSelectedId] = useState(1)
   const [target, setTarget] = useState<CardTarget | null>(null)
@@ -93,9 +94,10 @@ function App() {
     <main className={`app-shell${fourColor ? ' four-color' : ''}`}>
       <header className="topbar">
         <a className="brand" href="#" aria-label="PLOmetry home"><span className="brand-mark">P</span><span>PLO<span className="brand-light">metry</span></span></a>
-        <span className="topbar-caption">PLO EQUITY SANDBOX</span>
+        <nav className="control-row" aria-label="Workspace"><button className="text-button" aria-pressed={mode==='practice'} onClick={()=>{setMode('practice');setTarget(null)}}>Practice</button><button className="text-button" aria-pressed={mode==='sandbox'} onClick={()=>setMode('sandbox')}>Equity sandbox</button></nav>
       </header>
-      <div className="workspace">
+      <div className="practice-workspace" hidden={mode!=='practice'}><div className="page-heading"><div><h1>Practice table</h1><p>Play a hand and explore your decisions.</p></div></div><details className="analysis-section"><summary>Table setup · {scenario.seats.length} players</summary><div className="control-row"><button className="text-button" disabled={scenario.seats.length===MAX_SEATS} onClick={addPlayer}>Add player</button><label>Seat <select value={selectedId} onChange={e=>selectSeat(Number(e.target.value))}>{scenario.seats.map(s=><option key={s.id} value={s.id}>{seatName(scenario,s.id)}</option>)}</select></label><button className="text-button" disabled={scenario.seats.length===MIN_SEATS} onClick={removePlayer}>Remove</button><button className="text-button" onClick={()=>setScenario({...scenario,heroId:selectedId})}>Set hero</button><button className="text-button" onClick={()=>setScenario({...scenario,dealerId:selectedId})}>Set dealer</button></div><StackPanel scenario={scenario} selectedId={selectedId} onChange={setScenario}/><p>Setup changes apply to the next deal.</p></details><ManualHandPanel scenario={scenario}/></div>
+      <div className="workspace" hidden={mode!=='sandbox'}>
         <section className="main-panel">
           <div className="page-heading">
             <div><h1>Equity sandbox</h1><p>Build a table, choose cards and compare showdown equity.</p></div>
@@ -129,7 +131,6 @@ function App() {
           </section>
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           <EquityPanel scenario={scenario} {...equity} />
-          <ManualHandPanel scenario={scenario}/>
           <StackPanel scenario={scenario} selectedId={selectedId} onChange={setScenario}/>
           <BettingPanel key={JSON.stringify([scenario.dealerId,scenario.blinds,scenario.seats.map(s=>[s.id,s.stack])])} scenario={scenario}/>
           {selectedHole.length===4 && <details className="analysis-section" open={boardCount===0}><summary>{seatName(scenario,selectedId)} · Starting hand structure</summary><PreflopPanel hole={selectedHole}/></details>}

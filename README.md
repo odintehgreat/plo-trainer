@@ -63,3 +63,8 @@ Posterior response coaching samples collision-free hidden hands, weights them by
 ## Graphical practice table (M16.1–M16.2)
 
 Live PracticeTable renders the actual ManualHand state with read-only card faces, concealed opponent cards, hero anchored below the board, wrapped seats, position/dealer, stacks, contributions, pot and active-seat highlighting. Practice controls now sit immediately below the table and reset sizing to the legal minimum after actions. The sandbox remains independent. Opponent actions still execute in batches; animation, full-width mode and graphical review remain future work.
+
+
+## Paced practice workspace (M16.3–M16.4)
+
+Practice is now the default full-width workspace, with a separate Equity sandbox tab. The live table and action controls sit beside the decision coach on wide screens and stack on smaller screens. Practice state stays mounted across tab switches. Bot playback uses one legal action per timer tick (slow/normal/fast), pause and manual step, or instant batches. Timers clean up on state changes; seeded randomness is consumed only when executing a move. Public action announcements and updated pot/contributions show each step. All-in runouts still advance atomically and chip travel is not animated. Sandbox analysis hooks remain mounted in the background.

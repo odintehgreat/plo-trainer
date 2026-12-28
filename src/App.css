@@ -1098,3 +1098,15 @@ p {
 .practice-actions button:disabled {opacity:.45;}
 .practice-actions input,.practice-panel > .control-row input[type=number] {max-width:110px;}
 @media(max-width:480px){.practice-seat{width:126px}.practice-card{width:25px;height:36px}.practice-table .felt-table{padding:8px 4px}.practice-table .felt-inner{padding:12px 4px}.practice-table .community-cards{gap:3px}}
+
+.workspace[hidden],.practice-workspace[hidden]{display:none}
+.practice-workspace{width:min(1400px,94%);margin:auto;padding:24px 0 48px}
+.practice-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:16px;align-items:start}
+.practice-main,.practice-coaching{min-width:0}
+.practice-coaching{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-raised);overflow-wrap:anywhere}
+.practice-event{padding:10px;background:#25392a;border-radius:6px;color:#e6eddb}
+.practice-coaching table{width:100%;font-size:12px}
+.practice-coaching input[type=range]{max-width:100%}
+.topbar nav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+@media(max-width:900px){.practice-layout{grid-template-columns:1fr}}
+@media(max-width:480px){.topbar nav{gap:4px}.topbar nav button{font-size:12px;padding:6px}.practice-workspace{width:96%}}
