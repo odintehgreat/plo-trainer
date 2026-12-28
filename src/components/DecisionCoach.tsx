@@ -9,7 +9,7 @@ import {publicEquityScenario,publicActionInference,callEV} from '../engine/coach
 import {actorLegal,profileFor} from '../engine/bots'
 import {pot} from '../engine/betting'
 import type {ManualHand} from '../engine/manualHand'
-export function DecisionCoach({hand,style,history,overrides}:{hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides}){
+export function DecisionCoach({hand,style,history,overrides,amount}:{hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides;amount?:number}){
  const id=hand.scenario.heroId
  const [infer,setInfer]=useState(true)
  const scenario=publicEquityScenario(hand,id)
@@ -31,7 +31,7 @@ export function DecisionCoach({hand,style,history,overrides}:{hand:ManualHand;st
  {calculation.error?<p role="alert">{calculation.error} <button onClick={calculation.restart}>Retry</button></p>:equity===undefined?<p>Estimating equity against unknown hands…</p>:<><p>Estimated showdown equity: <strong>{(equity*100).toFixed(1)}%</strong> · {conditioned?'board-conditioned bot model':'uniform random live opponents'}</p>{ess!==undefined&&<p>Effective sample size: {Math.round(ess).toLocaleString()} / {calculation.result?.equity.runouts.toLocaleString()} proposals. {weak?'Too few effective samples for reliable action guidance.':'Sampling margin is approximate, not a confidence guarantee.'}</p>}
  {call>0&&ev!==undefined&&!capped?<><p>Call EV: {ev.toFixed(2)} chips · Fold EV: 0 (from this decision onward)</p><p><strong>{weak?'Range estimate is too noisy to favor an action.':ev>margin?'Call is favored in this simplified model.':ev< -margin?'Fold is favored in this simplified model.':'Call and fold are close within the estimated sampling margin.'}</strong> What stronger or weaker hands would an opponent take this line with?</p></>:call>0?<p>Side-pot eligibility differs; whole-pot call EV is not reliable here.</p>:<p>Checking costs nothing. Consider betting for value or to deny equity, but ask which worse hands call and which better hands fold. {!weak&&'Compare hypothetical bet sizes below.'}</p>}
  {call>0&&<SidePotCoach key={JSON.stringify([hand.betting,scenario,history,infer])} hand={hand} history={history} infer={infer}/>}
- {legal?.min!=null&&<ResponseCoach key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer}/>}
+ {<ResponseCoach key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer} amount={amount}/>}
  {!weak&&<AggressionCoach hand={hand} equity={equity} style={style} overrides={overrides}/>}
  </>}
  {infer&&<p>{observed?observed+' recorded bot actions update the relative likelihood of candidate hands on their original boards.':'No modeled bot actions yet; using uniform equity.'} Human actions have no modeled likelihood.</p>}

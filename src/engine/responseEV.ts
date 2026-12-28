@@ -7,12 +7,12 @@ import {settleHand} from './settlement.ts'
 
 /** One response round, fold to any reraise, otherwise immediate showdown.
  * Inputs must be public: hero cards only, plus action-time observations. */
-export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42){
+export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number){
  const hero=view.heroId,legal=actorLegal(state)
  const prepared=prepareEquity(view)
  if(!prepared.input||state.actorId!==hero||!legal||legal.min===null||legal.max===null)return []
  if(view.seats.some(s=>s.id!==hero&&s.cards.some(c=>c!==null)))throw Error('Response model requires hidden opponents')
- const sizes=[...new Set([legal.min,Math.round((legal.min+legal.max)/2),legal.max])]
+ const sizes=[...new Set([legal.min,Math.round((legal.min+legal.max)/2),legal.max,...(selected!==undefined&&Number.isSafeInteger(selected)&&selected>=legal.min&&selected<=legal.max?[selected]:[])])].sort((a,b)=>a-b)
  const sample=createCompletionSampler({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},seed)
  const strength=createStrengthEvaluator(),random=seededRandom(seed^0x9e3779b9)
  const rows=sizes.map(risk=>({risk,ev:0,allFold:0,reraise:0,responses:view.seats.filter(s=>s.id!==hero).map(s=>({id:s.id,fold:0,call:0,raise:0,reached:0}))}))
