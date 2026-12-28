@@ -1,4 +1,4 @@
-# AGENTS.md — River Lab
+# AGENTS.md — PLOmetry
 
 ## Mission
 

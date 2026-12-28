@@ -73,7 +73,7 @@ function App() {
   return (
     <main className={`app-shell${fourColor ? ' four-color' : ''}`}>
       <header className="topbar">
-        <a className="brand" href="#" aria-label="River Lab home"><span className="brand-mark">R</span><span>RIVER<span className="brand-light">LAB</span></span></a>
+        <a className="brand" href="#" aria-label="PLOmetry home"><span className="brand-mark">P</span><span>PLO<span className="brand-light">metry</span></span></a>
         <span className="topbar-caption">PLO EQUITY SANDBOX</span>
       </header>
       <div className="workspace">

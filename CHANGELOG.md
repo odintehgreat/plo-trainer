@@ -1,6 +1,11 @@
-# Changelog — PLO Trainer
+# Changelog — PLOmetry
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
+
+## 2026-12-28 — PLOmetry rebrand
+
+- Renamed the product from River Lab to PLOmetry across the application, metadata, package identity and documentation; replaced the starter favicon. Existing repository and Cloudflare deployment URLs remain unchanged.
+- Branding-only revision; runtime validation pending CI.
 
 ## 2026-12-28 — M2.5 dead cards and M2.8 quality controls
 

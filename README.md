@@ -1,4 +1,4 @@
-# River Lab
+# PLOmetry
 
 Browser-based four-card PLO equity laboratory for 2–10 players. [Open the app](https://plo-trainer-a5o.pages.dev/).
 

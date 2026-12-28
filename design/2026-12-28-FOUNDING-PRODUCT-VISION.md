@@ -1,10 +1,10 @@
-# River Lab — Founding product vision and milestone design
+# PLOmetry — Founding product vision and milestone design
 
-2026-12-28 · Founding design snapshot, not a binding specification. The living execution direction remains [ROADMAP.md](../ROADMAP.md).
+2026-12-28 · Founding design snapshot, not a binding specification. Product name updated to PLOmetry after the founding design; milestone snapshot otherwise retained. The living execution direction remains [ROADMAP.md](../ROADMAP.md).
 
 ## Product vision
 
-River Lab is a customizable PLO laboratory, strategic simulator and interactive poker coach, not merely an equity calculator or conventional GTO trainer. Explore how mathematically sound play changes with position, ranges, stacks, betting history and opponent tendencies. Teach reasoning rather than memorization. Support two to ten players, initially four-card PLO.
+PLOmetry is a customizable PLO laboratory, strategic simulator and interactive poker coach, not merely an equity calculator or conventional GTO trainer. Explore how mathematically sound play changes with position, ranges, stacks, betting history and opponent tendencies. Teach reasoning rather than memorization. Support two to ten players, initially four-card PLO.
 
 ## Development philosophy
 
@@ -49,7 +49,7 @@ A zero-showdown-equity river bluff of 20 BB into 30 BB against one opponent has 
 
 ## Founding milestone snapshot
 
-# Roadmap — River Lab
+# Roadmap — PLOmetry
 
 ## Vision
 

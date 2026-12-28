@@ -1,4 +1,4 @@
-# Roadmap — River Lab
+# Roadmap — PLOmetry
 
 ## Vision
 
