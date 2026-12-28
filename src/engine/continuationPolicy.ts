@@ -1,3 +1,4 @@
+import {actionLikelihood,type ActionObservation} from './actionPolicy.ts'
 import {actorLegal} from './bots.ts'
 import {pot,type BettingState,type Action} from './betting.ts'
 import {strategicContext} from './actionPolicy.ts'
@@ -16,20 +17,28 @@ export function continuationMove(state:BettingState,hole:CardCode[],board:CardCo
  return estimate>=price+.04+(category<4&&board.length<5?.08:0)?{action:'call',amount:l.call}:{action:'fold',amount:0}
 }
 
-/** Independent public-information rollouts. Opponent selection is a strength-weighted proxy, not a posterior. */
-export function continuationEquity(hole:CardCode[],board:CardCode[],opponents:number,seed:number,weights:number[],strength:(h:CardCode[],b:CardCode[],s:boolean)=>number,trials=12){
+/** Independent public-information rollouts. Observed actions reweight live holdings; unobserved seats retain a strength proxy. */
+export function continuationEquity(hole:CardCode[],board:CardCode[],opponents:number,seed:number,weights:number[],strength:(h:CardCode[],b:CardCode[],s:boolean)=>number,trials=12,lines:ActionObservation[][]=[]){
  const sample=createCompletionSampler({players:[hole,...Array.from({length:opponents},()=>[])],board},seed)
- let total=0,share=0
+ let total=0,share=0,maxLog=-Infinity
  for(let i=0;i<trials;i++){
  const deal=sample(),hero=bestMadeHand(hole,deal.board)!.rank
- let tied=1,lost=false,w=1
+ let tied=1,lost=false,log=0
  for(let j=1;j<deal.players.length;j++){
  const h=deal.players[j],rank=bestMadeHand(h,deal.board)!.rank,cmp=compareRanks(rank,hero)
  if(cmp>0)lost=true
  if(cmp===0)tied++
- w*=1+(weights[j-1]??0)*strength(h,board,true)
+ const line=lines[j-1]??[]
+ if(line.length){for(const o of line)log+=Math.log(actionLikelihood(o,strength(h,o.board,!!o.context.strategy)))}else log+=Math.log(1+(weights[j-1]??0)*strength(h,board,true))
  }
- total+=w;share+=w*(lost?0:1/tied)
+ if(!Number.isFinite(log))continue
+ if(log>maxLog){const scale=Math.exp(maxLog-log);total*=scale;share*=scale;maxLog=log}
+ const w=Math.exp(log-maxLog);total+=w;share+=w*(lost?0:1/tied)
  }
- return share/total
+ return total?share/total:continuationFallback(hole,board,opponents,seed,strength,trials,lines)
+}
+
+function continuationFallback(hole:CardCode[],board:CardCode[],opponents:number,seed:number,strength:(h:CardCode[],b:CardCode[],s:boolean)=>number,trials:number,lines:ActionObservation[][]):number{
+ if(!lines.some(l=>l.length))return 0
+ return continuationEquity(hole,board,opponents,seed,[],strength,trials)
 }

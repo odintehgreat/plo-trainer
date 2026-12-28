@@ -1,7 +1,7 @@
 import {continuationMove,continuationEquity} from './continuationPolicy.ts'
 import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
 import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
-import {actionLikelihood,actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
+import {actionLikelihood,actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference,type ActionObservation} from './actionPolicy.ts'
 import {createCompletionSampler,seededRandom} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
@@ -34,6 +34,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   const strengths=new Map(view.seats.map((s,j)=>[s.id,strength(deal.players[j],prepared.input!.board,true)]))
   const draws=new Map(view.seats.map(s=>[s.id,random()]))
   for(const row of rows){
+   const linesBySeat=new Map<number,ActionObservation[]>(view.seats.map((s,j)=>[s.id,[...(evidence.live[j]??[])]]))
    let next=playAction(state,hero,row.action,row.risk)
    let raised=false
    while(next.actorId!==null){
@@ -47,12 +48,14 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
     if(u<aggression){r.raise+=w;raised=true;break}
     const fold=!l.check&&u>foldCut
     if(fold)r.fold+=w;else r.call+=w
-    next=playAction(next,id,fold?'fold':l.check?'check':'call')
+    const action=fold?'fold':l.check?'check':'call'
+    linesBySeat.get(id)?.push({action,board:prepared.input!.board,context,profile:profileFor(style,overrides,id)})
+    next=playAction(next,id,action)
    }
    if(raised){row.reraise+=w;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;continue}
    if(next.players.filter(p=>!p.folded).length===1)row.allFold+=w
    const baseline=settleHand({...returnUncalled(next),street:'River',actorId:null},completed)
-   if(future)next=rolloutFuture(next,completed,style,overrides,strength,seededRandom(seed+i*7919))
+   if(future)next=rolloutFuture(next,completed,style,overrides,strength,seededRandom(seed+i*7919),linesBySeat)
    const result=future?settleHand({...returnUncalled(next),street:'River',actorId:null},completed):baseline
    row.futureDelta+=w*(result.players.find(p=>p.id===hero)!.stack-baseline.players.find(p=>p.id===hero)!.stack)
    const delta=result.players.find(p=>p.id===hero)!.stack-state.players.find(p=>p.id===hero)!.remaining
@@ -64,7 +67,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
 }
 
 /** Heuristic hero continuation and configured opponent policies, not optimized strategies. Each actor sees only its own cards and the street prefix. */
-export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,overrides:BotOverrides,strength=createStrengthEvaluator(),random=Math.random){
+export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,overrides:BotOverrides,strength=createStrengthEvaluator(),random=Math.random,linesBySeat=new Map<number,ActionObservation[]>()){
  let next=state
  for(let rounds=0;rounds<3&&next.street!=='River'&&next.players.filter(p=>!p.folded).length>1;rounds++){
  next=advanceRound(next)
@@ -77,7 +80,11 @@ export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,ov
  const hole=deal.seats.find(s=>s.id===id)!.cards.filter(c=>c!==null)
  const value=strength(hole,board,true)
  const opponents=next.players.filter(p=>!p.folded&&p.id!==id)
- const move=id===deal.heroId?continuationMove(next,hole,board,value,continuationEquity(hole,board,opponents.length,random()*4294967296,opponents.map(p=>profileFor(style,overrides,p.id).fold),strength)):botMove(next,style,random,value,profileFor(style,overrides,id))
+ const move=id===deal.heroId?continuationMove(next,hole,board,value,continuationEquity(hole,board,opponents.length,random()*4294967296,opponents.map(p=>profileFor(style,overrides,p.id).fold),strength,12,opponents.map(p=>linesBySeat.get(p.id)??[]))):botMove(next,style,random,value,profileFor(style,overrides,id))
+ if(id!==deal.heroId){
+ const context={check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(next),strategy:strategicContext(next,id),...(move.action===legal.aggressive&&legal.min!==null&&legal.max!==null?{sizing:{min:legal.min,max:legal.max,amount:move.amount}}:{})}
+ const line=linesBySeat.get(id)??[];line.push({action:move.action,board,context,profile:profileFor(style,overrides,id)});linesBySeat.set(id,line)
+ }
  next=playAction(next,id,move.action,move.amount)
  }
  }

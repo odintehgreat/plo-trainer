@@ -276,3 +276,8 @@ M17.7/M17.8: Initial heuristic continuation and legality fixture delivered; next
 ## Equity-aware continuation and card presentation
 
 M17.7/M17.8: initial independent equity sampling delivered; next use action-conditioned continuation ranges and benchmark nested sampling cost and paired EV stability. M16.6: card and dealer presentation refined; browser review pending.
+
+
+## Action-conditioned continuation and concise coaching
+
+M17.7/M17.8: initial continuation action conditioning delivered; next benchmark latency, effective sample size and paired EV stability, including folded-card removal. M11.4/M17.6: concise contextual recommendation facts delivered; next add decision-specific counterfactual explanations.

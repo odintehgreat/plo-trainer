@@ -272,3 +272,8 @@ Future-street hero continuation now uses a deterministic strength/price/position
 ## Equity-aware continuation and card presentation
 
 Future hero decisions now use 12 independent public-information equity samples with split-pot shares, known-card removal and opponent strength weighting based on configured fold tendencies. This is a coarse range proxy, not the full action-conditioned posterior; exact nut potential and reverse implied odds remain pending. Inner samples never use the outer rollout's hidden opponent cards or future board. Added seeded royal-flush fixture. Card faces, backs, staggered entry/reveal and winner animation refined; dealer marker sits on the inner perimeter with mobile fallback and reduced-motion support. Dealer movement across remounted hands is not guaranteed. Browser review pending; nested sampling may increase worker latency.
+
+
+## Action-conditioned continuation and concise coaching
+
+Future hero equity now conditions independent live-opponent samples on initial public observations and simulated subsequent actions, including aggressive sizing where available. Log-weight scaling avoids underflow; unsupported inner samples fall back to uniform holdings. Folded holdings are not sampled in the inner model, unobserved seats use a strength proxy, and the 12-proposal budget remains noisy; latency and calibration are not benchmarked. Compact recommendation line shows current made hand, direct draw completions, pot odds, modeled all-fold probability and EV when relevant; these are contextual facts rather than causal attribution. No actual hidden cards or future runout enter inner equity. Added seeded conditioning fixture.
