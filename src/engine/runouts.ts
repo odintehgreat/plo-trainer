@@ -17,7 +17,7 @@ export function analyzeRunouts(scenario: Scenario, selectedId: number): Runout[]
      const fixed=opponent.cards.filter((c):c is CardCode=>c!==null)
      const blocked=[...(scenario.deadCards??[]),...scenario.seats.filter(s=>s.id!==opponent.id).flatMap(s=>s.cards.filter((c):c is CardCode=>c!==null))]
      const bound=opponentNuts(next,fixed,blocked)
-     if(!bound){if(outcome!=='behind')outcome='uncertain';continue}
+     if(!bound){outcome='uncertain';continue}
      const comparison=compareRanks(hand.rank,bound.rank)
      if(fixed.length===4 && comparison<0){outcome='behind';break}
      if(fixed.length<4 && comparison<=0)outcome='uncertain'

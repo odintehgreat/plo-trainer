@@ -27,6 +27,8 @@ function App() {
   const analysis=useIntelligence(scenario,selectedId)
   const draws=analysis.result?.draws??[]
   const improvements=analysis.result?.improvements??[]
+  const blockers=analysis.result?.blockers
+  const vulnerability=analysis.result?.vulnerability
   const highlightedDraw = draws.find(draw=>draw.kind===activeDraw || `${draw.kind}-nut`===activeDraw)
   const highlightedOuts = activeDraw?.endsWith('-nut') ? highlightedDraw?.nutOuts : highlightedDraw?.outs
 
@@ -122,6 +124,17 @@ function App() {
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           {analysis.pending && <p role="status">Analyzing hands and draws…</p>}
           {analysis.error && <p role="alert">{analysis.error}</p>}
+          {blockers && <section className="table-controls" aria-label="Blocker intelligence">
+            <strong>Nut blockers · {blockers.category}</strong>
+            <p>{blockers.removed} of {blockers.total} strongest possible two-card combinations blocked by the selected hand.</p>
+            {blockers.cards.map(item=><p key={item.card}>{item.card}: blocks {item.count} combinations</p>)}
+            <p>Other assigned and dead cards are excluded before measuring removal. Individual counts may overlap; two-card combinations are not four-card range frequencies.</p>
+          </section>}
+          {vulnerability && vulnerability.total>0 && <section className="table-controls" aria-label="Hand vulnerability">
+            <strong>Current lead · river vulnerability</strong>
+            <p>Retains outright lead: {(100*vulnerability.ahead/vulnerability.total).toFixed(1)}% · Ties: {(100*vulnerability.tied/vulnerability.total).toFixed(1)}% · Loses: {(100*vulnerability.behind/vulnerability.total).toFixed(1)}%</p>
+            <p>Exact enumeration of {vulnerability.total} remaining board runouts against fully known opponents. A tie also ends the outright lead.</p>
+          </section>}
           {!!analysis.result?.runouts.length && <RunoutMatrix key={JSON.stringify([scenario,selectedId])} runouts={analysis.result.runouts} onApply={card=>{setScenario(setCard(scenario,{type:'board',index:boardCount},card));setTarget(null)}} />}
           {improvements.length>0 && <section className="table-controls" aria-label="Redraws and backdoors">
             <strong>{seatName(scenario,selectedId)} · Hand improvements</strong>

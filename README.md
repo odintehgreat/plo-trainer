@@ -16,6 +16,8 @@ Hand improvements show next-card redraws and runner-runner probabilities on the 
 
 The next-card matrix distinguishes ahead, tied, behind and uncertain outcomes, marks improvements, and lets you deal a selected card. Unknown opponents use conservative bounds rather than assumed hands.
 
+Nut blocker analysis counts strongest available two-card combinations removed by the selected hand. River vulnerability shows exact lead retention, ties and losses when all opponents are known and the selected hand currently leads.
+
 ## Development
 
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.

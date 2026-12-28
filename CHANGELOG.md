@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M3.7 blockers and M3.9 vulnerability
+
+- Added nut-combination removal counts and exact river vulnerability against fully known opponents, with regression fixtures.
+- Fixed the previous CI TypeScript narrowing error in runout classification; previous tests passed but build failed. New CI pending.
+
 ## 2026-12-28 — M3.6 clean/dirty outs and M3.10 runout matrix
 
 - Added next-card outcome classification, conservative unknown-opponent bounds, draw outcome counts and an interactive matrix with deal action.

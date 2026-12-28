@@ -56,3 +56,7 @@ Run `npm test` (Node 24), `npm run lint`, and `npm run build` for lightweight ch
 ## Next-card outcomes
 
 `engine/runouts.ts` evaluates each available next card in the intelligence worker. Fully known opponents are compared exactly; partial/unknown opponents use maximum attainable rank bounds. A known superior hand means behind, a possible equal or superior unknown hand means uncertain, and ahead requires beating every bound. Ties are confirmed against known opponents only when all unknown bounds are lower. Improvement is a separate rank comparison. RunoutMatrix displays outcomes and allows applying a card to the next board slot. No future-street equity or opponent-range probabilities are implied.
+
+## Blockers and vulnerability
+
+The intelligence worker enumerates strongest legal two-card combinations after excluding other known/dead cards, then measures how many the selected hand removes. Individual blocker counts overlap; the combined count is a union, not a weighted four-card range probability. Vulnerability enumerates all remaining unordered board completions for a currently outright-leading fully known hand against fully known opponents, reporting final outright wins, ties and losses. It is omitted for unknown opponents and non-leading hands; it measures river outcomes rather than transient losses of lead.

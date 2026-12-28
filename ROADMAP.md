@@ -39,9 +39,9 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M3.4 — Nut draws (next-card theoretical board nuts among draw completions, exact uniform next-card probabilities; blocker-relative winning outs remain M3.6).
 - [x] M3.5 — Redraws/backdoors (next-card rank improvements and runner-runner final-category counts).
 - [x] M3.6 — Clean/dirty outs (next-street lead/tie/loss against known hands and conservative bounds for unknown hands; future-street equity remains separate).
-- [ ] M3.7 — Blockers.
+- [x] M3.7 — Blockers (current strongest available two-card combination removal; weighted range effects deferred to M4).
 - [x] M3.8 — Board texture (pairing, suit distribution and straight possibility).
-- [ ] M3.9 — Vulnerability.
+- [x] M3.9 — Vulnerability (exact river lead retention, ties and losses against fully known opponents; unknown-range analysis deferred).
 - [x] M3.10 — Runout visualization (interactive next-card matrix; two-card visualization remains an extension).
 - [ ] M3.11 — Preflop structure.
 
