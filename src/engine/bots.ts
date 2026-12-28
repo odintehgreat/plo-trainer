@@ -22,7 +22,7 @@ export function botMove(state:BettingState,style:BotStyle,random=Math.random,str
  action=legal.aggressive
  amount=legal.min+Math.floor(random()*(legal.max-legal.min+1))
  }else if(legal.check)action='check'
- else if(r>1-Math.max(0.02,Math.min(0.7,profile.fold+legal.call/(pot(state)+legal.call)-0.45*strength))action='fold'
+ else if(r>1-Math.max(0.02,Math.min(0.7,profile.fold+legal.call/(pot(state)+legal.call)-0.45*strength)))action='fold'
  else {action='call';amount=legal.call}
  return {id:state.actorId,action,amount,street:state.street}
 }
