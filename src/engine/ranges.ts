@@ -50,3 +50,14 @@ export function createRangeSampler(hands:WeightedHand[],random:()=>number){
    return [...hands[low].cards]
  }
 }
+
+export function validRangeRules(value:unknown):value is RangeRule[]{
+ return Array.isArray(value)&&value.length<=handClasses.length&&value.every(r=>r&&handClasses.includes(r.handClass)&&typeof r.weight==='number'&&Number.isFinite(r.weight)&&r.weight>=0&&r.weight<=100)&&new Set(value.map(r=>r.handClass)).size===value.length
+}
+export function rangeCoverage(combinations:number,totalWeight:number,availableCount:number,fixedCount:number){
+ const n=availableCount,k=4-fixedCount
+ let possible=1
+ if(k<0||n<k)possible=0
+ else for(let i=1;i<=k;i++)possible=possible*(n-i+1)/i
+ return {possible,coverage:possible?100*combinations/possible:0,averageWeight:combinations?totalWeight/combinations:0}
+}

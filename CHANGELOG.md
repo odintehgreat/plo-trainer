@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M4.2 range builder and M4.4 coverage
+
+- Added independent seat range rules, scenario save/import/export validation, reset controls and conditional coverage percentages with weight summaries.
+- Equity integration remains pending. Previous CI passed; new regression fixtures and CI pending.
+
 ## 2026-12-28 — M4.1 weighted ranges and M4.3 filters
 
 - Added weighted unordered four-card enumeration, class filters, fixed-card and blocker constraints, cumulative sampling and background range preview.

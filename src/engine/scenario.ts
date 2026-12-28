@@ -1,9 +1,12 @@
 import { CARD_RANKS, CARD_SUITS, type CardCode } from './cards.ts'
 
+import type { RangeRule } from './ranges.ts'
+
 export type CardSlot = CardCode | null
 export interface Seat {
   id: number
   cards: CardSlot[]
+  range?: RangeRule[]
 }
 export interface Scenario {
   seats: Seat[]
@@ -113,7 +116,7 @@ export function clearCards(scenario: Scenario): Scenario {
 }
 
 export function clearHand(scenario: Scenario, id: number): Scenario {
-  return { ...scenario, seats: scenario.seats.map(seat => seat.id === id ? { ...seat, cards: empty(4) } : seat) }
+  return { ...scenario, seats: scenario.seats.map(seat => seat.id === id ? { ...seat, cards: empty(4), range: undefined } : seat) }
 }
 
 function shuffledAvailable(blocked: CardCode[], random = Math.random): CardCode[] {

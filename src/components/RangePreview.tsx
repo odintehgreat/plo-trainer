@@ -1,22 +1,27 @@
 import { useEffect,useState } from 'react'
 import { handClasses,type RangeRule,type WeightedHand } from '../engine/ranges'
 import type { CardCode } from '../engine/cards'
-export function RangePreview({blocked,fixed}:{blocked:CardCode[];fixed:CardCode[]}){
- const [rules,setRules]=useState<RangeRule[]>([{handClass:'AAxx',weight:100}])
- const [state,setState]=useState<{key:string;result?:{combinations:number;totalWeight:number;examples:WeightedHand[]};error?:string}|null>(null)
- const key=JSON.stringify({rules,blocked,fixed})
+type Preview={combinations:number;totalWeight:number;possible:number;coverage:number;averageWeight:number;examples:WeightedHand[]}
+export function RangePreview({blocked,fixed,rules,onChange}:{blocked:CardCode[];fixed:CardCode[];rules?:RangeRule[];onChange:(rules:RangeRule[]|undefined)=>void}){
+ const effective=rules??[{handClass:'Any hand' as const,weight:100}]
+ const [state,setState]=useState<{key:string;result?:Preview;error?:string}|null>(null)
+ const key=JSON.stringify({rules:effective,blocked,fixed})
  useEffect(()=>{
-   const worker=new Worker(new URL('../engine/rangePreview.worker.ts',import.meta.url),{type:'module'})
-   worker.onmessage=event=>{setState({key,...event.data});worker.terminate()}
-   worker.onerror=event=>{setState({key,error:event.message||'Range preview failed'});worker.terminate()}
+   let active=true
+   let worker:Worker
+   try{worker=new Worker(new URL('../engine/rangePreview.worker.ts',import.meta.url),{type:'module'})}
+   catch(error){queueMicrotask(()=>{if(active)setState({key,error:String(error)})});return()=>{active=false}}
+   worker.onmessage=event=>{if(active)setState({key,...event.data});worker.terminate()}
+   worker.onerror=event=>{if(active)setState({key,error:event.message||'Range preview failed'});worker.terminate()}
    worker.postMessage(JSON.parse(key))
-   return()=>worker.terminate()
+   return()=>{active=false;worker.terminate()}
  },[key])
  const current=state?.key===key?state:null
  return <div>
- <p>Explore a hypothetical range for this seat. Relative weights add when classes overlap. This preview does not yet change equity calculations.</p>
- {handClasses.map(handClass=><label className="range-rule" key={handClass}>{handClass}<input type="number" min={0} max={100} value={rules.find(r=>r.handClass===handClass)?.weight??0} onChange={e=>setRules(old=>[...old.filter(r=>r.handClass!==handClass),{handClass,weight:Math.max(0,Math.min(100,Number(e.target.value)||0))}])}/></label>)}
- {current?.result?<><p>{current.result.combinations.toLocaleString()} legal combinations · total relative weight {current.result.totalWeight.toLocaleString()}</p><p>Examples: {current.result.examples.map(h=>h.cards.join(' ')+' ('+h.weight+')').join(' · ')||'None'}</p></>:<p role="status">{current?.error??'Calculating range…'}</p>}
- <p>Broadway-heavy means at least three T–A cards; rundowns include A234. Known cards outside this seat are excluded; known cards in this seat are required.</p>
+ <p>{rules?'Custom range saved with this seat.':'Uniform range (default).'} Relative weights add when classes overlap. Equity integration is not yet enabled.</p>
+ <div className="control-row"><button className="text-button" type="button" onClick={()=>onChange([{handClass:'AAxx',weight:100}])}>Start with AAxx</button><button className="text-button" type="button" onClick={()=>onChange([])}>Clear weights</button><button className="text-button" type="button" onClick={()=>onChange(undefined)}>Reset to uniform</button></div>
+ {handClasses.map(handClass=><label className="range-rule" key={handClass}>{handClass}<input type="number" min={0} max={100} value={effective.find(r=>r.handClass===handClass)?.weight??0} onChange={e=>onChange([...effective.filter(r=>r.handClass!==handClass),{handClass,weight:Math.max(0,Math.min(100,Number(e.target.value)||0))}])}/></label>)}
+ {current?.result?<><p><strong>{current.result.coverage.toFixed(2)}% coverage</strong> · {current.result.combinations.toLocaleString()} / {current.result.possible.toLocaleString()} legal combinations</p><progress max={100} value={current.result.coverage} aria-label="Range coverage"/><p>Total relative weight {current.result.totalWeight.toLocaleString()} · Average included weight {current.result.averageWeight.toFixed(2)}</p><p>Examples: {current.result.examples.map(h=>h.cards.join(' ')+' ('+h.weight+')').join(' · ')||'None'}</p>{!current.result.combinations&&<p role="alert">No legal combinations match this range.</p>}</>:<p role="status">{current?.error??'Calculating range…'}</p>}
+ <p>Coverage counts positive-weight combinations once, regardless of weight. It is conditional on known cards, not a percentage of all preflop hands or an action frequency. Save the scenario to retain ranges across sessions.</p>
  </div>
 }

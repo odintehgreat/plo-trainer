@@ -1,4 +1,5 @@
 import { deck, type Scenario } from './scenario.ts'
+import { validRangeRules } from './ranges.ts'
 export interface SavedScenario { id: string; name: string; scenario: Scenario; trials: number }
 export const LIBRARY_KEY = 'plometry.scenarios.v1'
 export function parseLibrary(raw: string | null): SavedScenario[] {
@@ -9,7 +10,7 @@ export function parseLibrary(raw: string | null): SavedScenario[] {
       if (!entry || typeof entry.id !== 'string' || typeof entry.name !== 'string' || ![5000, 30000, 100000].includes(entry.trials)) return false
       const s = entry.scenario
       if (!s || !Array.isArray(s.seats) || s.seats.length < 2 || s.seats.length > 10 || !Array.isArray(s.board) || s.board.length !== 5) return false
-      if (!s.seats.every((seat: Scenario['seats'][number]) => seat && Number.isSafeInteger(seat.id) && Array.isArray(seat.cards) && seat.cards.length === 4)) return false
+      if (!s.seats.every((seat: Scenario['seats'][number]) => seat && Number.isSafeInteger(seat.id) && Array.isArray(seat.cards) && seat.cards.length === 4 && (seat.range === undefined || validRangeRules(seat.range)))) return false
       const ids = s.seats.map((seat: Scenario['seats'][number]) => seat.id)
       if (new Set(ids).size !== ids.length || !ids.includes(s.heroId) || !ids.includes(s.dealerId)) return false
       const dead = s.deadCards ?? []

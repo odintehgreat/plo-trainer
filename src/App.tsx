@@ -127,7 +127,7 @@ function App() {
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           <EquityPanel scenario={scenario} {...equity} />
           {selectedHole.length===4 && <details className="analysis-section" open={boardCount===0}><summary>{seatName(scenario,selectedId)} · Starting hand structure</summary><PreflopPanel hole={selectedHole}/></details>}
-          <details className="analysis-section"><summary>{seatName(scenario,selectedId)} · Weighted range preview</summary><RangePreview blocked={assigned.filter(card=>!selectedHole.includes(card))} fixed={selectedHole}/></details>
+          <details className="analysis-section"><summary>{seatName(scenario,selectedId)} · Range builder</summary><RangePreview blocked={assigned.filter(card=>!selectedHole.includes(card))} fixed={selectedHole} rules={scenario.seats.find(seat=>seat.id===selectedId)?.range} onChange={range=>setScenario(current=>({...current,seats:current.seats.map(seat=>seat.id===selectedId?{...seat,range}:seat)}))}/></details>
           {analysis.pending && <p role="status">Analyzing hands and draws…</p>}
           {analysis.error && <p role="alert">{analysis.error}</p>}
           {blockers && <details className="analysis-section"><summary>Nut blockers</summary>

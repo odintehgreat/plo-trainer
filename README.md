@@ -20,7 +20,7 @@ Nut blocker analysis counts strongest available two-card combinations removed by
 
 Starting-hand structure describes pairs, suitedness, connectivity, gaps and high cards. Equity remains directly below the table, with deeper analysis in expandable sections.
 
-Weighted range preview lets you combine hand classes with relative weights and inspect legal combinations after card removal. It is exploratory only; equity still uses known or uniform unknown hands.
+The range builder lets each seat have independent class weights, conditional combination coverage and example hands. Save or export a scenario to preserve its ranges. Equity still uses known or uniform unknown hands until range integration.
 
 ## Development
 

@@ -48,16 +48,16 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 ## M4 — Ranges
 
 - [x] M4.1 — Weighted four-card ranges (unordered combination model, additive relative weights, constrained enumeration and sampler; equity integration M4.7–9).
-- [ ] M4.2 — Builder.
+- [x] M4.2 — Builder (independent seat rules, reset controls and saved scenario persistence).
 - [x] M4.3 — Hand-class filters (AAxx, double-suited, rundown, Broadway-heavy and any hand; expandable).
-- [ ] M4.4 — Percentage/weights.
+- [x] M4.4 — Percentage/weights (conditional combination coverage, total and average relative weight).
 - [ ] M4.5 — Positional ranges.
 - [ ] M4.6 — Opening/calling/raising ranges.
 - [ ] M4.7 — Hand vs range.
 - [ ] M4.8 — Range vs range.
 - [ ] M4.9 — Multiway card removal.
 - [ ] M4.10 — Visualization.
-- [ ] M4.11 — Import/export.
+- [ ] M4.11 — Import/export (scenario JSON now preserves seat ranges; standalone range files remain).
 
 ## M5 — Betting mechanics
 
