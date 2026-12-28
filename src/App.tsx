@@ -9,10 +9,10 @@ import { useEquity } from './hooks/useEquity'
 import './App.css'
 
 function App() {
-  const [scenario, setScenario] = useState(presetScenario)
+  const [scenario, setScenario] = useState(() => clearCards(presetScenario()))
   const [selectedId, setSelectedId] = useState(1)
   const [target, setTarget] = useState<CardTarget | null>(null)
-  const [fourColor, setFourColor] = useState(false)
+  const [fourColor, setFourColor] = useState(true)
   const [trials, setTrials] = useState(30_000)
   const equity = useEquity(scenario, trials)
   const deadCards = scenario.deadCards ?? []

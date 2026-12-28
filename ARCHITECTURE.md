@@ -21,7 +21,7 @@ tests/          Scenario and evaluator regression fixtures
 - `engine/equity.worker.ts` loads pi-poker-eval's WASM and accepts an ordered list of hands and known board cards. All players' results use the request order. Completely unknown hands are passed as empty arrays; their current made-hand description is not available.
 - `hooks/useEquity.ts` validates and translates scenario changes to worker requests, uses a worker per uncached calculation, terminates superseded or cancelled workers, and suppresses stale messages. A 32-entry in-memory LRU cache keys results by ordered input and trial count. Partial/dead-card sampling reports measured progress; native WASM calls report indeterminate progress.
 - `components/` renders cards, the configurable table, and per-player equity results. It does not calculate poker results.
-- `App.tsx` composes the workspace and applies user-initiated scenario edits. CSS arranges seats in two bands with the board between them, wrapping on narrower screens; mobile card selection uses a bottom panel.
+- `App.tsx` composes the workspace and applies user-initiated scenario edits. CSS arranges seats in two bands with the board between them, wrapping on narrower screens; mobile card selection uses a bottom panel. The picker orders ranks vertically from ace to deuce, filling the first column before the second on two-column layouts. Initial state is a blank two-seat scenario with four-color cards enabled.
 
 - `engine/partialEquity.ts` uses seeded sampling without replacement across all hands and board, then aggregates exact completed-board showdowns. Partial-hand requests use the selected sample count even when exact enumeration might be possible.
 

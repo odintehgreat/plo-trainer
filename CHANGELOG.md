@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — Card picker quality of life
+
+- Default to four-color cards and a blank two-player scenario; retain the example preset.
+- Fill rank rows vertically before starting a second picker column.
+- Browser layout and CI validation pending.
+
 ## 2026-12-28 — M2.10 correctness fixtures and portable scenarios
 
 - Added hand-derived PLO correctness cases, multiway splits, known river outs, dead-card exclusion and a seeded partial-information reference comparison.
