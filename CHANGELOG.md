@@ -267,3 +267,8 @@ Response EV now optionally simulates remaining betting streets by default, using
 ## Continuation strategy and table interaction
 
 Future-street hero continuation now uses a deterministic strength/price/position/opponent-count heuristic, with legal value sizing for stronger made hands; opponents retain their configured contextual policies. Strength includes existing draw proxies but is not equity or exact nut potential, and opponent-specific hero adaptation remains pending. Added legality regression fixture. Desktop wagers are placed on an inner ellipse and action chips animate toward the corresponding wager marker when present; narrow screens retain seat-local wagers. Betting controls precede playback controls and event history. Browser review and latest CI pending.
+
+
+## Equity-aware continuation and card presentation
+
+Future hero decisions now use 12 independent public-information equity samples with split-pot shares, known-card removal and opponent strength weighting based on configured fold tendencies. This is a coarse range proxy, not the full action-conditioned posterior; exact nut potential and reverse implied odds remain pending. Inner samples never use the outer rollout's hidden opponent cards or future board. Added seeded royal-flush fixture. Card faces, backs, staggered entry/reveal and winner animation refined; dealer marker sits on the inner perimeter with mobile fallback and reduced-motion support. Dealer movement across remounted hands is not guaranteed. Browser review pending; nested sampling may increase worker latency.

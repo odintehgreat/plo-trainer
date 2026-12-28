@@ -1,4 +1,4 @@
-import {continuationMove} from './continuationPolicy.ts'
+import {continuationMove,continuationEquity} from './continuationPolicy.ts'
 import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
 import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
 import {actionLikelihood,actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
@@ -76,7 +76,8 @@ export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,ov
  if(!legal)throw Error('Missing continuation action')
  const hole=deal.seats.find(s=>s.id===id)!.cards.filter(c=>c!==null)
  const value=strength(hole,board,true)
- const move=id===deal.heroId?continuationMove(next,hole,board,value):botMove(next,style,random,value,profileFor(style,overrides,id))
+ const opponents=next.players.filter(p=>!p.folded&&p.id!==id)
+ const move=id===deal.heroId?continuationMove(next,hole,board,value,continuationEquity(hole,board,opponents.length,random()*4294967296,opponents.map(p=>profileFor(style,overrides,p.id).fold),strength)):botMove(next,style,random,value,profileFor(style,overrides,id))
  next=playAction(next,id,move.action,move.amount)
  }
  }

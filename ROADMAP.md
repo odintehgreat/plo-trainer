@@ -271,3 +271,8 @@ M6.11/M17.7: Initial fixed-policy future-street rollout delivered; next validate
 ## Continuation strategy and table interaction
 
 M17.7/M17.8: Initial heuristic continuation and legality fixture delivered; next improve actual equity/nut-aware decisions and validate paired rollout sensitivity. M16.6: inward wagers and action control ordering delivered; device review pending.
+
+
+## Equity-aware continuation and card presentation
+
+M17.7/M17.8: initial independent equity sampling delivered; next use action-conditioned continuation ranges and benchmark nested sampling cost and paired EV stability. M16.6: card and dealer presentation refined; browser review pending.
