@@ -2,6 +2,8 @@
 
 Browser-based four-card PLO equity laboratory for 2–10 players. [Open the app](https://plo-trainer-a5o.pages.dev/).
 
+In live practice, current-street wagers appear as chip piles on the felt in front of each player, toward the community cards (above hero and below opponents on compact layouts). Piles grow approximately with the wager in big blinds; the adjacent number is the exact committed amount. Remaining stacks stay inside player boxes, and wagers clear when the betting street ends.
+
 The app opens with a blank two-player scenario and four-color deck enabled. Load preset restores the example hand. Configure seats, hero, dealer, known or random hole cards, board and dead cards. Choose Fast (5k), Standard (30k) or High precision (100k) simulation quality. Exact results are used where supported; sampled results show a conservative per-player sampling bound. No betting or opponent ranges yet.
 
 Cancel or retry calculations, revisit cached results, and save named scenarios in the local browser library. Partial/dead-card simulations show measured progress; native calculations show an indeterminate indicator. Saved scenarios do not sync between devices; export a selected scenario or the entire library as JSON and import on another device. Imports merge without replacing existing entries.

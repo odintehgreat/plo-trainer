@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M16.3/M16.6 — Felt-level wager chips
+
+- Replaced seat-contained mobile wagers and single-token desktop markers with a single visible felt-level pile for each current-street contribution. Hero’s piles sit between hero and board; opponents’ piles sit inward on wide tables and below their boxes on compact tables. Chip count scales approximately by big blinds, capped at 12; the exact amount remains visible. Final stack, pot, award and betting calculation semantics are unchanged.
+- Added a wager sizing unit test and expanded the two-browser matrix to check wager geometry, exact blind values, growth after a legal raise and street-transition clearing. Fixed the nested setup-summary selector. Local build and 109 tests passed; lint exited successfully with existing warnings. Browser results and live deployment not independently verified.
+
 ## 2026-12-28 — M8.4/M8.7 and M11.6
 
 - Added action-time board, legal context and profile likelihoods shared with simulated bot policy; the coach now conditions actual candidate four-card deals on recorded actions (including folded seats), with uniform comparison and effective sample-size warnings.

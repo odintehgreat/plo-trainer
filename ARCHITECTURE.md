@@ -133,6 +133,8 @@ Posterior response coaching samples collision-free hidden hands, weights them by
 
 ## Graphical practice table (M16.1–M16.2)
 
+**Current wager presentation (M16.3/M16.6):** PracticeTable renders each current-street contribution as one marker outside its associated seat panel, using an inner ellipse on wide tables and an adjacent sibling below opponents/above hero in compact layouts. The exact public ledger value remains the label; wagerChipCount uses a capped logarithmic visual scale in big blinds (up to 12 decorative discs), not chip denominations. The same DOM marker receives action chip flights on all widths. Zero contributions and settled hands have no wager marker; the central pot and settlement figures are unchanged.
+
 Live PracticeTable renders the actual ManualHand state with read-only card faces, concealed opponent cards, hero anchored below the board, wrapped seats, position/dealer, stacks, contributions, pot and active-seat highlighting. Practice controls now sit immediately below the table and reset sizing to the legal minimum after actions. The sandbox remains independent. Opponent actions still execute in batches; animation, full-width mode and graphical review remain future work.
 
 
