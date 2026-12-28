@@ -1,3 +1,8 @@
+## 2026-12-28 — M6.2/M11.2 initial decision coach and M7.1/M7.2 archetypes
+
+- Added sanitized live equity, call/fold EV, sampling-aware guidance and explicit side-pot/future-action limitations.
+- Added hand-aware bot archetypes and private-information isolation fixtures. Previous two CI runs passed; new CI pending.
+
 ## 2026-12-28 — M10.1–M10.4, M6.1 and M11.7 playable coaching prototype
 
 - Added hero-only play, three stochastic bot styles, hidden cards, action history, immediate pot odds and opponent-action prompts.

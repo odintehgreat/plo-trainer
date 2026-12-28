@@ -85,7 +85,7 @@ The numbered milestones below remain a capability inventory, not execution order
 ## M6 — Decision mathematics
 
 - [x] M6.1 — Pot odds (immediate whole-pot break-even threshold; side-pot-adjusted and future-action analysis remain).
-- [ ] M6.2 — Call/fold EV.
+- [x] M6.2 — Call/fold EV (uniform-opponent baseline, no future betting, side-pot warning).
 - [ ] M6.3 — Bet/raise EV.
 - [ ] M6.4 — Fold equity.
 - [ ] M6.5 — Bluff thresholds.
@@ -99,8 +99,8 @@ The numbered milestones below remain a capability inventory, not execution order
 
 ## M7 — Opponent profiles
 
-- [ ] M7.1 — Extensible profiles.
-- [ ] M7.2 — Archetypes.
+- [x] M7.1 — Extensible profiles (initial aggression/fold parameters).
+- [x] M7.2 — Archetypes (tight/loose passive/aggressive, own-hand and board heuristics; calibration remains).
 - [ ] M7.3 — Preflop looseness/aggression.
 - [ ] M7.4 — Call/fold/raise.
 - [ ] M7.5 — Street bluff tendencies.
@@ -144,7 +144,7 @@ Product priority: deliver a playable two-to-ten-seat training loop as soon as co
 
 - [x] M10.1 — Full hand play (manual or hero-only play against basic bots).
 - [x] M10.2 — Configurable bots (initial table-wide passive/balanced/aggressive styles; per-seat profiles remain M7).
-- [x] M10.3 — Stochastic legal decisions (public betting state only; hand-aware policies remain future work).
+- [x] M10.3 — Stochastic legal decisions (own-hand and public-board heuristics; calibrated policies remain future work).
 - [x] M10.4 — Hidden cards (opponent cards concealed until eligible showdown; manual mode optional).
 - [ ] M10.5 — Adjustable table difficulty.
 - [ ] M10.6 — Replay.
@@ -157,7 +157,7 @@ Product priority: deliver a playable two-to-ten-seat training loop as soon as co
 During play, offer candidate actions with assumptions and prompts about what opponent actions might mean, including alternative explanations and uncertainty. Coach reasoning rather than simply prescribing moves.
 
 - [ ] M11.1 — Decision quizzes.
-- [ ] M11.2 — Action and sizing feedback.
+- [ ] M11.2 — Action and sizing feedback (initial call/fold guidance and check/bet prompts implemented; sizing EV remains).
 - [ ] M11.3 — EV comparison.
 - [ ] M11.4 — Explain reasoning.
 - [ ] M11.5 — Reveal assumptions.

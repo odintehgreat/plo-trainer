@@ -100,3 +100,7 @@ The betting engine tracks current wager, last full raise, folded status and wage
 ## Hero-only practice and initial coaching
 
 `bots.ts` chooses stochastic legal actions from public betting state, with three table-wide aggression settings. It never reads private cards. `runBots` advances until hero acts, settlement, or a bounded 100-action batch. ManualHandPanel conceals opponent cards during hero-only play and reveals nonfolded hands at completion; manual mode remains available. Action history is session-local. Immediate pot odds use call/(pot+call), assuming eligibility for the whole pot and no future betting. Action-specific prompts suggest alternative interpretations without asserting inferred ranges. Bot policies are intentionally not hand-aware or strategically calibrated.
+
+## Active decision coaching and hand-aware bots
+
+DecisionCoach builds a sanitized equity scenario with only hero cards and public board, removes folded seats and samples uniform unknown live opponents in the existing equity worker. Call EV is equity × (pot + call) − call, relative to folding; guidance uses conservative sampling uncertainty and suppresses whole-pot EV when hero cannot match all contributions. Future action and action-conditioned ranges are not modeled. Bot profiles define aggression/fold parameters and use own-card preflop structure or made-hand category with board texture penalties; no other private holdings enter policy. These are illustrative heuristics, not calibrated strategies.
