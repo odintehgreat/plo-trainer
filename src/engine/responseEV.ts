@@ -1,13 +1,13 @@
-import {applyAction,nextActor,returnUncalled,pot,type BettingState} from './betting.ts'
-import {actorLegal,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
+import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
+import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
 import {actionLikelihood,actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
 import {createCompletionSampler,seededRandom} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
 
-/** One response round, fold to any reraise, otherwise immediate showdown.
+/** Current-round fold-to-aggression baseline followed by optional fixed-policy future streets.
  * Inputs must be public: hero cards only, plus action-time observations. */
-export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number){
+export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number,future=true){
  const hero=view.heroId,legal=actorLegal(state)
  const prepared=prepareEquity(view)
  if(!prepared.input||state.actorId!==hero||!legal)return []
@@ -16,7 +16,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  const sample=createCompletionSampler({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},seed)
  const strength=createStrengthEvaluator(),random=seededRandom(seed^0x9e3779b9)
  const candidates=[{action:legal.check?'check' as const:'call' as const,risk:legal.call},...sizes.map(risk=>({action:legal.aggressive,risk}))]
- const rows=candidates.map(({action,risk})=>({action,risk,ev:0,ev2:0,allFold:0,reraise:0,responses:view.seats.filter(s=>s.id!==hero).map(s=>({id:s.id,fold:0,call:0,raise:0,reached:0}))}))
+ const rows=candidates.map(({action,risk})=>({action,risk,ev:0,ev2:0,futureDelta:0,allFold:0,reraise:0,responses:view.seats.filter(s=>s.id!==hero).map(s=>({id:s.id,fold:0,call:0,raise:0,reached:0}))}))
  let total=0,squares=0,maxLog=-Infinity
  for(let i=0;i<trials;i++){
   const deal=sample(),lines=[...evidence.live,...evidence.folded]
@@ -25,7 +25,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   if(!Number.isFinite(log))continue
   if(log>maxLog){
    const scale=Math.exp(maxLog-log);total*=scale;squares*=scale*scale
-   for(const row of rows){row.ev*=scale;row.ev2*=scale;row.allFold*=scale;row.reraise*=scale;for(const r of row.responses){r.fold*=scale;r.call*=scale;r.raise*=scale;r.reached*=scale}}
+   for(const row of rows){row.ev*=scale;row.ev2*=scale;row.futureDelta*=scale;row.allFold*=scale;row.reraise*=scale;for(const r of row.responses){r.fold*=scale;r.call*=scale;r.raise*=scale;r.reached*=scale}}
    maxLog=log
   }
   const w=Math.exp(log-maxLog);total+=w;squares+=w*w
@@ -33,12 +33,12 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   const strengths=new Map(view.seats.map((s,j)=>[s.id,strength(deal.players[j],prepared.input!.board,true)]))
   const draws=new Map(view.seats.map(s=>[s.id,random()]))
   for(const row of rows){
-   let next=applyAction(state,hero,row.action,row.risk)
-   next={...next,actorId:nextActor(next,hero)}
+   let next=playAction(state,hero,row.action,row.risk)
    let raised=false
    while(next.actorId!==null){
     const id=next.actorId,l=actorLegal(next)
-    if(id===hero||!l)throw Error('Unexpected response actor')
+    if(!l)throw Error('Unexpected response actor')
+    if(id===hero){next=playAction(next,id,l.check?'check':'fold');continue}
     const context={check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next),strategy:strategicContext(next,id)}
     const {aggression,foldCut}=actionThresholds(context,profileFor(style,overrides,id),strengths.get(id)!)
     const r=row.responses.find(r=>r.id===id)!,u=draws.get(id)!
@@ -46,16 +46,38 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
     if(u<aggression){r.raise+=w;raised=true;break}
     const fold=!l.check&&u>foldCut
     if(fold)r.fold+=w;else r.call+=w
-    next=applyAction(next,id,fold?'fold':l.check?'check':'call')
-    next={...next,actorId:nextActor(next,id)}
+    next=playAction(next,id,fold?'fold':l.check?'check':'call')
    }
    if(raised){row.reraise+=w;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;continue}
    if(next.players.filter(p=>!p.folded).length===1)row.allFold+=w
-   const result=settleHand({...returnUncalled(next),street:'River',actorId:null},completed)
+   const baseline=settleHand({...returnUncalled(next),street:'River',actorId:null},completed)
+   if(future)next=rolloutFuture(next,completed,style,overrides,strength,seededRandom(seed+i*7919))
+   const result=future?settleHand({...returnUncalled(next),street:'River',actorId:null},completed):baseline
+   row.futureDelta+=w*(result.players.find(p=>p.id===hero)!.stack-baseline.players.find(p=>p.id===hero)!.stack)
    const delta=result.players.find(p=>p.id===hero)!.stack-state.players.find(p=>p.id===hero)!.remaining
    row.ev+=w*delta;row.ev2+=w*delta*delta
   }
  }
  if(!total)throw Error('No supported response samples')
- return rows.map(row=>({...row,ev:row.ev/total,margin:2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares)),allFold:row.allFold/total,reraise:row.reraise/total,effectiveSamples:total*total/squares,responses:row.responses.map(r=>({...r,fold:r.reached?r.fold/r.reached:0,call:r.reached?r.call/r.reached:0,raise:r.reached?r.raise/r.reached:0,reached:r.reached/total}))}))
+ return rows.map(row=>({...row,ev:row.ev/total,futureDelta:row.futureDelta/total,margin:2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares)),allFold:row.allFold/total,reraise:row.reraise/total,effectiveSamples:total*total/squares,responses:row.responses.map(r=>({...r,fold:r.reached?r.fold/r.reached:0,call:r.reached?r.call/r.reached:0,raise:r.reached?r.raise/r.reached:0,reached:r.reached/total}))}))
+}
+
+/** Fixed continuation policy, not an optimized strategy. Each actor sees only its own cards and the street prefix. */
+export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,overrides:BotOverrides,strength=createStrengthEvaluator(),random=Math.random){
+ let next=state
+ for(let rounds=0;rounds<3&&next.street!=='River'&&next.players.filter(p=>!p.folded).length>1;rounds++){
+ next=advanceRound(next)
+ const board=deal.board.slice(0,next.street==='Flop'?3:next.street==='Turn'?4:5).filter(c=>c!==null)
+ let steps=0
+ while(next.actorId!==null){
+ if(++steps>1000)throw Error('Continuation action limit')
+ const id=next.actorId,legal=actorLegal(next)
+ if(!legal)throw Error('Missing continuation action')
+ const hole=deal.seats.find(s=>s.id===id)!.cards.filter(c=>c!==null)
+ const value=strength(hole,board,true)
+ const move=botMove(next,style,random,value,id===deal.heroId?profileFor('Balanced',{},id):profileFor(style,overrides,id))
+ next=playAction(next,id,move.action,move.amount)
+ }
+ }
+ return next
 }

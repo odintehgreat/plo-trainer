@@ -37,3 +37,8 @@ Live practice now has a one-chip-step slider bounded by current legal additional
 ## Unified action comparison and richer range features
 
 Unified response simulation now includes check or call alongside legal aggressive sizes, using shared posterior proposals and common random numbers. Fold baseline is zero when facing a wager. Every candidate assumes hero folds to any subsequent opponent aggression in the current round and otherwise runs directly to showdown with side-pot settlement; no future betting. Approximate weighted sampling margins are displayed, not solver guarantees. Posterior range bars now include theoretical board nuts, direct straight completions, wraps (>8 available completion cards), ace-high flush draw proxy and conservative missed-turn-draw river proxy (river category below straight). Draws overlap categories; ace-high does not guarantee nut outs. Conditioning toggle provides comparison against uniform holdings. No browser validation yet.
+
+
+## Future-street rollout and perimeter table
+
+Response EV now optionally simulates remaining betting streets by default, using the shared bot policy, a fixed Balanced hero continuation, sampled private holdings and only the revealed street prefix for each decision. Current-round aggression still uses the conservative fold baseline. Future Δ reports incremental modeled value relative to immediate showdown; it is not an optimal implied-odds calculation. A toggle restores the previous baseline. Desktop table seats follow an elliptical perimeter with hero at bottom; narrow layouts fall back to wrapped seats. Per-seat HUD is hidden in this layout to limit clutter; session HUD remains available. Browser and latest CI validation pending.

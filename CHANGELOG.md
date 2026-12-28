@@ -257,3 +257,8 @@ Live practice follows a table-first, progressive-disclosure design. Session sett
 ## Action-control coaching and table polish
 
 Live betting buttons show modeled EV and approximate sampling margins for the current decision and selected size. A candidate is outlined only if its interval separates from every evaluated alternative and all effective sample counts are at least 200; this conservative heuristic is not a statistical proof. Estimates are keyed to decision and size, hidden in manual and think-first modes, and never execute actions. Table styling now uses a deeper felt, compact dark seats, chip markers for street contributions, stronger active-seat emphasis and compact action controls. Source-level changes only; device/browser review pending.
+
+
+## Future-street rollout and perimeter table
+
+Response EV now optionally simulates remaining betting streets by default, using the shared bot policy, a fixed Balanced hero continuation, sampled private holdings and only the revealed street prefix for each decision. Current-round aggression still uses the conservative fold baseline. Future Δ reports incremental modeled value relative to immediate showdown; it is not an optimal implied-odds calculation. A toggle restores the previous baseline. Desktop table seats follow an elliptical perimeter with hero at bottom; narrow layouts fall back to wrapped seats. Per-seat HUD is hidden in this layout to limit clutter; session HUD remains available. Browser and latest CI validation pending.

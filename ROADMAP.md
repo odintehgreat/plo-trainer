@@ -261,3 +261,8 @@ M16.6/M17.6: Continue reducing visual noise; validate table-first layout on desk
 ## Action-control coaching and table polish
 
 M17.6/M16.6: Action-local EV and conservative highlighting delivered; validate live layout and interaction on desktop and touch. Next expand future-street decision modeling (M6.11/M17.7).
+
+
+## Future-street rollout and perimeter table
+
+M6.11/M17.7: Initial fixed-policy future-street rollout delivered; next validate continuation decisions, paired EV differences and policy sensitivity. M16.6: desktop elliptical seating delivered; responsive browser review and inward chip placement remain.
