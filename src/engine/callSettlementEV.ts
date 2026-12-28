@@ -23,7 +23,7 @@ export function callSettlementEV(view:Scenario,state:BettingState,evidence:Actio
  let weight=0,squares=0,net=0,net2=0,maxLog=-Infinity
  for(let i=0;i<trials;i++){
  const deal=sample();let log=0
- lines.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board)))})
+ lines.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board,!!o.context.strategy)))})
  if(!Number.isFinite(log))continue
  if(log>maxLog){const scale=Math.exp(maxLog-log);weight*=scale;squares*=scale*scale;net*=scale;net2*=scale;maxLog=log}
  const w=Math.exp(log-maxLog)

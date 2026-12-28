@@ -1,15 +1,34 @@
+import {pot,type BettingState} from './betting.ts'
 import type { Action } from './betting.ts'
 import type { CardCode } from './cards.ts'
 import { fiveCardRank } from './madeHand.ts'
 import { analyzePreflop } from './preflop.ts'
 
 export interface BotProfile {aggression:number;fold:number}
-export interface ActionContext {check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number}
+export interface ActionContext {check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number}}
 export interface ActionObservation {action:Action;board:CardCode[];context:ActionContext;profile:BotProfile}
 export interface ActionInference {live:ActionObservation[][];folded:ActionObservation[][]}
 
+/** Public context, stored with each observation so historical likelihoods remain reproducible. */
+export function strategicContext(state:BettingState,id:number){
+ const p=state.players.find(p=>p.id===id)!
+ const live=state.players.filter(q=>!q.folded&&q.id!==id)
+ const n=state.players.length,button=state.players.findIndex(q=>q.id===state.dealerId)
+ const offset=(state.players.findIndex(q=>q.id===id)-button+n)%n
+ const order=state.street==='Preflop'?(offset+(n===2?0:n-3)+n)%n:(offset+n-1)%n
+ return {street:state.street,position:order/Math.max(1,n-1),opponents:live.length,spr:Math.min(p.remaining,Math.max(0,...live.map(q=>q.remaining)))/Math.max(1,pot(state))}
+}
 /** Shared thresholds: the bot uses one random draw, aggression takes precedence over folding. */
 export function actionThresholds(context:ActionContext,profile:BotProfile,strength:number){
+ if(context.strategy){
+ const s=context.strategy,price=context.call/Math.max(1,context.pot+context.call)
+ const late=s.position-.5, crowd=Math.max(0,s.opponents-1)
+ const river=s.street==='River',pre=s.street==='Preflop'
+ const commitment=context.call/Math.max(1,context.pot*(s.spr+1))
+ const aggression=context.canAggress?Math.max(0,Math.min(.85,profile.aggression*(.12+1.65*strength+.35*late-.07*crowd+(river&&strength<.35?-.12:0)))):0
+ const foldCut=context.check?1:1-Math.max(.01,Math.min(.95,profile.fold+.9*price+.2*commitment+.035*crowd-.65*strength-.12*late+(pre?.05:0)))
+ return {aggression,foldCut}
+ }
  const aggression=context.canAggress?Math.min(0.85,profile.aggression*(0.35+1.3*strength)):0
  const foldCut=context.check?1:1-Math.max(0.02,Math.min(0.7,profile.fold+context.call/(context.pot+context.call)-0.45*strength))
  return {aggression,foldCut}
@@ -29,12 +48,12 @@ export function actionLikelihood(observation:ActionObservation,strength:number){
  */
 export function createStrengthEvaluator(){
  const boards=new Map<string,Map<string,number>>()
- return (hole:CardCode[],board:CardCode[])=>{
+ return (hole:CardCode[],board:CardCode[],strategic=false)=>{
   if(hole.length!==4)return 0.5
   if(board.length<3){
    const pre=analyzePreflop(hole)
    if(!pre)return 0.5
-   return Math.min(1,0.12+0.22*(pre.aces>=2?1:0)+0.15*(pre.suitedness==='Double-suited'?1:0)+0.07*pre.broadwayCards+0.045*pre.straightPairs)
+   return Math.min(1,(strategic&&pre.suitedness!=='Double-suited'&&new Set(hole.map(c=>c[1])).size<4?.07:0)+0.12+0.22*(pre.aces>=2?1:0)+0.15*(pre.suitedness==='Double-suited'?1:0)+0.07*pre.broadwayCards+0.045*pre.straightPairs)
   }
   const key=board.join(',')
   let pairs=boards.get(key)
@@ -54,6 +73,27 @@ export function createStrengthEvaluator(){
   }
   const paired=new Set(board.map(c=>c[0])).size<board.length
   const flushPossible=board.some(c=>board.filter(d=>d[1]===c[1]).length>=3)
-  return Math.max(0.05,Math.min(0.98,0.15+category*0.105-(paired&&category<6?0.12:0)-(flushPossible&&category<5?0.12:0)))
+  // Cheap direct-draw proxy: two suited hole cards plus two board cards;
+  // rank-window coverage counts distinct possible straight-completing ranks.
+  let draw=0
+  if(strategic&&board.length<5){
+   for(const suit of ['s','h','d','c']){
+    const suited=hole.filter(c=>c[1]===suit)
+    if(suited.length>=2&&board.filter(c=>c[1]===suit).length===2&&category<5)draw=Math.max(draw,suited.some(c=>c[0]==='A')?.19:.10)
+   }
+   const ranks='23456789TJQKA',outs=new Set<number>()
+   for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)for(let k=0;k<board.length;k++)for(let l=k+1;l<board.length;l++){
+    const r=[hole[i],hole[j],board[k],board[l]].map(c=>ranks.indexOf(c[0]))
+    if(new Set(r).size!==4)continue
+    for(let start=-1;start<=8;start++){
+     const window=Array.from({length:5},(_,x)=>(start+x+13)%13)
+     if(r.every(x=>window.includes(x)))window.filter(x=>!r.includes(x)).forEach(x=>outs.add(x))
+    }
+   }
+   if(category<4)draw+=Math.min(.22,outs.size*.045)
+   if(board.length===4)draw*=.75
+   if(paired)draw*=.65
+  }
+  return Math.max(0.05,Math.min(0.98,draw+0.15+category*0.105-(paired&&category<6?0.12:0)-(flushPossible&&category<5?0.12:0)))
  }
 }

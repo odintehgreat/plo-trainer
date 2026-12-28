@@ -120,13 +120,13 @@ The numbered milestones below remain a capability inventory, not execution order
 
 - [x] M7.1 — Extensible profiles (initial aggression/fold parameters).
 - [x] M7.2 — Archetypes (tight/loose passive/aggressive, own-hand and board heuristics; calibration remains).
-- [ ] M7.3 — Preflop looseness/aggression.
-- [ ] M7.4 — Call/fold/raise.
-- [ ] M7.5 — Street bluff tendencies.
-- [ ] M7.6 — Position.
-- [ ] M7.7 — Draw chasing.
+- [ ] M7.3 — Preflop looseness/aggression (preflop structure and positional policy implemented; calibration pending).
+- [ ] M7.4 — Call/fold/raise (price-sensitive stochastic decisions implemented).
+- [ ] M7.5 — Street bluff tendencies (street-dependent aggression heuristic implemented; explicit bluff model pending).
+- [ ] M7.6 — Position (dealer-relative positional adjustment implemented).
+- [ ] M7.7 — Draw chasing (direct straight/flush draw proxies implemented; exact draw equity pending).
 - [ ] M7.8 — Sizing.
-- [ ] M7.9 — Stack sensitivity.
+- [ ] M7.9 — Stack sensitivity (effective-stack and commitment proxy implemented; future-street EV pending).
 - [x] M7.10 — Custom profiles (per-seat aggression and fold parameters, session-local).
 - [x] M7.11 — Mixed tables (per-seat archetypes and overrides).
 

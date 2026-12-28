@@ -1,5 +1,5 @@
 import {legalActions,pot,type Action,type BettingState} from './betting.ts'
-import {actionThresholds,createStrengthEvaluator,type ActionObservation,type BotProfile} from './actionPolicy.ts'
+import {actionThresholds,createStrengthEvaluator,strategicContext,type ActionObservation,type BotProfile} from './actionPolicy.ts'
 export type {BotProfile} from './actionPolicy.ts'
 import type {CardCode} from './cards.ts'
 import {actHand,type ManualHand} from './manualHand.ts'
@@ -17,7 +17,7 @@ export function botMove(state:BettingState,style:BotStyle,random=Math.random,str
  const legal=actorLegal(state)
  if(!legal||state.actorId===null)throw Error('No active bot')
  const profile=override??botProfiles[style]
- const context={check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(state)}
+ const context={check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(state),strategy:strategicContext(state,state.actorId)}
  const {aggression,foldCut}=actionThresholds(context,profile,strength)
  const r=random()
  let action:Action,amount=0
@@ -62,5 +62,5 @@ export const botProfiles:Record<BotStyle,{aggression:number;fold:number}>={
 export function ownStrength(hand:ManualHand,id:number){
  const hole=hand.scenario.seats.find(s=>s.id===id)?.cards.filter((c):c is CardCode=>c!==null)??[]
  const board=hand.scenario.board.filter((c):c is CardCode=>c!==null)
- return createStrengthEvaluator()(hole,board)
+ return createStrengthEvaluator()(hole,board,true)
 }

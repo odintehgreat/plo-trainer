@@ -98,3 +98,8 @@ Optional Think first mode hides decision-coach calculations and interpretation p
 ## Pot-aware coaching and learning journal
 
 On-demand pot-aware call EV samples public-information completions, optionally weights them by observed bot action likelihood, matches current outstanding wagers for other live seats within stack limits, returns uncalled chips and settles each eligible pot with existing exact payout rules. It reports net chips relative to folding, approximate sampling margin and ESS; future action is not modeled. Think-first predictions and reasoning now save to a separate local journal (last 200); review is ungraded and does not yet link to checkpoint recommendations. Storage is local and journal write failures do not interrupt play.
+
+
+## Context-aware opponent policy (M7.3–M7.9)
+
+Live bots now use dealer-relative position, number of live opponents, current street, call price and effective-stack-to-pot ratio in their shared stochastic action policy. Own-hand strength includes single-suit preflop structure and inexpensive direct straight/flush draw proxies, with extra weight for ace-high flush draws. These are heuristic features, not equity or calibrated bluff frequencies. Public strategic context is stored with action observations; older observations retain legacy thresholds and strength. Posterior likelihood and response simulations use the corresponding policy. Aggressive sizing remains uniform over legal amounts. No opponent private cards or future board enter the policy.

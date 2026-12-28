@@ -1,6 +1,6 @@
 import {applyAction,nextActor,returnUncalled,pot,type BettingState} from './betting.ts'
 import {actorLegal,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
-import {actionLikelihood,actionThresholds,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
+import {actionLikelihood,actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
 import {createCompletionSampler,seededRandom} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
@@ -20,7 +20,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  for(let i=0;i<trials;i++){
   const deal=sample(),lines=[...evidence.live,...evidence.folded]
   let log=0
-  lines.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board)))})
+  lines.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board,!!o.context.strategy)))})
   if(!Number.isFinite(log))continue
   if(log>maxLog){
    const scale=Math.exp(maxLog-log);total*=scale;squares*=scale*scale
@@ -29,7 +29,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   }
   const w=Math.exp(log-maxLog);total+=w;squares+=w*w
   const completed={...view,board:deal.board,seats:view.seats.map((s,j)=>({...s,cards:deal.players[j]}))}
-  const strengths=new Map(view.seats.map((s,j)=>[s.id,strength(deal.players[j],prepared.input!.board)]))
+  const strengths=new Map(view.seats.map((s,j)=>[s.id,strength(deal.players[j],prepared.input!.board,true)]))
   const draws=new Map(view.seats.map(s=>[s.id,random()]))
   for(const row of rows){
    let next=applyAction(state,hero,legal.aggressive,row.risk)
@@ -38,7 +38,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
    while(next.actorId!==null){
     const id=next.actorId,l=actorLegal(next)
     if(id===hero||!l)throw Error('Unexpected response actor')
-    const context={check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next)}
+    const context={check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next),strategy:strategicContext(next,id)}
     const {aggression,foldCut}=actionThresholds(context,profileFor(style,overrides,id),strengths.get(id)!)
     const r=row.responses.find(r=>r.id===id)!,u=draws.get(id)!
     r.reached+=w

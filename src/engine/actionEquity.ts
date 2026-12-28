@@ -22,7 +22,7 @@ export function calculateActionEquity(input:EquityInput,evidence:ActionInference
   if(i%interval===0)onProgress?.(i/trials)
   const deal=sample()
   let log=0
-  observations.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board)))})
+  observations.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board,!!o.context.strategy)))})
   if(!Number.isFinite(log))continue
   if(log>maxLog){
    const scale=Math.exp(maxLog-log)
