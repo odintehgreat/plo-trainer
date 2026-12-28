@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M16.6/M16.3 — Responsive seat grid and chip collection
+
+- Prior visual run 52377694744 failed in both Chromium and WebKit for 1920px layouts with 5, 7 and 8 seats due to wager overlap; the other matrix cases did not report failures. Replaced absolute elliptical placement with reserved clockwise grid cells for wider containers, scaled cards, and adjacent reserved wager rows on compact tables. The hero stays bottom-center; the dealer is indicated on the seat.
+- Added 340ms end-of-round wager collection flights, using ledger deltas to include the final contribution and exclude refunded excess. No changes to betting or settlement arithmetic. Instant playback, reduced motion and nonconsecutive action histories skip the flights; the payout sequence pauses before starting award flights.
+- Added unit fixtures for 2–10-seat layout allocation, final calls, refunds, instant/history jumps and award timing. Browser tests now check felt bounds, reduced-motion clearing and actual animated collection. Local production build and 113 tests passed; lint exited successfully with existing warnings. Prior regression CI 52377694754 passed; new visual checks and deployment not yet independently verified.
+
 ## 2026-12-28 — M16.3/M16.6 — Felt-level wager chips
 
 - Replaced seat-contained mobile wagers and single-token desktop markers with a single visible felt-level pile for each current-street contribution. Hero’s piles sit between hero and board; opponents’ piles sit inward on wide tables and below their boxes on compact tables. Chip count scales approximately by big blinds, capped at 12; the exact amount remains visible. Final stack, pot, award and betting calculation semantics are unchanged.

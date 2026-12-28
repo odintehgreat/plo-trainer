@@ -2,7 +2,7 @@ import {showdownTimeline} from '../engine/showdownTimeline'
 import type {HudRow} from '../engine/hudStats'
 import type {BotOverrides,BotStyle} from '../engine/bots'
 import {profileFor} from '../engine/bots'
-import {useEffect,useMemo,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {findDraws} from '../engine/draws'
 import {bestMadeHand} from '../engine/madeHand'
 import {winningCombination,showdownOrder} from '../engine/showdownView'
@@ -13,6 +13,8 @@ import {visiblePracticeCards} from '../engine/practiceView'
 import type {ManualHand} from '../engine/manualHand'
 import type {BotMove} from '../engine/bots'
 import {wagerChipCount} from './wagerChips'
+import {tableSeatPlacement} from './tableLayout'
+import {collectedWagers,COLLECTION_MS} from './wagerCollection'
 function Face({card,hidden=false,highlight=false,delay=0}:{card:CardCode|null;hidden?:boolean;highlight?:boolean;delay?:number}){
  const suit=card?.slice(-1) as CardSuit|undefined
  return <span className={'playing-card practice-card'+(hidden?' practice-back':!card?' card-empty':'')+(highlight?' practice-winning-card':'')} style={{animationDelay:delay+'ms'}} role="img" aria-label={hidden?'Hidden card':(card??'Undealt card')+(highlight?' · winning combination':'')}>{card&&!hidden&&suit?<span className={'card-face '+cardColor(suit,true)}><strong>{card.slice(0,-1)}</strong><span>{SUIT_SYMBOL[suit]}</span></span>:hidden?<span className="card-back-mark" aria-hidden="true">♦</span>:''}</span>
@@ -46,6 +48,40 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const winner=winners.includes(selectedWinner??-1)?selectedWinner:winners[0]
  
  const latest=history.at(-1)
+ const priorRound=useRef({betting,finished:!!hand.result,actions:history.length})
+ const collections=useRef<(()=>void)[]>([])
+ useLayoutEffect(()=>{
+ const before=priorRound.current
+ priorRound.current={betting,finished:!!hand.result,actions:history.length}
+ const cancel=()=>{collections.current.forEach(f=>f());collections.current=[]}
+ if(!animate||history.length<before.actions||window.matchMedia('(prefers-reduced-motion: reduce)').matches){cancel();return}
+ const wagers=collectedWagers(before.betting,betting,before.finished,!!hand.result,history.length-before.actions)
+ if(!wagers.length)return
+ cancel()
+ const root=tableRef.current,potNode=root?.querySelector('.pot-label')
+ if(!root||!potNode)return
+ const bounds=root.getBoundingClientRect(),end=potNode.getBoundingClientRect()
+ for(const {id,amount} of wagers){
+ const slot=root.querySelector('[data-wager-slot="'+id+'"]')
+ if(!slot)continue
+ const origin=slot.getBoundingClientRect()
+ const pile=document.createElement('span')
+ pile.className='practice-collect-pile wager-piles';pile.setAttribute('aria-hidden','true')
+ const count=wagerChipCount(amount,betting.bigBlind)
+ for(let i=0;i<Math.ceil(count/4);i++){
+ const stack=document.createElement('span');stack.className='wager-pile'
+ for(let j=0;j<Math.min(4,count-i*4);j++){const chip=document.createElement('i');chip.className='wager-disc';stack.appendChild(chip)}pile.appendChild(stack)
+ }
+ pile.style.left=(origin.left+origin.width/2-bounds.left)+'px';pile.style.top=(origin.top+origin.height/2-bounds.top)+'px'
+ root.appendChild(pile)
+ if(typeof pile.animate!=='function'){pile.remove();continue}
+ const a=pile.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-50%) translate('+(end.left+end.width/2-origin.left-origin.width/2)+'px,'+(end.top+end.height/2-origin.top-origin.height/2)+'px) scale(.6)',opacity:0}],{duration:COLLECTION_MS,easing:'ease-in-out',fill:'forwards'})
+ a.onfinish=()=>pile.remove()
+ collections.current.push(()=>{a.cancel();pile.remove()})
+ }
+ },[betting,hand.result,history.length,animate])
+ useEffect(()=>()=>{collections.current.forEach(f=>f());collections.current=[]},[])
+
  const [shown,setShown]=useState<number[]>([])
  const order=useMemo(()=>showdownOrder(hand),[hand])
  const staged=!!result&&animate&&!manual&&order.length>0
@@ -55,7 +91,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const paid=!!result&&(!animate||paidResult===result)
  useEffect(()=>{
  if(!result||!ready)return
- const timing=showdownTimeline(0,result.awards.length,animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const timing=showdownTimeline(0,result.awards.length,animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches,COLLECTION_MS)
  const timer=window.setTimeout(()=>{setPaidResult(result);callback.current?.()},timing.completeMs)
  return ()=>window.clearTimeout(timer)
  },[result,ready,animate])
@@ -75,28 +111,27 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const target=root.querySelector('[data-seat-id="'+id+'"]');if(!target)continue
  const dest=target.getBoundingClientRect(),chip=document.createElement('span');chip.className='practice-travel-chip';chip.textContent='●';chip.setAttribute('aria-hidden','true');chip.style.left=(origin.left+origin.width/2-bounds.left)+'px';chip.style.top=(origin.top+origin.height/2-bounds.top)+'px';root.appendChild(chip)
  if(typeof chip.animate!=='function'){chip.remove();continue}
- const a=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (dest.left+dest.width/2-origin.left-origin.width/2)+'px,'+(dest.top+dest.height/2-origin.top-origin.height/2)+'px)',opacity:0}],{duration:650,delay:potIndex*350,easing:'ease-out'});a.onfinish=()=>chip.remove();cleanup.push(()=>{a.cancel();chip.remove()})
+ const a=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (dest.left+dest.width/2-origin.left-origin.width/2)+'px,'+(dest.top+dest.height/2-origin.top-origin.height/2)+'px)',opacity:0}],{duration:650,delay:COLLECTION_MS+potIndex*350,easing:'ease-out'});a.onfinish=()=>chip.remove();cleanup.push(()=>{a.cancel();chip.remove()})
  }
  return ()=>cleanup.forEach(f=>f())
  },[result,animate,staged,order,shown])
  useEffect(()=>{
- if(!animate||!latest?.amount||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(!animate||!latest?.amount||hand.result||latest.street!==betting.street||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const root=tableRef.current,from=root?.querySelector('[data-seat-id="'+latest.id+'"]'),to=root?.querySelector('[data-wager-id="'+latest.id+'"]')??root?.querySelector('.pot-label')
  if(!root||!from||!to)return
  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),r=root.getBoundingClientRect(),chip=document.createElement('span')
  chip.className='practice-travel-chip';chip.setAttribute('aria-hidden','true');chip.textContent='●';chip.style.left=(a.left+a.width/2-r.left)+'px';chip.style.top=(a.top+a.height/2-r.top)+'px';root.appendChild(chip)
  if(typeof chip.animate!=='function'){chip.remove();return}
  const animation=chip.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+ (b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px)',opacity:0}],{duration:400,easing:'ease-in'});animation.onfinish=()=>chip.remove();return ()=>{animation.cancel();chip.remove()}
- },[latest,animate])
+ },[latest,animate,hand.result,betting.street])
  const hero=scenario.heroId
  const index=betting.players.findIndex(p=>p.id===hero)
  const ordered=[...betting.players.slice(index+1),...betting.players.slice(0,index)]
  const perimeter=[betting.players[index],...ordered]
- const location=(id:number,radius=40)=>{const angle=2*Math.PI*perimeter.findIndex(p=>p.id===id)/perimeter.length;return {left:(50+radius*Math.sin(angle))+'%',top:(50+radius*Math.cos(angle))+'%'}}
  function wager(p:typeof betting.players[number]){
- if(result||p.street<=0)return null
+ if(hand.result||p.street<=0)return null
  const count=wagerChipCount(p.street,betting.bigBlind)
- return <div data-wager-id={p.id} className="inward-wager" style={location(p.id,24)} role="img" aria-label={seatName(scenario,p.id)+" wager "+p.street+" chips"}>
+ return <div data-wager-id={p.id} className="inward-wager" role="img" aria-label={seatName(scenario,p.id)+" wager "+p.street+" chips"}>
  <span className="wager-piles" aria-hidden="true">{Array.from({length:Math.ceil(count/4)},(_,pile)=><span key={pile} className="wager-pile">{Array.from({length:Math.min(4,count-pile*4)},(_,i)=><i key={i} className="wager-disc"/>)}</span>)}</span>
  <span className="wager-amount">{p.street}</span>
  </div>
@@ -107,16 +142,17 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const won=winners.includes(p.id)&&(!staged||order.every(id=>shown.includes(id)))
  const final=paid?result?.players.find(q=>q.id===p.id):undefined
  const cards=staged&&order.includes(p.id)&&!shown.includes(p.id)?[null,null,null,null]:visiblePracticeCards(displayHand,p.id,manual)
- return <div key={p.id} className="practice-seat-unit" data-seat-unit={p.id}><div data-seat-id={p.id} data-hero={p.id===hero} style={location(p.id)} className={'practice-seat'+(active?' practice-active':'')+(p.folded?' practice-folded':'')+(won?' practice-winner':'')+(!result&&focusId===p.id?' practice-focus':'')} role="group" aria-label={seatName(scenario,p.id)+", "+position(scenario,p.id)+(active?", to act":"")+(p.folded?", folded":"")} aria-current={active?'true':undefined}>
+ const {gridRow,gridColumn,facing}=tableSeatPlacement(perimeter.length,perimeter.findIndex(q=>q.id===p.id))
+ return <div key={p.id} className="practice-seat-unit" data-seat-unit={p.id} data-facing={facing} style={{gridRow,gridColumn}}><div data-seat-id={p.id} data-hero={p.id===hero} className={'practice-seat'+(active?' practice-active':'')+(p.folded?' practice-folded':'')+(won?' practice-winner':'')+(!result&&focusId===p.id?' practice-focus':'')} role="group" aria-label={seatName(scenario,p.id)+", "+position(scenario,p.id)+(active?", to act":"")+(p.folded?", folded":"")} aria-current={active?'true':undefined}>
  <div className="practice-seat-title"><strong>{seatName(scenario,p.id)}</strong> <span>{position(scenario,p.id)}</span>{p.id===scenario.dealerId&&<b className="mobile-dealer" aria-label="Dealer">D</b>}</div>
  {hud&&p.id!==hero&&<div className="practice-hud">{(['VPIP','PFR','Flop c-bet','Flop fold to c-bet'] as const).map((k,i)=>{const c=hud[p.id]?.[k],target=profileFor(style,overrides,p.id).targets?.[(['vpip','pfr','flopCbet','foldFlopCbet'] as const)[i]];return <span key={k}>{k}: {c?Math.round(100*c.hits/c.opportunities)+'% ('+c.opportunities+')':'—'}{target!==undefined?' / goal '+target+'%':''} </span>})}</div>}<div className="hole-cards">{cards.map((c,i)=><Face key={i+':'+(c??'hidden')} delay={animate?i*65:0} card={c} hidden={!c} highlight={!!c&&((winner===p.id&&!!combination?.hole.includes(c))||(p.id===hero&&(!!heroMade?.hole.includes(c)||!!draw?.hole.includes(c))))}/>)}</div>
  <div className="seat-stack"><strong>{final?.stack??p.remaining}</strong><span>{p.folded?'Folded':active?'To act':p.remaining===0&&!result?'All-in':last?last.action+' '+(last.amount||''):''}</span></div>
  {won&&<button type="button" className="practice-winner-select" aria-pressed={winner===p.id} onClick={()=>setSelectedWinner(p.id)}>{winningCombination(hand,p.id)?.category??'Wins uncontested'} · {result?.players.find(q=>q.id===p.id)?.payout} chips</button>}
  {latest?.id===p.id&&!result&&<span key={history.length} className="practice-action-flash">{latest.action} {latest.amount||''}</span>}
- </div>{wager(p)}</div>
+ </div><div className="practice-wager-slot" data-wager-slot={p.id}>{wager(p)}</div></div>
  }
  return <section ref={tableRef} className={'table-section practice-table'+(animate?' practice-motion':'')+(result?' practice-settled':'')} data-seats={scenario.seats.length} aria-label="Live practice poker table"><div className="table-meta"><span>{scenario.seats.length}-PLAYER PLO</span><span>{delayed?'All-in runout':betting.street}</span></div><div className="felt-table"><div className="felt-inner">
- <div className="perimeter-seats">{ordered.map(seat)}<b className="floating-dealer" style={location(scenario.dealerId,34)} aria-label={'Dealer: '+seatName(scenario,scenario.dealerId)}>D</b></div>
+ <div className="perimeter-seats">{ordered.map(seat)}</div>
  <div className="board-area"><div className="board-label">{delayed?'ALL-IN RUNOUT':result?paid?'HAND COMPLETE':'SHOWDOWN':betting.street}</div><div className="community-cards">{scenario.board.map((c,i)=><Face key={i+':'+(delayed&&i>=reveal?null:c)} card={delayed&&i>=reveal?null:c} highlight={!!c&&(!delayed||i<reveal)&&(!!combination?.board.includes(c)||!!heroMade?.board.includes(c)||!!draw?.board.includes(c))}/>)}</div><div className="pot-label">{result&&paid?'AWARDED':'POT'} <strong key={pot(betting)} className="practice-pot-pulse">{pot(betting)}</strong></div>{result&&ready&&<div className="practice-awards">{result.awards.map((a,i)=><div key={i}>{i?'Side pot '+i:'Main pot'} · {a.amount} → {a.winners.map(id=>seatName(scenario,id)).join(', ')}</div>)}</div>}</div>
  <div className="practice-hero-anchor">{seat(perimeter[0])}</div>
  </div></div>{!result&&!delayed&&boardCount>=3&&<button type="button" aria-pressed={showMade} onClick={()=>setShowMade(v=>!v)}>{showMade?'Hide':'Highlight'} current made hand {heroMade?'· '+heroMade.category:''}</button>}{!hand.result&&[3,4].includes(boardCount)&&<div className="control-row"><button type="button" aria-pressed={drawKind==='straight'} onClick={()=>setDrawKind(v=>v==='straight'?null:'straight')}>Straight draw</button><button type="button" aria-pressed={drawKind==='flush'} onClick={()=>setDrawKind(v=>v==='flush'?null:'flush')}>Flush draw</button>{drawKind&&<p>{draw?draw.label+' · '+draw.outs.length+' next-card completions (not guaranteed winning outs)':'No direct '+drawKind+' draw'}</p>}</div>}</section>
