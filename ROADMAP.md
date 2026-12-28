@@ -92,8 +92,8 @@ The numbered milestones below remain a capability inventory, not execution order
 - [ ] M6.6 — SPR.
 - [ ] M6.7 — Implied odds.
 - [ ] M6.8 — Realization.
-- [ ] M6.9 — Sizing comparison.
-- [ ] M6.10 — Multiway responses.
+- [x] M6.9 — Sizing comparison (minimum/midpoint/maximum legal sizes).
+- [x] M6.10 — Multiway responses (independent fold/call subsets, adjustable equity by caller count; correlated responses and side pots pending).
 - [ ] M6.11 — Future-street trees.
 - [ ] M6.12 — Sensitivity.
 
@@ -108,8 +108,8 @@ The numbered milestones below remain a capability inventory, not execution order
 - [ ] M7.7 — Draw chasing.
 - [ ] M7.8 — Sizing.
 - [ ] M7.9 — Stack sensitivity.
-- [ ] M7.10 — Custom profiles.
-- [ ] M7.11 — Mixed tables.
+- [x] M7.10 — Custom profiles (per-seat aggression and fold parameters, session-local).
+- [x] M7.11 — Mixed tables (per-seat archetypes and overrides).
 
 ## M8 — Range inference
 
@@ -157,7 +157,7 @@ Product priority: deliver a playable two-to-ten-seat training loop as soon as co
 During play, offer candidate actions with assumptions and prompts about what opponent actions might mean, including alternative explanations and uncertainty. Coach reasoning rather than simply prescribing moves.
 
 - [ ] M11.1 — Decision quizzes.
-- [ ] M11.2 — Action and sizing feedback (initial call/fold guidance and check/bet prompts implemented; heads-up sizing sensitivity implemented; multiway and future-action EV remain).
+- [ ] M11.2 — Action and sizing feedback (initial call/fold guidance and check/bet prompts implemented; multiway sizing sensitivity implemented; future-action and side-pot EV remain).
 - [ ] M11.3 — EV comparison.
 - [ ] M11.4 — Explain reasoning.
 - [ ] M11.5 — Reveal assumptions.

@@ -108,3 +108,7 @@ DecisionCoach builds a sanitized equity scenario with only hero cards and public
 ## Aggression sensitivity and illustrative inference
 
 AggressionCoach compares minimum, midpoint and maximum legal additional-chip sizes for one live opponent. EV = F × pot + (1−F) × [E × (pot + risk + matched) − risk]. Fold probability and called equity are adjustable assumptions; no reraises or future betting. Stack mismatch suppresses estimates. Pure bluff threshold is risk/(pot+risk). Optional inferredRange maps public action history, pot-relative sizing and archetype to additive preflop class weights with a uniform floor; it does not use hidden cards or claim calibrated Bayesian posteriors. The existing weighted equity worker evaluates these ranges. Multiway aggression and board-conditioned inference remain future work.
+
+## Mixed tables and multiway sensitivity
+
+Per-seat session-local BotOverrides replace default aggression/fold parameters for bot policy and optional range inference. OpponentSetup locks configuration during active hands. Multiway EV enumerates up to 512 independent fold/call subsets, weighting each by assumed per-seat fold probabilities and caller-count equity. All-fold wins existing pot; called branches subtract additional risk and include matched contributions. Unequal effective-stack/side-pot cases are suppressed. Default caller-count equity is a rough power-law extrapolation, editable rather than a calibrated estimate; caller identity, correlated actions, reraises and future betting are omitted.

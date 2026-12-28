@@ -1,7 +1,7 @@
-import {botProfiles,type BotStyle,type BotMove} from './bots.ts'
+import {botProfiles,type BotStyle,type BotMove,type BotProfile} from './bots.ts'
 import type {RangeRule} from './ranges.ts'
-export function inferredRange(style:BotStyle,moves:BotMove[]):RangeRule[]{
- const profile=botProfiles[style]
+export function inferredRange(style:BotStyle,moves:BotMove[],override?:BotProfile):RangeRule[]{
+ const profile=override??botProfiles[style]
  let tilt=profile.fold*0.7
  for(const move of moves){
  const size=move.potBefore&&move.potBefore>0?Math.min(2,move.amount/move.potBefore):0

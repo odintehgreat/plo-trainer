@@ -1,3 +1,8 @@
+## 2026-12-28 — M6.9/M6.10 and M7.10/M7.11
+
+- Added multiway fold/call subset EV, sizing comparison and editable caller-count equity assumptions.
+- Added per-seat custom opponent profiles, mixed tables and inference integration. Added regression fixtures; prior two CI runs passed, new CI pending. Side-pot and correlated-response modeling remain unfinished.
+
 ## 2026-12-28 — M6.3–M6.5 and initial M8.1–M8.3
 
 - Added heads-up aggression EV sensitivity and bluff thresholds, plus optional archetype/action/size-weighted ranges and visible assumptions.

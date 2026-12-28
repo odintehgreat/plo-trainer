@@ -1,7 +1,8 @@
+import {OpponentSetup} from './OpponentSetup'
 import {DecisionCoach} from './DecisionCoach'
 import {useState} from 'react'
 import {beginHand,actHand,type ManualHand} from '../engine/manualHand'
-import {actorLegal,runBots,botStyles,callOdds,opponentPrompt,type BotStyle,type BotMove} from '../engine/bots'
+import {actorLegal,runBots,botStyles,callOdds,opponentPrompt,type BotStyle,type BotMove,type BotOverrides} from '../engine/bots'
 import {pot,type Action} from '../engine/betting'
 import {seatName,type Scenario} from '../engine/scenario'
 export function ManualHandPanel({scenario}:{scenario:Scenario}){
@@ -9,9 +10,10 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  const [amount,setAmount]=useState(2)
  const [error,setError]=useState('')
  const [style,setStyle]=useState<BotStyle>('Balanced')
+ const [overrides,setOverrides]=useState<BotOverrides>({})
  const [manual,setManual]=useState(false)
  const [history,setHistory]=useState<BotMove[]>([])
- function continueBots(next:ManualHand,prior:BotMove[]){const result=manual?{hand:next,moves:[]}:runBots(next,style);setHand(result.hand);setHistory([...prior,...result.moves])}
+ function continueBots(next:ManualHand,prior:BotMove[]){const result=manual?{hand:next,moves:[]}:runBots(next,style,Math.random,100,overrides);setHand(result.hand);setHistory([...prior,...result.moves])}
  const start=()=>{try{continueBots(beginHand(scenario),[]);setError('')}catch(e){setError(String(e))}}
  const act=(action:Action,n=0)=>{try{if(hand&&hand.betting.actorId!==null){const id=hand.betting.actorId;const move={id,action,amount:action==='call'?(actorLegal(hand.betting)?.call??0):n,street:hand.betting.street,potBefore:pot(hand.betting)};continueBots(actHand(hand,id,action,n),[...history,move])}setError('')}catch(e){setError(String(e))}}
  const state=hand?.betting
@@ -20,11 +22,12 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  const odds=state&&legal?callOdds(state):null
  const lastOpponent=history.filter(m=>m.id!==hand?.scenario.heroId).at(-1)
  return <details className="analysis-section"><summary>Play a practice hand</summary><p>Independent simulated hand using current seat, blind and stack settings. Play against simple randomized bots, or switch to visible-card manual practice. Bots use legal sizes, their own hand and public board heuristics; they never inspect other private cards. New hands reset starting stacks and ignore sandbox cards and ranges.</p><div className="control-row"><label><input type="checkbox" checked={manual} onChange={e=>{setManual(e.target.checked);setHand(null);setHistory([])}}/> Manual mode</label><label>Bot style <select disabled={!!hand&&!hand.result} value={style} onChange={e=>setStyle(e.target.value as BotStyle)}>{botStyles.map(s=><option key={s}>{s}</option>)}</select></label><button type="button" onClick={start}>Deal new hand</button></div>
+ {!manual&&<OpponentSetup scenario={scenario} style={style} overrides={overrides} onChange={setOverrides} disabled={!!hand&&!hand.result}/>}
  {hand&&state&&<><h3>{state.street} · Pot {pot(state)}</h3><p>Board: {hand.scenario.board.filter(Boolean).join(' ')||'Preflop'}</p>{state.players.map(p=><p key={p.id}><strong>{seatName(hand.scenario,p.id)}{actor===p.id&&!hand.result?' · To act':''}</strong> · {manual||p.id===hand.scenario.heroId||hand.result&&!p.folded?hand.scenario.seats.find(s=>s.id===p.id)?.cards.join(' '):'🂠 🂠 🂠 🂠'} · {p.folded?'Folded':p.remaining+' chips'} · contributed {p.total}</p>)}
  {!manual&&!hand.result&&actor!==hand.scenario.heroId&&<button type="button" onClick={()=>continueBots(hand,history)}>Continue opponents</button>}
  {odds&&<p>Call {odds.call} into {odds.pot}: {(odds.threshold*100).toFixed(1)}% immediate break-even equity assuming the whole pot is eligible and no further betting. Side pots and future action can change this.</p>}
  {lastOpponent&&!hand.result&&<p><strong>Think about {seatName(hand.scenario,lastOpponent.id)}’s {lastOpponent.action}:</strong> {opponentPrompt(lastOpponent)} These are possibilities, not inferred probabilities.</p>}
- {legal&&!manual&&actor===hand.scenario.heroId&&<DecisionCoach hand={hand} style={style} history={history}/>}
+ {legal&&!manual&&actor===hand.scenario.heroId&&<DecisionCoach hand={hand} style={style} history={history} overrides={overrides}/>}
  {legal&&<div className="control-row"><button type="button" onClick={()=>act('fold')}>Fold</button><button type="button" onClick={()=>act(legal.check?'check':'call')}>{legal.check?'Check':'Call '+legal.call}</button>{legal.min!==null&&legal.max!==null&&<><label>Additional chips ({legal.min}–{legal.max}) <input type="number" min={legal.min} max={legal.max} value={amount} onChange={e=>setAmount(Number(e.target.value))}/></label><button type="button" disabled={!Number.isSafeInteger(amount)||amount<legal.min||amount>legal.max} onClick={()=>act(legal.aggressive,amount)}>{legal.aggressive}</button><button type="button" onClick={()=>act(legal.aggressive,legal.max!)}>Pot / max</button></>}</div>}
  <details><summary>Action history ({history.length})</summary>{history.map((m,i)=><p key={i}>{m.street} · {seatName(hand.scenario,m.id)} · {m.action} {m.amount||''}</p>)}</details>
  {hand.result&&<section><h3>Hand complete</h3>{hand.result.awards.map((p,i)=><p key={i}>{i===0?'Main pot':'Side pot '+i}: {p.amount} → {p.winners.map(id=>seatName(hand.scenario,id)).join(', ')}</p>)}{hand.result.players.map(p=><p key={p.id}>{seatName(hand.scenario,p.id)}: payout {p.payout}, final stack {p.stack}</p>)}</section>}</>}

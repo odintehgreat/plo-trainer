@@ -5,16 +5,19 @@ import type {CardCode} from './cards.ts'
 import {actHand,type ManualHand} from './manualHand.ts'
 export const botStyles=['Passive','Balanced','Aggressive','Tight-passive','Loose-passive','Tight-aggressive','Loose-aggressive'] as const
 export type BotStyle=typeof botStyles[number]
+export interface BotProfile {aggression:number;fold:number}
+export type BotOverrides=Record<number,BotProfile>
+export function profileFor(style:BotStyle,overrides:BotOverrides,id:number):BotProfile{return overrides[id]??botProfiles[style]}
 export interface BotMove {id:number;action:Action;amount:number;street:string;potBefore?:number}
 export function actorLegal(state:BettingState){
  if(state.actorId===null)return null
  const live=state.players.filter(p=>!p.folded)
  return legalActions(live.filter(p=>p.remaining>0).length===1?{...state,currentBet:Math.max(...live.map(p=>p.street))}:state,state.actorId)
 }
-export function botMove(state:BettingState,style:BotStyle,random=Math.random,strength=0.5):BotMove{
+export function botMove(state:BettingState,style:BotStyle,random=Math.random,strength=0.5,override?:BotProfile):BotMove{
  const legal=actorLegal(state)
  if(!legal||state.actorId===null)throw Error('No active bot')
- const profile=botProfiles[style]
+ const profile=override??botProfiles[style]
  const aggression=Math.min(0.85,profile.aggression*(0.35+1.3*strength))
  const r=random()
  let action:Action,amount=0
@@ -26,11 +29,11 @@ export function botMove(state:BettingState,style:BotStyle,random=Math.random,str
  else {action='call';amount=legal.call}
  return {id:state.actorId,action,amount,street:state.street,potBefore:pot(state)}
 }
-export function runBots(hand:ManualHand,style:BotStyle,random=Math.random,limit=100){
+export function runBots(hand:ManualHand,style:BotStyle,random=Math.random,limit=100,overrides:BotOverrides={}){
  const moves:BotMove[]=[]
  let current=hand
  while(!current.result&&current.betting.actorId!==null&&current.betting.actorId!==current.scenario.heroId&&moves.length<limit){
- const move=botMove(current.betting,style,random,ownStrength(current,current.betting.actorId))
+ const move=botMove(current.betting,style,random,ownStrength(current,current.betting.actorId),overrides[current.betting.actorId])
  current=actHand(current,move.id,move.action,move.amount,random)
  moves.push(move)
  }
