@@ -77,3 +77,8 @@ Outer response and range models use four uniform candidate deals per conditioned
 ## Benchmark harness and targeted drills
 
 Added a reproducible posterior benchmark CLI comparing uniform and likelihood-selected batches at equal raw-deal counts, reporting runtime, ESS and EV variation across seeds and 2/6/10 seats. No measured results yet. Learning journal retains original checkpoints for newly recorded separated decisions and offers up to five highest-gap review drills; older records lack checkpoints. Review uses existing counterfactual tools, with decision-time remaining stack as comparison baseline rather than actual final outcome. Fixed sensitivity fold option TypeScript error (prior CI 103/103 tests and lint passed, build failed).
+
+
+## Automated benchmark and fresh drills
+
+CI now executes the equal-raw-deal posterior benchmark after build, exposing measurements in Actions logs. No default batch change before measured evidence. Targeted drills can generate fresh legal decisions at the original street using original table configuration and opponent profiles, with check/call hero traversal and bounded retries. Think-first hides coaching until a prediction is committed. Matching street is not yet matching exact strategic weakness, and fresh drills do not grade or persist attempts. Previous CI run 52373862802 passed.

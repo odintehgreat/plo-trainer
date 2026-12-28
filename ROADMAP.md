@@ -301,3 +301,8 @@ M17.8/M14.7: likelihood-selected batch proposals delivered; next benchmark again
 ## Benchmark harness and targeted drills
 
 M17.8/M14.7: benchmark harness delivered; execute and analyze equal-budget comparisons before selecting default batch size. M11.9/M12.5: checkpoint-based targeted review delivered; next add blind retry and analogous generated situations.
+
+
+## Automated benchmark and fresh drills
+
+M17.8/M14.7: automated benchmark execution added; review measured logs and tune defaults only after evidence. M11.9/M12.5: fresh street-matched drills delivered; next match decision context and record attempts.
