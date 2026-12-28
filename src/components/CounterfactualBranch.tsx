@@ -1,8 +1,9 @@
+import {PracticeTable} from './PracticeTable'
 import {useState} from 'react'
 import {DecisionCoach} from './DecisionCoach'
 import {advanceBranch,continueBranch,startBranch,type Checkpoint} from '../engine/counterfactual'
 import {actorLegal} from '../engine/bots'
-import {pot,type Action} from '../engine/betting'
+import {type Action} from '../engine/betting'
 import {seatName} from '../engine/scenario'
 export function CounterfactualBranch({checkpoint,originalStack}:{checkpoint:Checkpoint;originalStack:number}){
  const [branch,setBranch]=useState(()=>startBranch(checkpoint))
@@ -19,8 +20,7 @@ export function CounterfactualBranch({checkpoint,originalStack}:{checkpoint:Chec
  return <section className="analysis-section" aria-label="Alternative practice hand">
  <h3>Alternative hand</h3><p>Retrospective replay: same starting private cards and earlier actions, fresh future cards and bot decisions. One outcome is not an EV comparison.</p>
  <button type="button" onClick={()=>{setBranch(startBranch(checkpoint));setAmount(actorLegal(checkpoint.hand.betting)?.min??0);setError('')}}>Reset alternative</button>
- <h4>{hand.betting.street} · Pot {pot(hand.betting)}</h4><p>Board: {hand.scenario.board.filter(Boolean).join(' ')||'Preflop'}</p>
- {hand.betting.players.map(p=><p key={p.id}>{seatName(hand.scenario,p.id)} · {p.id===hero||hand.result&&hand.betting.players.filter(q=>!q.folded).length>1&&!p.folded?hand.scenario.seats.find(s=>s.id===p.id)?.cards.join(' '):'🂠 🂠 🂠 🂠'} · {p.folded?'Folded':p.remaining+' chips'} · contributed {p.total}</p>)}
+ <PracticeTable hand={hand} history={history} manual={false}/>
  {legal&&<><DecisionCoach hand={hand} history={history} style={checkpoint.style} overrides={checkpoint.overrides}/>
  <div className="control-row"><button type="button" disabled={same('fold')} onClick={()=>act('fold')}>Fold</button>
  <button type="button" disabled={same(legal.check?'check':'call',legal.check?0:legal.call)} onClick={()=>act(legal.check?'check':'call')}>{legal.check?'Check':'Call '+legal.call}</button>

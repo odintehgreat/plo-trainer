@@ -1110,3 +1110,16 @@ p {
 .topbar nav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 @media(max-width:900px){.practice-layout{grid-template-columns:1fr}}
 @media(max-width:480px){.topbar nav{gap:4px}.topbar nav button{font-size:12px;padding:6px}.practice-workspace{width:96%}}
+
+.practice-winning-card{outline:3px solid #f3c65b;outline-offset:2px;box-shadow:0 0 10px #f3c65b77}
+.practice-winner{border-color:#f3c65b;background:#31452b}
+.practice-focus{box-shadow:0 0 0 2px #80bde9}
+.practice-winner-select{background:#e7c575;color:#20291c;border:0;border-radius:5px;padding:6px;cursor:pointer}
+.practice-winner-select[aria-pressed=true]{outline:2px solid white}
+.practice-awards{font-size:12px;color:#f4e1ac}
+.practice-action-flash{color:#fff;background:#47643d;border-radius:12px;padding:4px 9px;animation:practice-pop .25s ease-out}
+.practice-pot-pulse{display:inline-block;animation:practice-pop .3s ease-out}
+.practice-table .community-cards .practice-card:not(.card-empty){animation:practice-deal .3s ease-out}
+@keyframes practice-pop{from{transform:scale(.85);opacity:.6}to{transform:scale(1);opacity:1}}
+@keyframes practice-deal{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.practice-action-flash,.practice-pot-pulse,.practice-table .community-cards .practice-card{animation:none!important}}

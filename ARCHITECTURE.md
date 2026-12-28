@@ -139,3 +139,8 @@ Live PracticeTable renders the actual ManualHand state with read-only card faces
 ## Paced practice workspace (M16.3–M16.4)
 
 Practice is now the default full-width workspace, with a separate Equity sandbox tab. The live table and action controls sit beside the decision coach on wide screens and stack on smaller screens. Practice state stays mounted across tab switches. Bot playback uses one legal action per timer tick (slow/normal/fast), pause and manual step, or instant batches. Timers clean up on state changes; seeded randomness is consumed only when executing a move. Public action announcements and updated pot/contributions show each step. All-in runouts still advance atomically and chip travel is not animated. Sandbox analysis hooks remain mounted in the background.
+
+
+## Graphical showdown and review (M16.5)
+
+PracticeTable now displays settlement awards, final stacks, winning categories and selectable winning combinations (exactly two hole and three board cards). Multiple pot winners can be selected individually. Uncontested wins do not expose opponent cards or evaluate a winning combination. HandReview and CounterfactualBranch reuse the graphical table, with previous/next hero checkpoint navigation. Latest actions and pot changes pulse, newly dealt board cards animate, and the discussed opponent is outlined during hero decisions. Reduced-motion preferences disable these animations. Chip travel, separate all-in runout frames and detailed coach-driven card highlights remain pending.
