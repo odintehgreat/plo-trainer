@@ -55,8 +55,8 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [ ] M4.6 — Opening/calling/raising ranges.
 - [x] M4.7 — Hand vs range (weighted Monte Carlo, fixed and dead cards).
 - [x] M4.8 — Range vs range (independent weighted proposals conditioned on disjoint cards).
-- [ ] M4.9 — Multiway card removal (joint rejection sampler supports multiple seats; efficiency and multiway validation remain).
-- [ ] M4.10 — Visualization.
+- [x] M4.9 — Multiway card removal (joint rejection, uniform-range fast path, restrictive-first proposals, ten-seat and incompatible-range fixtures; very low acceptance remains a limitation).
+- [x] M4.10 — Visualization (interactive weighted rank, suit, pair and overlapping class distributions).
 - [ ] M4.11 — Import/export (scenario JSON now preserves seat ranges; standalone range files remain).
 
 ## M5 — Betting mechanics

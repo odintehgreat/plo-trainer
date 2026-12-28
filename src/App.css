@@ -1071,3 +1071,6 @@ p {
 
 .range-rule { display:flex; align-items:center; justify-content:space-between; max-width:300px; gap:12px; margin:5px 0; }
 .range-rule input { width:80px; }
+
+.range-composition-row { display:grid; grid-template-columns:minmax(90px,1fr) minmax(70px,2fr) 60px; align-items:center; gap:8px; margin:5px 0; font-size:12px; }
+.range-composition-row progress { width:100%; }

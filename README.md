@@ -27,3 +27,5 @@ The range builder lets each seat have independent class weights, conditional com
 Use Node 24. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, and `npm run build`. GitHub Actions runs regression checks on pushes and pull requests; Cloudflare Pages hosts production.
 
 See [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [CHANGELOG.md](CHANGELOG.md).
+
+Range builder composition charts show weighted rank presence, suitedness, pair structure and overlapping hand classes. Multiway equity supports up to ten seats, with explicit errors for incompatible ranges.

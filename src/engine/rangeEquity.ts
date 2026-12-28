@@ -7,22 +7,26 @@ import type { CardCode } from './cards.ts'
  */
 export function createWeightedCompletionSampler(input:EquityInput,random:()=>number){
  const fixed=[...input.players.flat(),...input.board,...(input.deadCards??[])]
+ const cache=new Map<string,ReturnType<typeof enumerateRange>>()
  const samplers=input.players.map((hand,i)=>{
    const rules=input.ranges?.[i]
    if(rules==null)return null
+   // A positive constant weight over every hand is equivalent to uniform completion.
+   if(rules.some(r=>r.handClass==='Any hand'&&r.weight>0)&&rules.every(r=>r.handClass==='Any hand'||r.weight===0))return null
    const blocked=fixed.filter(c=>!hand.includes(c))
-   const hands=enumerateRange(rules,blocked,hand)
+   const key=JSON.stringify([rules,blocked,hand])
+   const hands=cache.get(key)??enumerateRange(rules,blocked,hand)
+   cache.set(key,hands)
    if(!hands.length)throw Error('Player '+(i+1)+' has no legal combinations in their range.')
-   return createRangeSampler(hands,random)
+   return {index:i,count:hands.length,sample:createRangeSampler(hands,random)}
  })
+ const ordered=samplers.filter(s=>s!==null).sort((a,b)=>a.count-b.count)
  return ():EquityInput=>{
    for(let attempt=0;attempt<10000;attempt++){
      const used=new Set(fixed)
      const players:CardCode[][]=input.players.map(h=>[...h])
      let collision=false
-     for(let i=0;i<players.length;i++){
-       const sample=samplers[i]
-       if(!sample)continue
+     for(const {index:i,sample} of ordered){
        const hand=sample()
        for(const card of hand){
          if(input.players[i].includes(card))continue

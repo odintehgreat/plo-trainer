@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M4.9/M4.10 multiway ranges and visualization
+
+- Added uniform-range fast path, shared candidate enumeration and restrictive-first collision checks, with ten-seat and incompatible-range regression fixtures.
+- Added interactive weighted composition charts. Charts are seat-local, not joint conditional distributions. Previous CI passed; new CI pending.
+
 ## 2026-12-28 — M4.7/M4.8 range equity
 
 - Connected seat ranges to the equity worker and cache key, using collision-conditioned weighted Monte Carlo and uniform completion of unconstrained cards.
