@@ -4,8 +4,8 @@ import type { CardCode } from './cards.ts'
 import { fiveCardRank } from './madeHand.ts'
 import { analyzePreflop } from './preflop.ts'
 
-export interface BotProfile {aggression:number;fold:number;targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
-export interface ActionContext {check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number}}
+export interface BotProfile {aggression:number;fold:number;weights?:{preAgg:number;preFold:number;threeBet:number;flopAgg:number;flopFold:number};targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
+export interface ActionContext {check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number;facingRaise?:boolean};sizing?:{min:number;max:number;amount?:number}}
 export interface ActionObservation {action:Action;board:CardCode[];context:ActionContext;profile:BotProfile}
 export interface ActionInference {live:ActionObservation[][];folded:ActionObservation[][]}
 
@@ -16,7 +16,7 @@ export function strategicContext(state:BettingState,id:number){
  const n=state.players.length,button=state.players.findIndex(q=>q.id===state.dealerId)
  const offset=(state.players.findIndex(q=>q.id===id)-button+n)%n
  const order=state.street==='Preflop'?(offset+(n===2?0:n-3)+n)%n:(offset+n-1)%n
- return {street:state.street,position:order/Math.max(1,n-1),opponents:live.length,spr:Math.min(p.remaining,Math.max(0,...live.map(q=>q.remaining)))/Math.max(1,pot(state))}
+ return {facingRaise:state.currentBet>state.bigBlind,street:state.street,position:order/Math.max(1,n-1),opponents:live.length,spr:Math.min(p.remaining,Math.max(0,...live.map(q=>q.remaining)))/Math.max(1,pot(state))}
 }
 /** Shared thresholds: the bot uses one random draw, aggression takes precedence over folding. */
 export function actionThresholds(context:ActionContext,profile:BotProfile,strength:number){
@@ -25,8 +25,11 @@ export function actionThresholds(context:ActionContext,profile:BotProfile,streng
  const late=s.position-.5, crowd=Math.max(0,s.opponents-1)
  const river=s.street==='River',pre=s.street==='Preflop'
  const commitment=context.call/Math.max(1,context.pot*(s.spr+1))
- const aggression=context.canAggress?Math.max(0,Math.min(.85,profile.aggression*(.12+1.65*strength+.35*late-.07*crowd+(river&&strength<.35?-.12:0)))):0
- const foldCut=context.check?1:1-Math.max(.01,Math.min(.95,profile.fold+.9*price+.2*commitment+.035*crowd-.65*strength-.12*late+(pre?.05:0)))
+ const weights=profile.weights
+ const ag=weights?(pre?(s.facingRaise?weights.threeBet:weights.preAgg):s.street==='Flop'?weights.flopAgg:profile.aggression):profile.aggression
+ const fo=weights?(pre?weights.preFold:s.street==='Flop'?weights.flopFold:profile.fold):profile.fold
+ const aggression=context.canAggress?Math.max(0,Math.min(.85,ag*(.12+1.65*strength+.35*late-.07*crowd+(river&&strength<.35?-.12:0)))):0
+ const foldCut=context.check?1:1-Math.max(.01,Math.min(.95,fo+.9*price+.2*commitment+.035*crowd-.65*strength-.12*late+(pre?.05:0)))
  return {aggression,foldCut}
  }
  const aggression=context.canAggress?Math.min(0.85,profile.aggression*(0.35+1.3*strength)):0
@@ -36,7 +39,7 @@ export function actionThresholds(context:ActionContext,profile:BotProfile,streng
 export function actionLikelihood(observation:ActionObservation,strength:number){
  const {context,profile,action}=observation
  const {aggression,foldCut}=actionThresholds(context,profile,strength)
- if(action===context.aggressive)return aggression
+ if(action===context.aggressive)return aggression*(context.sizing?.amount!==undefined?sizingProbability(context.sizing.min,context.sizing.max,context.sizing.amount,strength,profile):1)
  if(action==='check')return context.check?1-aggression:0
  if(action==='fold')return context.check?0:1-Math.max(aggression,foldCut)
  if(action==='call')return context.check?0:Math.max(0,foldCut-aggression)
@@ -96,4 +99,21 @@ export function createStrengthEvaluator(){
   }
   return Math.max(0.05,Math.min(0.98,draw+0.15+category*0.105-(paired&&category<6?0.12:0)-(flushPossible&&category<5?0.12:0)))
  }
+}
+
+/** Mixture of uniform exploration and three legal size buckets. */
+export function sizingChoices(min:number,max:number,strength:number,profile:BotProfile){
+ const sizes=[min,Math.round((min+max)/2),max]
+ const large=Math.max(.1,Math.min(.8,.15+.5*strength+.2*profile.aggression))
+ return {sizes,weights:[.7-large*.6,.3-large*.4,large]}
+}
+export function sizingProbability(min:number,max:number,amount:number,strength:number,profile:BotProfile){
+ if(amount<min||amount>max)return 0
+ const {sizes,weights}=sizingChoices(min,max,strength,profile)
+ return .25/(max-min+1)+.75*sizes.reduce((n,s,i)=>n+(s===amount?weights[i]:0),0)
+}
+export function sampleSizing(min:number,max:number,strength:number,profile:BotProfile,random:()=>number){
+ if(random()<.25)return min+Math.floor(random()*(max-min+1))
+ const {sizes,weights}=sizingChoices(min,max,strength,profile),u=random()
+ return u<weights[0]?sizes[0]:u<weights[0]+weights[1]?sizes[1]:sizes[2]
 }

@@ -1,5 +1,5 @@
 import {legalActions,pot,type Action,type BettingState} from './betting.ts'
-import {actionThresholds,createStrengthEvaluator,strategicContext,type ActionObservation,type BotProfile} from './actionPolicy.ts'
+import {actionThresholds,sampleSizing,createStrengthEvaluator,strategicContext,type ActionObservation,type BotProfile} from './actionPolicy.ts'
 export type {BotProfile} from './actionPolicy.ts'
 import type {CardCode} from './cards.ts'
 import {actHand,type ManualHand} from './manualHand.ts'
@@ -23,11 +23,11 @@ export function botMove(state:BettingState,style:BotStyle,random=Math.random,str
  let action:Action,amount=0
  if(legal.min!==null&&legal.max!==null&&r<aggression){
  action=legal.aggressive
- amount=legal.min+Math.floor(random()*(legal.max-legal.min+1))
+ amount=sampleSizing(legal.min,legal.max,strength,profile,random)
  }else if(legal.check)action='check'
  else if(r>foldCut)action='fold'
  else {action='call';amount=legal.call}
- return {id:state.actorId,action,amount,street:state.street,potBefore:pot(state),observation:{action,board:[],context,profile:{...profile}}}
+ return {id:state.actorId,action,amount,street:state.street,potBefore:pot(state),observation:{action,board:[],context:{...context,...(action===legal.aggressive&&legal.min!==null&&legal.max!==null?{sizing:{min:legal.min,max:legal.max,amount}}:{})},profile:{...profile}}}
 }
 export function runBots(hand:ManualHand,style:BotStyle,random=Math.random,limit=100,overrides:BotOverrides={}){
  const moves:BotMove[]=[]

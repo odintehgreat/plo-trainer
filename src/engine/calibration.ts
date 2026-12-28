@@ -20,13 +20,27 @@ export function simulateProfile(config:Scenario,id:number,profile:BotProfile,sty
  }
  return hudStats(hands)[id]??{}
 }
-export function fitProfile(config:Scenario,id:number,profile:BotProfile,style:BotStyle,count=250,seed=42){
+export const targetMetrics=[['VPIP','vpip'],['PFR','pfr'],['3-bet','threeBet'],['Flop c-bet','flopCbet'],['Flop fold to c-bet','foldFlopCbet']] as const
+export function fitProfile(config:Scenario,id:number,profile:BotProfile,style:BotStyle,count=250,seed=42,onProgress?:(fraction:number)=>void){
  const targets=profile.targets??{vpip:35,pfr:20,threeBet:8,flopCbet:55,foldFlopCbet:45}
- const score=(row:ReturnType<typeof simulateProfile>)=>['VPIP','PFR'].reduce((sum,key)=>{const c=row[key];return sum+(100*(c?.hits??0)/Math.max(1,c?.opportunities??0)-targets[key==='VPIP'?'vpip':'pfr'])**2},0)
- let best=profile,bestScore=Infinity
- for(const aggression of [.05,.15,.3,.5,.75])for(const fold of [.15,.35,.55,.75,.95]){
- const candidate={...profile,targets,aggression,fold},loss=score(simulateProfile(config,id,candidate,style,count,seed))
+ const score=(row:ReturnType<typeof simulateProfile>)=>targetMetrics.reduce((sum,[key,target])=>{const c=row[key];return sum+(c?.opportunities? (100*c.hits/c.opportunities-targets[target])**2+400/Math.max(1,c.opportunities):10000)},0)
+ let best={...profile,targets,weights:profile.weights??{preAgg:profile.aggression,preFold:profile.fold,threeBet:profile.aggression,flopAgg:profile.aggression,flopFold:profile.fold}}
+ let bestScore=score(simulateProfile(config,id,best,style,count,seed)),done=1
+ for(const step of [.3,.12])for(const key of ['preAgg','preFold','threeBet','flopAgg','flopFold'] as const){
+ const base=best
+ for(const direction of [-1,1]){
+ const candidate={...base,weights:{...base.weights,[key]:Math.max(0,Math.min(1,base.weights[key]+step*direction))}}
+ const loss=score(simulateProfile(config,id,candidate,style,count,seed))
  if(loss<bestScore){best=candidate;bestScore=loss}
+ onProgress?.(++done/22)
  }
- return {profile:best,trainingError:Math.sqrt(bestScore/2),holdout:simulateProfile(config,id,best,style,count*2,seed^0x9e3779b9)}
+ }
+ const holdout=simulateProfile(config,id,best,style,count*2,seed^0x9e3779b9)
+ onProgress?.(1)
+ return {profile:best,trainingError:Math.sqrt(bestScore/5),holdout}
+}
+export function wilson(hits:number,n:number){
+ if(!n)return [0,1]
+ const p=hits/n,z=1.96,d=1+z*z/n,c=(p+z*z/(2*n))/d,r=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d
+ return [Math.max(0,c-r),Math.min(1,c+r)]
 }
