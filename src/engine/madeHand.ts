@@ -1,19 +1,21 @@
 import type { CardCode } from './cards.ts'
 export const categories = ['High card','One pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'] as const
 export function fiveCardRank(cards: CardCode[]): number[] {
-  const ranks = cards.map(card => '23456789TJQKA'.indexOf(card[0]) + 2).sort((a,b) => b-a)
-  const groups = [...new Set(ranks)].map(rank => ({ rank, count: ranks.filter(r => r === rank).length })).sort((a,b) => b.count-a.count || b.rank-a.rank)
-  const flush = cards.every(card => card[1] === cards[0][1])
-  const straight = groups.length === 5 ? (ranks[0]-ranks[4] === 4 ? ranks[0] : ranks.join(',') === '14,5,4,3,2' ? 5 : 0) : 0
-  if (flush && straight) return [8,straight]
-  if (groups[0].count === 4) return [7,...groups.map(g=>g.rank)]
-  if (groups[0].count === 3 && groups[1].count === 2) return [6,...groups.map(g=>g.rank)]
-  if (flush) return [5,...ranks]
-  if (straight) return [4,straight]
-  if (groups[0].count === 3) return [3,...groups.map(g=>g.rank)]
-  if (groups[0].count === 2 && groups[1].count === 2) return [2,...groups.map(g=>g.rank)]
-  if (groups[0].count === 2) return [1,...groups.map(g=>g.rank)]
-  return [0,...ranks]
+ const counts=new Uint8Array(15)
+ let flush=true,distinct=0
+ for(const card of cards){const rank='23456789TJQKA'.indexOf(card[0])+2;if(!counts[rank]++)distinct++;if(card[1]!==cards[0][1])flush=false}
+ const ranks:number[]=[],singles:number[]=[],pairs:number[]=[],trips:number[]=[],quads:number[]=[]
+ for(let rank=14;rank>=2;rank--){const n=counts[rank];for(let i=0;i<n;i++)ranks.push(rank);if(n===1)singles.push(rank);else if(n===2)pairs.push(rank);else if(n===3)trips.push(rank);else if(n===4)quads.push(rank)}
+ const straight=distinct===5?(ranks[0]-ranks[4]===4?ranks[0]:counts[14]&&counts[5]&&counts[4]&&counts[3]&&counts[2]?5:0):0
+ if(flush&&straight)return [8,straight]
+ if(quads.length)return [7,...quads,...singles]
+ if(trips.length&&pairs.length)return [6,...trips,...pairs]
+ if(flush)return [5,...ranks]
+ if(straight)return [4,straight]
+ if(trips.length)return [3,...trips,...singles]
+ if(pairs.length===2)return [2,...pairs,...singles]
+ if(pairs.length)return [1,...pairs,...singles]
+ return [0,...ranks]
 }
 export function compareRanks(a: number[], b: number[]): number {
   for (let i=0;i<Math.max(a.length,b.length);i++) { const diff=(a[i]??0)-(b[i]??0); if(diff) return diff }

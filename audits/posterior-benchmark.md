@@ -31,3 +31,8 @@ Timed benchmark run 52374955986 passed. At 10 configured/6 live seats, future ro
 ## Continuation efficiency and synchronized settlement
 
 Continuation equity skips remaining showdown rank evaluations once hero is beaten, while preserving all action likelihood weights and random draws. Response EV reuses baseline settlement when no future rollout changes state. Showdown presentation now waits for opponent reveals before highlighting winning combinations and displaying award summary, and delays final stacks/next-hand controls until staggered chip awards finish. Pure timeline test covers side pots and instant mode. Previous regression run 52375288500 passed; browser run 52375288351 failed on speed selector, corrected in prior commit; current browser and benchmark runs pending. Timeline unit tests are not browser animation verification.
+
+
+## Evaluator optimization and browser audit
+
+Replaced five-card sorting/group filtering with rank histogram evaluation, preserving category and kicker order; added 20,000 seeded legal-hand parity comparisons against previous implementation. Actual speedup not measured yet. Browser audit: run 52375570546 failed in both engines waiting for Fold; tests now accept already-settled hands (opponents can fold first), seed initial deal, avoid unnecessary fourth deal, and wait for final settlement label before screenshot. Settlement display tracks result identity to avoid stale paid state when review changes hands, and instant review shows final stacks immediately. Previous regression run 52375288500 passed; newer runs pending at inspection. No claim of successful browser validation.

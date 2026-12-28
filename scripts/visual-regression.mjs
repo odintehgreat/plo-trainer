@@ -10,6 +10,7 @@ try{
  await page.goto('http://localhost:4173')
  await page.getByText('Settings',{exact:true}).first().click()
  await page.getByLabel('Continuous session').check()
+ await page.getByLabel('Practice seed').fill('17')
  await page.getByRole('button',{name:'Deal hand',exact:true}).click()
  await page.locator('.playback-controls select').selectOption('0')
  const table=page.locator('.practice-main .practice-table')
@@ -19,8 +20,11 @@ try{
  assert.ok(hero&&board&&hero.y+hero.height/2>board.y+board.height/2,'Hero must remain below board: '+width+' hand '+hand)
  assert.ok(hero.y>=board.y+board.height-2,'Hero and board overlap: '+width+' hand '+hand)
  await table.screenshot({path:'visual-results/'+width+'-hand-'+hand+'.png'})
- await page.getByRole('group',{name:'Legal poker actions'}).getByRole('button',{name:/^Fold/}).click({timeout:30000})
- await page.getByRole('button',{name:'Deal next hand',exact:true}).click({timeout:30000})
+ const fold=page.locator('.practice-actions button').first(),next=page.getByRole('button',{name:'Deal next hand',exact:true})
+ await fold.or(next).first().waitFor({timeout:30000})
+ if(await fold.isVisible())await fold.click()
+ await next.waitFor({timeout:30000})
+ if(hand<3)await next.click({timeout:30000})
  }
  await page.close()
  const showdown=await browser.newPage({viewport:{width,height:1000},reducedMotion:'no-preference'})
@@ -38,6 +42,7 @@ try{
  await action.click()
  }
  await live.locator('.practice-awards').waitFor({timeout:30000})
+ await live.locator('.board-label').filter({hasText:'HAND COMPLETE'}).waitFor({timeout:30000})
  await live.screenshot({path:'visual-results/'+width+'-settlement.png'})
  await showdown.close()
  }

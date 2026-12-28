@@ -50,11 +50,12 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  const staged=!!result&&animate&&!manual&&order.length>0
  const ready=!staged||order.every(id=>shown.includes(id))
  const combination=ready&&winner!=null?winningCombination(hand,winner):null
- const [paid,setPaid]=useState(false)
+ const [paidResult,setPaidResult]=useState<ManualHand['result']>(undefined)
+ const paid=!!result&&(!animate||paidResult===result)
  useEffect(()=>{
  if(!result||!ready)return
  const timing=showdownTimeline(0,result.awards.length,animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
- const timer=window.setTimeout(()=>{setPaid(true);callback.current?.()},timing.completeMs)
+ const timer=window.setTimeout(()=>{setPaidResult(result);callback.current?.()},timing.completeMs)
  return ()=>window.clearTimeout(timer)
  },[result,ready,animate])
  useEffect(()=>{
@@ -101,7 +102,7 @@ export function PracticeTable({hand,history,manual,focusId,animate=false,onRevea
  <div className="practice-seat-title"><strong>{seatName(scenario,p.id)}</strong> <span>{position(scenario,p.id)}</span>{p.id===scenario.dealerId&&<b className="mobile-dealer" aria-label="Dealer">D</b>}</div>
  {hud&&p.id!==hero&&<div className="practice-hud">{(['VPIP','PFR','Flop c-bet','Flop fold to c-bet'] as const).map((k,i)=>{const c=hud[p.id]?.[k],target=profileFor(style,overrides,p.id).targets?.[(['vpip','pfr','flopCbet','foldFlopCbet'] as const)[i]];return <span key={k}>{k}: {c?Math.round(100*c.hits/c.opportunities)+'% ('+c.opportunities+')':'—'}{target!==undefined?' / goal '+target+'%':''} </span>})}</div>}<div className="hole-cards">{cards.map((c,i)=><Face key={i+':'+(c??'hidden')} delay={animate?i*65:0} card={c} hidden={!c} highlight={!!c&&((winner===p.id&&!!combination?.hole.includes(c))||(p.id===hero&&(!!heroMade?.hole.includes(c)||!!draw?.hole.includes(c))))}/>)}</div>
  <div className="seat-stack"><strong>{final?.stack??p.remaining}</strong><span>{p.folded?'Folded':active?'To act':p.remaining===0&&!result?'All-in':last?last.action+' '+(last.amount||''):''}</span></div>
- {won&&<button type="button" className="practice-winner-select" aria-pressed={winner===p.id} onClick={()=>setSelectedWinner(p.id)}>{winningCombination(hand,p.id)?.category??'Wins uncontested'} · {final?.payout} chips</button>}
+ {won&&<button type="button" className="practice-winner-select" aria-pressed={winner===p.id} onClick={()=>setSelectedWinner(p.id)}>{winningCombination(hand,p.id)?.category??'Wins uncontested'} · {result?.players.find(q=>q.id===p.id)?.payout} chips</button>}
  {latest?.id===p.id&&!result&&<span key={history.length} className="practice-action-flash">{latest.action} {latest.amount||''}</span>}
  <div className="practice-contribution mobile-wager">{(final?.payout??p.street)>0&&<span className="seat-chip" aria-hidden="true"/>}{final?'Won '+final.payout:p.street>0?p.street:''}</div></div>
  }

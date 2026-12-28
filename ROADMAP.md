@@ -334,3 +334,8 @@ M17.8/M14.7: compare adaptive benchmark results and improve inner continuation c
 ## Continuation efficiency and synchronized settlement
 
 M17.8/M14.7: measure rank short-circuit and settlement reuse; next improve evaluator throughput and paired EV uncertainty. M16.3/M16.5: validate synchronized settlement in browser and add deterministic contested fixture.
+
+
+## Evaluator optimization and browser audit
+
+M17.8/M14.7: benchmark histogram evaluator and expand parity to exhaustive five-card combinations. M16.6: verify corrected browser tests, then add deterministic multiway settlement and overflow checks.
