@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
+import { StackPanel } from './components/StackPanel'
 import { RangePreview } from './components/RangePreview'
 import { PreflopPanel } from './components/PreflopPanel'
 import { RunoutMatrix } from './components/RunoutMatrix'
@@ -126,6 +127,7 @@ function App() {
           </section>
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           <EquityPanel scenario={scenario} {...equity} />
+          <StackPanel scenario={scenario} selectedId={selectedId} onChange={setScenario}/>
           {selectedHole.length===4 && <details className="analysis-section" open={boardCount===0}><summary>{seatName(scenario,selectedId)} · Starting hand structure</summary><PreflopPanel hole={selectedHole}/></details>}
           <details className="analysis-section"><summary>{seatName(scenario,selectedId)} · Range builder</summary><RangePreview key={selectedId} position={position(scenario,selectedId)} blocked={assigned.filter(card=>!selectedHole.includes(card))} fixed={selectedHole} rules={scenario.seats.find(seat=>seat.id===selectedId)?.range} onChange={range=>setScenario(current=>({...current,seats:current.seats.map(seat=>seat.id===selectedId?{...seat,range}:seat)}))}/></details>
           {analysis.pending && <p role="status">Analyzing hands and draws…</p>}

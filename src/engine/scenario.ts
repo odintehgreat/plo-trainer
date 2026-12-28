@@ -7,9 +7,11 @@ export interface Seat {
   id: number
   cards: CardSlot[]
   range?: RangeRule[]
+  stack?: number
 }
 export interface Scenario {
   seats: Seat[]
+  blinds?: {small:number;big:number}
   heroId: number
   dealerId: number
   deadCards?: CardCode[]

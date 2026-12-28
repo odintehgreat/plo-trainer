@@ -57,11 +57,11 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 - [x] M4.8 — Range vs range (independent weighted proposals conditioned on disjoint cards).
 - [x] M4.9 — Multiway card removal (joint rejection, uniform-range fast path, restrictive-first proposals, ten-seat and incompatible-range fixtures; very low acceptance remains a limitation).
 - [x] M4.10 — Visualization (interactive weighted rank, suit, pair and overlapping class distributions).
-- [ ] M4.11 — Import/export (scenario JSON now preserves seat ranges; standalone range files remain).
+- [x] M4.11 — Import/export (standalone versioned range library and scenario portability).
 
 ## M5 — Betting mechanics
 
-- [ ] M5.1 — Blinds/stacks.
+- [x] M5.1 — Blinds/stacks (configurable starting stacks, blinds and pairwise effective stacks; posting belongs to M5.2).
 - [ ] M5.2 — Contributions.
 - [ ] M5.3 — Streets.
 - [ ] M5.4 — Legal actions.

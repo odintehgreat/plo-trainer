@@ -76,3 +76,7 @@ Constant positive Any hand rules bypass enumeration and are completed uniformly 
 ## Positional and action templates
 
 `rangeTemplates.ts` maps table positions to five groups and produces fresh editable class-weight arrays for Open, Call and Raise. Templates are deliberately illustrative heuristics, not empirical action frequencies or equilibrium ranges. Applying a template replaces the selected seat's rules; saved scenarios persist the resulting weights, not a live link to the template. Position changes do not silently change applied rules. Betting-history inference remains future work.
+
+## Range library and starting stacks
+
+Standalone `plometry.ranges` version 1 JSON stores named class-rule arrays, validated on import and persisted in browser localStorage independently of scenarios. Import appends entries. Optional scenario blinds and seat starting stacks default to 1/2 and 200 chips; validated integer chips are persisted in scenario JSON. Effective stacks are pairwise minima before contributions. No automatic posting, pot accounting or equity weighting by stacks yet.

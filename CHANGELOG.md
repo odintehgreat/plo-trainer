@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M4.11 range library and M5.1 stacks
+
+- Added reusable local range library, validated standalone JSON import/export, configurable blinds and starting stacks, and pairwise effective stacks.
+- Added portability and validation fixtures. Betting contributions and pot accounting remain future work; CI pending.
+
 ## 2026-12-28 — M4.5/M4.6 positional and action ranges
 
 - Added five positional groups and three editable action templates, current-seat mapping, preview and explicit apply controls.

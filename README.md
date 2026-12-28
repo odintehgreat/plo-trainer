@@ -31,3 +31,5 @@ See [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITEC
 Range builder composition charts show weighted rank presence, suitedness, pair structure and overlapping hand classes. Multiway equity supports up to ten seats, with explicit errors for incompatible ranges.
 
 The range builder also offers editable illustrative opening, calling and raising templates by position. These are teaching assumptions, not solver charts or measured action frequencies.
+
+Save reusable named ranges independently of scenarios and import/export them as JSON. Configure starting stacks and blinds in the expandable stack panel; effective stacks are shown in chips and big blinds.
