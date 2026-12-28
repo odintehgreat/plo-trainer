@@ -39,3 +39,5 @@ The manual betting ledger posts blinds, tracks remaining chips and pot contribut
 Betting practice now exposes fold/check/call/bet/raise and pot-limit sizing bounds. Turn order and settlement are not yet enforced. The prioritized roadmap targets a playable coached prototype before advanced opponent modeling.
 
 Betting practice now enforces clockwise action order, skips all-in/folded seats, returns uncalled chips and unlocks the next street only after a round completes. Board dealing and settlement remain separate.
+
+Open **Play a practice hand (manual)** to deal a fresh hand using current table settings, control each seat, automatically deal streets and see showdown payouts. All cards are visible for now; automated opponents and coaching are next.

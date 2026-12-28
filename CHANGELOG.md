@@ -1,3 +1,8 @@
+## 2026-12-28 — M5.7 and initial M10.1 playable hand
+
+- Added main/side-pot settlement, split payouts and odd-chip allocation; added independent manual hand with synchronized streets and automatic showdown.
+- Added regression fixtures. All cards visible and all seats manually controlled; CI pending.
+
 ## 2026-12-28 — M5.6/M5.8 ordered betting
 
 - Added ordered action progression, short-all-in reopening rules, uncalled returns and round completion controls.

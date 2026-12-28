@@ -92,3 +92,7 @@ The betting engine tracks current wager, last full raise, folded status and wage
 ## Ordered betting rounds
 
 `playAction` enforces actorId and advances clockwise to seats that still need action, skipping folded/all-in seats. Preflop begins after BB; later streets after dealer. Short all-ins preserve full-raise size, cumulative increases can reopen action, and checked seats may respond to a short opening wager. Completed rounds return unmatched street contributions. `advanceRound` guards manual advancement; the board and settlement are still separate. Low-level applyAction/contribute remain available for fixtures, not ordered gameplay. Further short-blind and short-opening edge-case validation is warranted.
+
+## Manual playable hand and settlement
+
+`manualHand.ts` owns an independent hand snapshot, deals random cards from a shared deck, advances board and betting streets together, runs out all-in boards and settles on folds or river completion. `settlement.ts` builds contribution-tier pots, excludes folded players from eligibility, ranks PLO hands, splits ties with odd chips clockwise from dealer, and returns final stacks. The manual UI shows all cards and controls every seat; it resets stacks each new hand and ignores sandbox card/range selections. Bots, hidden information and persistent bankroll are not implemented. M2.7 pot-weighted equity is separate from settlement.

@@ -76,7 +76,7 @@ The numbered milestones below remain a capability inventory, not execution order
 - [x] M5.4 — Legal actions (seat-local fold/check/call/bet/raise validation; action order and round completion pending M5.8).
 - [x] M5.5 — Pot-limit bounds (additional-chip sizing, minimum full raise, stack cap and short all-in allowance; full reopening edge cases pending M5.6).
 - [x] M5.6 — All-ins/reopening (short raises, cumulative reopening, uncalled returns and all-in seat skipping; continue edge-case validation).
-- [ ] M5.7 — Side pots.
+- [x] M5.7 — Side pots (contribution tiers, eligibility, split payouts and clockwise odd chips; pot-weighted equity remains M2.7).
 - [x] M5.8 — Action order (dealer-relative turns, round completion and guarded manual advancement; board synchronization remains).
 - [ ] M5.9 — Editable history.
 - [ ] M5.10 — Rake/antes.
@@ -142,7 +142,7 @@ The numbered milestones below remain a capability inventory, not execution order
 
 Product priority: deliver a playable two-to-ten-seat training loop as soon as core legal betting is available, with simple simulated opponents and contextual coaching first; refine profiles and inference iteratively rather than waiting for all M7–M9 research.
 
-- [ ] M10.1 — Full hand play.
+- [ ] M10.1 — Full hand play (manual visible-card end-to-end hand implemented; automated opponents and hidden cards next).
 - [ ] M10.2 — Configurable bots.
 - [ ] M10.3 — Stochastic legal decisions.
 - [ ] M10.4 — Hidden cards.

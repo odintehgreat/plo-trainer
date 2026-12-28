@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
+import { ManualHandPanel } from './components/ManualHandPanel'
 import { BettingPanel } from './components/BettingPanel'
 import { StackPanel } from './components/StackPanel'
 import { RangePreview } from './components/RangePreview'
@@ -128,6 +129,7 @@ function App() {
           </section>
           <PokerTable scenario={scenario} fourColor={fourColor} target={target} selectedId={selectedId} intelligence={analysis.result?.board??null} drawCards={highlightedDraw ? [...highlightedDraw.hole,...highlightedDraw.board] : undefined} onTarget={chooseTarget} onSelectSeat={selectSeat} />
           <EquityPanel scenario={scenario} {...equity} />
+          <ManualHandPanel scenario={scenario}/>
           <StackPanel scenario={scenario} selectedId={selectedId} onChange={setScenario}/>
           <BettingPanel key={JSON.stringify([scenario.dealerId,scenario.blinds,scenario.seats.map(s=>[s.id,s.stack])])} scenario={scenario}/>
           {selectedHole.length===4 && <details className="analysis-section" open={boardCount===0}><summary>{seatName(scenario,selectedId)} · Starting hand structure</summary><PreflopPanel hole={selectedHole}/></details>}
