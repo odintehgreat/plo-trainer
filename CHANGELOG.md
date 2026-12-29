@@ -2,6 +2,13 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-29 — M18.4/M18.5 — Chronological empirical fits and case-study journal
+
+- Preserved unambiguous source timestamps; added version 2 normalized restores with exact public ledger validation, namespace-scoped pseudonyms, deduplication/conflict detection, legacy local migration and timestamp recovery on matching reimport. No original names, raw hand histories or salt in exports.
+- Added a worker-based earlier/later predictive evaluation: uniform, frozen/current preset, pooled and individual action distributions and conditional flexible sizing; log loss, Brier, top-choice accuracy, size MAE, contextual breakdowns, exact support and JSON export. Earlier-history immediate opponent-response evidence in imported review is explicit, hypothetical and separate from Coach EV. Eligible training-only profile seeds are opt-in. No changes to default private-hand-aware policies.
+- Added a case-study journal for 53 hands/192 checkpoints: record action, hypothetical style, optional confidence, review flag and whether guidance was revealed, summarize per concept, retry exact spots with contrasting styles, persist last 500 and export or clear. No outcome-based grade. Lazy-load hand-history workspace.
+- Synthetic 600-hand engineering benchmark (420 training / 180 holdout; 1,333 choice-bearing holdout decisions) showed individual fit log loss 0.642 vs 0.680 for preset references, but similar size error and lower top-choice accuracy. No authorized real sample yet. 214 local unit tests passed; previous regression 52631701670 and practice layout 52631701634 passed. New CI pending. See [empirical-fit audit](audits/2026-12-29-empirical-fit.md).
+
 ## 2026-12-29 — M18.3/M18.5 — Opponent league and source-linked case collection
 
 - Added seeded cross-play for seven styles and frozen reference presets, duplicate seat-balanced deals, clustered sampling uncertainty, paired BB/100, optional accounting-only rake, opportunity counts and position/starting-hand/result splits. Browser worker supports 2–10 seats, variable depths, mixed fields, cancellation and JSON export. Tight-passive two-seat settings improve all eight preselected held-out comparisons (mean +14.8 BB/100) but still lose against several styles; retain old multiway, passive and loose-passive presets after their trial changes underperformed. See [benchmark audit](audits/2026-12-29-opponent-league.md).

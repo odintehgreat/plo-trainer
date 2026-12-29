@@ -10,6 +10,10 @@ Collection assembled 2026-12-29 from published public forum hand-history excerpt
 - Original choices are not solver grades. Compare general strategic hypotheses, use Coach under different opponent assumptions, and separate strategy from outcome. Cases are excluded from imported-history empirical profiles and fitting.
 - For future additions, verify source URL and date; record material normalization or missing facts; validate all known cards, action order, legal call/raise sizes and featured pot with the forum cases test. Prefer permitted user-owned full hand histories for empirical calibration.
 
+## Personal journal and retries
+
+Record a legal action, the hypothetical opponent style, optional confidence and whether you want to revisit the decision. The journal records whether Coach, the actual action or the result had been revealed during this attempt, not whether the learner has ever seen the hand. Up to 500 attempts persist locally; no posting choice is treated as a correct answer. The concept summary lists attempts, unique checkpoints, marked review, low-confidence and pre-reveal decisions. The latest attempt per checkpoint determines the retry queue; self-marked cases have priority, then low confidence. Retries offer an untried contrasting style where possible and reset the visible original choice, result and Coach. No case or journal record is included in empirical training. Export or clear the journal independently of imported histories.
+
 ## Source inventory
 
 | Case | Concept | Published | Decisions | Result available |

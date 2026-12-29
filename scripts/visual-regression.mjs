@@ -6,7 +6,8 @@ import {nutValueBetSession} from '../tests/fixtures/nutValueBet.ts'
 import {riverWeakCallSession} from '../tests/fixtures/riverWeakCall.ts'
 import {premiumAcesSession} from '../tests/fixtures/premiumAces.ts'
 import {cappedCallSession} from '../tests/fixtures/cappedCall.ts'
-import {importedHistory} from '../tests/fixtures/importedHistory.ts'
+import {exportHistories,parsePokerStarsHand} from '../src/engine/handHistory.ts'
+import {importedHistory,sixSeatHistory} from '../tests/fixtures/importedHistory.ts'
 import {sessionKey} from '../src/engine/sessionArchive.ts'
 await mkdir('visual-results',{recursive:true})
 const engine=process.argv[2]==='webkit'?webkit:chromium
@@ -508,10 +509,19 @@ try{
   await historyPage.locator('.history-lab .practice-table .pot-label strong[data-chip-value="108000"]').waitFor()
   assert.equal(await historyPage.getByText(/Reported result:/).count(),0)
   await historyPage.getByRole('button',{name:'Call 108.00 BB',exact:true}).click()
+  const initialStyle=await historyPage.getByLabel('Forum case villain').inputValue()
+  await historyPage.getByLabel('Case decision confidence').selectOption('Low')
+  await historyPage.getByRole('button',{name:'Record decision',exact:true}).click()
+  await historyPage.getByRole('button',{name:'Decision recorded',exact:true}).waitFor()
   await historyPage.getByRole('button',{name:'Reveal original choice',exact:true}).click()
   await historyPage.getByText(/Original action: call 108.00 BB added/).waitFor()
   await historyPage.getByRole('button',{name:'Reveal reported result',exact:true}).click()
   await historyPage.getByText(/Reported result:/).waitFor()
+  await historyPage.getByText('My case-study journal (1)',{exact:true}).click()
+  await historyPage.getByRole('button',{name:/^Retry vs/}).click()
+  assert.notEqual(await historyPage.getByLabel('Forum case villain').inputValue(),initialStyle)
+  assert.equal(await historyPage.getByText(/Reported result:/).count(),0)
+  assert.equal(await historyPage.getByRole('button',{name:'Record decision',exact:true}).count(),0)
   await historyPage.getByLabel('Forum case decision').selectOption('0')
   await historyPage.locator('.history-lab .practice-table .board-label').filter({hasText:/preflop/i}).waitFor()
   assert.equal(await historyPage.getByText(/Reported result:/).count(),0)
@@ -524,7 +534,27 @@ try{
   await historyPage.getByRole('button',{name:/Run league/}).click()
   await historyPage.getByRole('region',{name:'Opponent league results'}).waitFor({timeout:30000})
   await historyPage.getByRole('button',{name:'Tight-passive vs Balanced',exact:true}).waitFor()
+  const normalized=JSON.stringify(exportHistories([parsePokerStarsHand(sixSeatHistory,'visual-test')]))
+  const file={name:'histories.json',mimeType:'application/json',buffer:Buffer.from(normalized)}
+  await historyPage.getByLabel('Restore normalized JSON').setInputFiles(file)
+  await historyPage.getByText(/2 validated hands/).waitFor()
+  await historyPage.getByText('1 imported · 0 duplicates · 0 rejected',{exact:true}).waitFor()
+  await historyPage.getByLabel('Restore normalized JSON').setInputFiles(file)
+  await historyPage.getByText('0 imported · 1 duplicates · 0 rejected',{exact:true}).waitFor()
+  await historyPage.getByText('Empirical player fit and chronological holdout',{exact:true}).click()
+  await historyPage.getByLabel('Empirical baseline samples').selectOption('12')
+  await historyPage.getByRole('button',{name:'Evaluate chronological holdout',exact:true}).click()
+  await historyPage.getByRole('region',{name:'Empirical holdout results'}).waitFor({timeout:30000})
+  await historyPage.getByLabel('Empirical score breakdown').selectOption('Street: Preflop')
+  await historyPage.getByText('Inspect held-out decision evidence',{exact:true}).click()
+  await historyPage.getByLabel('Empirical held-out decision').selectOption('0')
+  await historyPage.getByText(/Observed later-hand action:/).waitFor()
   await historyPage.screenshot({path:'visual-results/hand-history-lab.png',fullPage:true})
+  await historyPage.reload()
+  await historyPage.getByRole('button',{name:'Hand histories',exact:true}).click()
+  await historyPage.getByText(/^Study real forum hands \(\d+\)$/).click()
+  await historyPage.getByText('My case-study journal (1)',{exact:true}).click()
+  await historyPage.getByRole('button',{name:/^Retry vs/}).waitFor()
  }finally{await historyPage.close()}
  assert.deepEqual(failures,[],'Multiway layout failures')
 }finally{await browser.close()}
