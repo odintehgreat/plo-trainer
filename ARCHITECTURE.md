@@ -7,6 +7,10 @@
 - `PreflopDrills` builds ten curated public scenarios using `startBetting`, `playAction` and `actorLegal`. No hidden cards or simulated outcome are required; `preflopReason` explains a selected legal teaching preference. Both raise sizes can express the same strategic direction; sizes are not solver-graded. The separate workspace suspends live bot playback and Auto-Deal without writing drill actions to session history.
 - `ManualHandPanel` persists optional `autoDeal` in v1 saves and waits for `PracticeTable.onRevealComplete` even at instant speed/reduced motion/restored settlement. The two-second timer is keyed to the completed hand and canceled on toggle-off, pause, hidden workspace/tab, open current review, error, or reset/manual advancement. `nextSessionConfig` guards busts and rebuys; same-hand deal guard prevents duplicate archive entries. Closed reviews do not launch model workers. Resuming restarts a full two-second dwell.
 
+## Same-street postflop continuation (M17.7)
+
+After the first modeled opposing bet/raise, `responseEV` now plays the rest of the actual betting round to legal closure on all streets. First-response probabilities and calibration windows are unchanged. `postflopHolding` assesses current legal made-hand credibility, recognized nuts and discounted direct-draw potential from only the actor's visible board and four cards. `postflopContinuation` uses eligible call price, crowd and effective SPR to choose fold/call/reraise; recognized nuts never fold. Draw potential is not exact equity and the hero policy is not optimized. Opponents continue with their configured likelihood/sizing model, with action-time observations passed to later-street simulations. Existing optional future rollouts and side-pot settlement remain independent of the public first-response window.
+
 ## Folder structure
 
 ```text

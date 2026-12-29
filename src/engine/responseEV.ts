@@ -1,7 +1,10 @@
+import type {CardCode} from './cards.ts'
 import {potSizingPresets} from './potSizing.ts'
 import {pairedActionMoments} from './pairedActionEV.ts'
 import {responseBatch,adaptiveResponseBatch} from './samplingPolicy.ts'
 import {createPosteriorProposal} from './posteriorProposal.ts'
+import {postflopHolding,type PostflopHolding} from './postflopHolding.ts'
+import {postflopContinuation} from './postflopContinuation.ts'
 import {continuationMove,continuationEquity} from './continuationPolicy.ts'
 import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
 import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
@@ -14,7 +17,7 @@ import {riverHolding,riverCallPrice,RIVER_POLICY_VERSION,type RiverHolding} from
 import {preflopHolding,premiumPreflopContext,preflopContinuation,type PreflopHolding} from './preflopPolicy.ts'
 import {addHandEvidence,classifyHolding,emptyHandEvidence,finishHandEvidence,rescaleHandEvidence,type SampleHolding} from './responseHandEvidence.ts'
 
-/** Current-round fold-to-aggression baseline postflop; preflop rounds close with a fixed continuation,
+/** Every current round closes with a fixed legal continuation,
  * followed by optional fixed-policy future streets.
  * Inputs must be public: hero cards only, plus action-time observations. */
 export type ResponseTrial = {index:number;log:number;payoffs:number[]}
@@ -52,7 +55,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   const premiums=new Map(preflop?view.seats.map((s,j)=>[s.id,preflopHolding(deal.players[j])] as const):[])
   const draws=new Map(view.seats.map(s=>[s.id,random()]))
   const payoffs:number[]=[]
-  const holdings=new Map<number,SampleHolding|null>(),riverHoldings=new Map<number,RiverHolding|null>()
+  const holdings=new Map<number,SampleHolding|null>(),postflopHoldings=new Map<number,PostflopHolding>(),riverHoldings=new Map<number,RiverHolding|null>()
   for(const row of rows){
    const linesBySeat=new Map<number,ActionObservation[]>(view.seats.map((s,j)=>[s.id,[...(evidence.live[j]??[])]]))
    let next=playAction(state,hero,row.action,row.risk)
@@ -76,7 +79,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
     const holding=holdings.get(id)??null
     if(u<aggression){
      r.raise+=w;addHandEvidence(r.holding,holding,'raise',w);raised=true
-     if(preflop&&l.min!==null&&l.max!==null){
+     if(l.min!==null&&l.max!==null){
       const size=sampleSizing(l.min,l.max,strengths.get(id)!,profileFor(style,overrides,id),extraRandom,next.street)
       linesBySeat.get(id)?.push({action:l.aggressive,board,context:{...context,sizing:{min:l.min,max:l.max,amount:size}},profile:profileFor(style,overrides,id)})
       next=playAction(next,id,l.aggressive,size)
@@ -92,8 +95,8 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
    }
    if(raised){
     row.reraise+=w
-    if(!preflop){row.branchEV.aggression-=w*row.risk;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;payoffs.push(-row.risk);continue}
-    next=continuePreflop(next,hero,style,overrides,strengths,premiums,extraRandom,linesBySeat)
+    if(preflop)next=continuePreflop(next,hero,style,overrides,strengths,premiums,extraRandom,linesBySeat)
+    else next=continuePostflop(next,hero,style,overrides,view,deal.players,board,strengths,postflopHoldings,riverHoldings,extraRandom,linesBySeat)
    }
    if(preflop&&!raised&&row.action==='raise'&&state.players.filter(p=>!p.folded).length>2){
     const others=next.players.filter(p=>!p.folded&&p.id!==hero)
@@ -137,6 +140,25 @@ function continuePreflop(state:BettingState,hero:number,style:BotStyle,overrides
   }else{
    const move=botMove(next,style,random,strengths.get(id)!,profileFor(style,overrides,id),undefined,premiums.get(id))
    linesBySeat.get(id)?.push({...move.observation!,board:[]})
+   next=playAction(next,id,move.action,move.amount)
+  }
+ }
+ return next
+}
+
+function continuePostflop(state:BettingState,hero:number,style:BotStyle,overrides:BotOverrides,view:Scenario,holes:CardCode[][],board:CardCode[],strengths:Map<number,number>,holdings:Map<number,PostflopHolding>,rivers:Map<number,RiverHolding|null>,random:()=>number,lines:Map<number,ActionObservation[]>){
+ let next=state,steps=0
+ while(next.actorId!==null){
+  if(++steps>1000)throw Error('Postflop continuation action limit')
+  const id=next.actorId,hole=holes[view.seats.findIndex(s=>s.id===id)]
+  if(id===hero){
+   if(!holdings.has(id))holdings.set(id,postflopHolding(hole,board)!)
+   const move=postflopContinuation(next,holdings.get(id)!)
+   next=playAction(next,id,move.action,move.amount)
+  }else{
+   if(board.length===5&&!rivers.has(id))rivers.set(id,riverHolding(hole,board))
+   const move=botMove(next,style,random,strengths.get(id)!,profileFor(style,overrides,id),rivers.get(id))
+   lines.get(id)?.push({...move.observation!,board})
    next=playAction(next,id,move.action,move.amount)
   }
  }

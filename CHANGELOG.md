@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-29 — M17.7 — Complete postflop response rounds
+
+- Every postflop candidate now samples the first opposing aggression at a legal size and completes that street; Hero uses a fixed own-card made-hand, draw, eligible-price and stack policy to fold/call/reraise. The public first-response forecast still stops at first aggression, and the existing optional future-street simulation starts only after the round closes. Settlement and paired comparisons use actual final contributions, including side pots and refunds.
+- New tests cover legal nutted reraises, weak folds, affordably priced draws, and a seeded river royal-flush simulation that never forfeits chips to a raise. This is a heuristic, not an equilibrium or exact draw-equity estimate.
+
 ## 2026-12-28 — M17.5/M17.8/M17.9, M12.2 — Response calibration, preflop drills and Auto-Deal
 
 - Record exact action/size response forecasts with proposal and ESS support at the live hero decision; preserve optional snapshots in archived checkpoints. First actual response per eligible opponent is scored only in the original same-street first-aggression window. New per-decision comparison and grouped dashboard report show missing decisions, reach, expected and observed counts, five reliability bins and separate reach/action Brier errors. No hindsight feeds the Coach.

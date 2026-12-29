@@ -14,12 +14,18 @@ const rankOf=(c:CardCode)=>'23456789TJQKA'.indexOf(c[0])+2
  * Accept a previously evaluated rank where the response model already has one. */
 export function riverHolding(hole:CardCode[],board:CardCode[],made?:MadeHand|null):RiverHolding|null{
  if(board.length!==5)return null
+ return madeHolding(hole,board,made)
+}
+
+/** The same current made-hand assessment on any visible postflop board. */
+export function madeHolding(hole:CardCode[],board:CardCode[],made?:MadeHand|null):RiverHolding|null{
+ if(board.length<3||board.length>5)return null
  made??=bestMadeHand(hole,board)
  if(!made)return null
  const [category,primary,secondary]=made.rank
  const br=board.map(rankOf),counts=new Map<number,number>()
  for(const r of br)counts.set(r,(counts.get(r)??0)+1)
- const paired=counts.size<5,top=Math.max(...br)
+ const paired=counts.size<board.length,top=Math.max(...br)
  const flushSuit=['s','h','d','c'].find(s=>board.filter(c=>c[1]===s).length>=3)
  const highStraight=(cards:CardCode[])=>{
   const ranks=new Set(cards.map(rankOf));if(ranks.has(14))ranks.add(1)
