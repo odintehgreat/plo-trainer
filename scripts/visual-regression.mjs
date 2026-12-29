@@ -317,7 +317,10 @@ try{
   await choice.waitFor({timeout:30000})
   const reason=await headline.textContent()
   assert.match(reason,kind==='capped'?/no legal raise/i:/value.*double-suited aces/i)
-  if(kind==='button')assert.match(reason,/button heads-up/i)
+  if(kind==='button'){
+   assert.match(reason,/button heads-up/i)
+   assert.match(reason,/top set or either nut flush/i)
+  }
   const table=page.locator('.practice-main .practice-table'),before=await table.locator('.pot-label strong').getAttribute('data-chip-value')
   assert.equal(await table.locator('.practice-seat:not([data-hero="true"]) [aria-label="Hidden card"]').count(),kind==='multiway'?20:4)
   if(kind!=='capped'){

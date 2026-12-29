@@ -10,7 +10,7 @@ import {aggressiveSizePreview} from './potSizing.ts'
 import {observedOften,type OpponentContext,type Tendency} from './opponentContext.ts'
 import type {CardCode} from './cards.ts'
 import {premiumPreflopPreference} from './premiumPreflopAdvice.ts'
-import {isDoubleSuitedAces} from './preflopPolicy.ts'
+import {preflopReason} from './preflopReason.ts'
 
 export type PokerAdvice={choice:ActionEstimate;confidence:'favored'|'tentative'|'strategy';modelNote?:string;title:string;streetTotal?:number;reason:string;lowSamples:boolean}
 
@@ -50,9 +50,8 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
  if(!legal||!rows.length)return null
  const premium=board.length===0?premiumPreflopPreference(state,hole,rows):null
  if(premium){
-  const {choice,raw,modelClearlyAgrees,modelClearlyDisagrees,lowSamples,headsUp,onButton}=premium
-  const verb=state.currentBet>state.bigBlind?'Reraise':'Raise'
-  const reason=verb+' for value with double-suited aces, one of PLO’s strongest starting hands. '+(headsUp&&onButton?'You have the button heads-up, so build the pot in position rather than giving a cheap flop.':onButton?'Build the pot with the button and two ace-high suits.':headsUp?'Build the pot heads-up with two ace-high suits.':'Build the pot with two ace-high suits instead of giving the field a cheap flop.')
+  const {choice,raw,modelClearlyAgrees,modelClearlyDisagrees,lowSamples}=premium
+  const reason=preflopReason(state,hole,choice)
   const modelNote=modelClearlyAgrees?undefined:modelClearlyDisagrees?'The simplified model distinctly prefers '+pokerActionLabel(state,raw).title.toLowerCase()+'; this is a strategic premium-hand preference.':lowSamples?'Standard preflop strategy; the model sample is too small to rank the choices reliably.':'Standard preflop strategy; the model does not clearly separate the sizes/actions.'
   return {choice,confidence:modelClearlyAgrees?'favored':'strategy',modelNote,...pokerActionLabel(state,choice),reason,lowSamples}
  }
@@ -68,6 +67,13 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
  const lowSamples=rows.some(r=>r.effectiveSamples<200)
  const forcedCheck=rows.length===1&&choice.action==='check'&&legal.min===null
  const confidence=clear||forcedCheck?'favored':'tentative'
+ if(state.street==='Preflop'&&board.length===0){
+  const foldGain=(best?.branchEV.uncontested??0)-(comparison?.branchEV.uncontested??0)
+  const contestedGain=(best?.branchEV.contested??0)-(comparison?.branchEV.contested??0)
+  const foldPressure=!!best&&best.allFold>=.15&&foldGain>0&&foldGain>=contestedGain
+  const reason=preflopReason(state,hole,choice,foldPressure)
+  return {choice,confidence,...pokerActionLabel(state,choice),reason,lowSamples}
+ }
  const {rank,name,drawName,isNuts,drawBoard}=handFacts(hole,board)
  const holding=isNuts&&name?'your '+name+' (the nuts)':isNuts?'the nuts':name?'your '+name:'your hand'
  const strong=!!isNuts||(rank>=2&&(equity!==undefined?equity>=.45:rank>=3))
@@ -101,11 +107,8 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
  }else if(choice.action==='call'){
   const actor=state.players.find(p=>p.id===state.actorId)!
   if(isNuts)reason='You have the nuts right now. '+(choice.risk===actor.remaining?'Call all-in to contest the pot you can win.':'Call to stay in for showdown without committing more to a raise.')+(future?' Reassess if the board changes.':'')
-  else if(board.length===0&&isDoubleSuitedAces(hole)&&legal.max===null)reason='Call with your double-suited aces; no legal raise is available.'
   else if(drawName&&future)reason='Call with your '+drawName+' to stay in the hand at this price. Completing the draw does not guarantee a win.'
   else reason='Call with '+holding+' rather than build a bigger pot by raising. '+(future?'Keep your options open for the next street.':'You can win at showdown without needing to turn the hand into a bluff.')
- }else if(board.length<3){
-  reason=pressure?'Raise to put pressure on players still in the hand and potentially win the pot now. '+(name?'Your '+name+' can still make strong hands if called.':'You still have four cards to work with if called.'):name?'Raise to build a pot with your '+name+' and put pressure on the other players.':'Raise to put pressure on the other players and take the initiative.'
  }else if(isNuts||(strong&&canGetCalls&&contestedGain>0&&!pressure)){
   reason='Bet for value with '+holding+'. '+(weakerCaller&&opponents[weakerCaller.id]?(observed(weakerCaller.id,'call')?nameOf(weakerCaller.id)+' often calls in similar situations; the model expects calls from currently weaker hands.':'The model often has '+nameOf(weakerCaller.id)+' calling with a currently weaker hand.') :caller&&(opponents[caller.id]||headsUpResponse)?(observed(caller.id,'call')?nameOf(caller.id)+' often calls in similar situations, and the model expects frequent calls.':'The model expects '+nameOf(caller.id)+' to call often; look for value from worse hands.'):drawBoard?'Make draws pay to continue, and look for calls from worse hands.':'Look for calls from worse hands.')
   if(choice.action==='raise')reason=reason.replace(/^Bet/,'Raise')

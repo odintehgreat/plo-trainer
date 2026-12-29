@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {pokerAdvice,pokerActionLabel} from '../src/engine/pokerAdvice.ts'
-import {startBetting,type BettingState} from '../src/engine/betting.ts'
+import {startBetting,playAction,type BettingState} from '../src/engine/betting.ts'
 import {presetScenario} from '../src/engine/scenario.ts'
 import {type ExplainableEstimate} from '../src/engine/decisionExplanation.ts'
 import {cappedRiver} from './fixtures/cappedCall.ts'
+import {premiumAcesHand} from './fixtures/premiumAces.ts'
 import {nutValueBetSession} from './fixtures/nutValueBet.ts'
 import {responseEV} from '../src/engine/responseEV.ts'
 import {publicEquityScenario,publicActionInference} from '../src/engine/coaching.ts'
@@ -137,4 +138,69 @@ test('river nuts betting is a value play even when many opponents fold in the mo
  const result=pokerAdvice(hand.betting,hole,board,[check,bet],1)!
  assert.match(result.reason,/value.*nuts/i)
  assert.doesNotMatch(result.reason,/pressure/)
+})
+
+test('preflop coaching links connected and suited cards to building the pot, using real postflop position',()=>{
+ const h=startBetting(presetScenario()),rows=[row('call',1,1),row('raise',5,4)]
+ const rundown:CardCode[]=['Js','Ts','9h','8h']
+ const advice=pokerAdvice(h,rundown,[],rows)!
+ assert.equal(advice.title,'Raise pot')
+ assert.match(advice.reason,/build the pot.*straights and flushes/)
+ assert.match(advice.reason,/button heads-up.*act last/)
+ const strongPair:CardCode[]=['Ks','Kh','Qs','Jh']
+ const a=pokerAdvice(h,strongPair,[],rows)!
+ assert.match(a.reason,/value.*high pair.*big set.*straights and flushes/)
+ assert.match(a.reason,/button heads-up/)
+ const outOfPosition={...h,dealerId:2}
+ assert.doesNotMatch(pokerAdvice(outOfPosition,strongPair,[],rows)!.reason,/button|in position|act last/)
+})
+
+test('preflop calls with low pairs explain set potential and pot control, not a value raise',()=>{
+ const state=startBetting(presetScenario()),pairs:CardCode[]=['8s','8h','3c','3d']
+ const advice=pokerAdvice(state,pairs,[],[row('call',1,4),row('raise',5,1)])!
+ assert.equal(advice.title,'Call')
+ assert.match(advice.reason,/keep the pot small.*two low pairs/)
+ assert.match(advice.reason,/flop a strong set/)
+ const r=pokerAdvice(state,pairs,[],[row('call',1,1),row('raise',5,4)])!
+ assert.equal(r.choice.action,'raise','Explanation does not override the model')
+ assert.match(r.reason,/pressure.*two low pairs.*bigger sets/i)
+ assert.doesNotMatch(r.reason,/raise for value|premium/i)
+ const f=pokerAdvice(state,pairs,[],[row('call',1,-1),row('raise',5,-4)])!
+ assert.equal(f.title,'Fold')
+ assert.match(f.reason,/bigger sets.*Fold/)
+})
+
+test('preflop checks, folds and capped calls do not claim future bets or impossible straight and flush potential',()=>{
+ const state=startBetting(presetScenario())
+ const weak:CardCode[]=['As','7h','3c','Td']
+ const fold=pokerAdvice(state,weak,[],[row('call',1,-2),row('raise',5,-1)])!
+ assert.equal(fold.title,'Fold')
+ assert.match(fold.reason,/do not work together.*Fold/)
+ const trips:CardCode[]=['As','Ah','Ad','3c']
+ assert.match(pokerAdvice(state,trips,[],[row('call',1,-2),row('raise',5,-1)])!.reason,/exactly two hole cards/)
+ const bb=playAction(state,1,'call')
+ const check=pokerAdvice(bb,['8s','8h','3c','3d'],[],[row('check',0,4),row('raise',4,1)])!
+ assert.equal(check.title,'Check')
+ assert.match(check.reason,/two low pairs.*flop for free/)
+ const cap=premiumAcesHand('capped').betting
+ const capped=pokerAdvice(cap,['8s','8h','3c','3d'],[],[row('call',2,3)])!
+ assert.equal(capped.title,'Call')
+ assert.match(capped.reason,/no further betting/)
+ assert.doesNotMatch(capped.reason,/put more money in|keep the pot small/)
+ const singleSuit:CardCode[]=['As','3s','9h','Kd']
+ const a=pokerAdvice(state,singleSuit,[],[row('call',1,1),row('raise',5,4)])!
+ assert.match(a.reason,/nut flushes/)
+ assert.doesNotMatch(a.reason,/straights|two suits/)
+})
+
+test('all preflop advice examples are at most two plain-English sentences',()=>{
+ const state=startBetting(presetScenario())
+ for(const hole of [['As','Ah','Js','Th'],['Ks','Kh','Qs','Jh'],['Js','Ts','9h','8h'],['8s','8h','3c','3d'],['As','7h','3c','Td'],['As','Ah','Ad','3c']] as CardCode[][]){
+  for(const [c,r] of [[4,1],[1,4],[-1,-4]]){
+   const advice=pokerAdvice(state,hole,[],[row('call',1,c),row('raise',5,r)])!
+   assert.ok(advice.reason.split(/[.!?](?: |$)/).filter(Boolean).length<=2,advice.reason)
+   assert.ok(advice.reason.split(/\s+/).length<=40,advice.reason)
+   assert.doesNotMatch(advice.reason,/\bEV\b|ESS|posterior|effective samples|guarantee/)
+  }
+ }
 })

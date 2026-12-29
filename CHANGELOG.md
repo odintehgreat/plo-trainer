@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M16.4/M11.4 — Plain-English preflop coaching
+
+- Replaced generic preflop action reasons with one or two sentences about the specific four cards: coordinated straight/flush potential, high pairs and useful side cards, low pairs and set potential, disconnected cards or duplicate ranks. Value raising and position, pressure, keeping the pot small, free flops, expensive calls and capped/all-in decisions receive distinct explanations. No change to numeric estimates, selection policy, villain behavior or postflop coaching.
+- Added four regression tests covering reasons, actual action preservation, heads-up postflop position, caps, all actions and concise phrasing. Strengthened the premium browser fixture to assert top-set/nut-flush reasoning. Local production build, lint (existing warnings) and 174 tests passed. Previous regression 52470832271 and layout 52470832311 both passed; current CI/deployment pending.
+
 ## 2026-12-28 — M17.4/M17.7/M16.4 — Premium preflop aces
 
 - Corrected the automatic loss of Hero's wager at the first further opponent aggression for double-suited aces preflop. Legal continuation samples reraises and sizes and plays out the round, using a fixed premium-hand value raising/calling policy; future-street rollouts remain optional. First-pass prediction bars still stop at the first further aggression.
