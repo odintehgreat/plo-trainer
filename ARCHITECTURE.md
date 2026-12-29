@@ -1,5 +1,12 @@
 # Architecture — PLOmetry
 
+## Live response calibration, preflop drills and automatic deals
+
+- `ResponseCoach` publishes completed public response rows and inference/future settings; the live panel keys estimates to the exact hand/action state and chosen size. `capturePrediction` copies only the executed action/risk row, global proposals and ESS, and each seat's reach, conditional action probabilities and reach-specific ESS into an optional checkpoint field before advancing the hand. No row exists for folds; acting before calculation, manual play, unrevealed Think first decisions and older saves can lack predictions. Review recalculations do not write snapshots. Legacy v1 sessions remain readable.
+- `observePrediction` checks the original history prefix and exact committed move before comparing the first same-street response per seat, stopping at first opposing bet/raise (included), hero's next turn, or street/hand end. Bets map to aggression (raise). Unreached seats count toward reach scoring but not conditional action scoring; observed zero-modeled-reach seats contribute only to reach. `predictionCalibration` reports counts, low-support decisions, expected/observed actions, five equal-width probability bands, binary reach Brier and four-class action Brier for completed retained hands only, grouped by street and starting seat count. Reports are read-only and descriptive, including correlated observations and noisy estimates; neither calibrates the policy automatically.
+- `PreflopDrills` builds ten curated public scenarios using `startBetting`, `playAction` and `actorLegal`. No hidden cards or simulated outcome are required; `preflopReason` explains a selected legal teaching preference. Both raise sizes can express the same strategic direction; sizes are not solver-graded. The separate workspace suspends live bot playback and Auto-Deal without writing drill actions to session history.
+- `ManualHandPanel` persists optional `autoDeal` in v1 saves and waits for `PracticeTable.onRevealComplete` even at instant speed/reduced motion/restored settlement. The two-second timer is keyed to the completed hand and canceled on toggle-off, pause, hidden workspace/tab, open current review, error, or reset/manual advancement. `nextSessionConfig` guards busts and rebuys; same-hand deal guard prevents duplicate archive entries. Closed reviews do not launch model workers. Resuming restarts a full two-second dwell.
+
 ## Folder structure
 
 ```text

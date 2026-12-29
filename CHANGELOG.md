@@ -2,6 +2,13 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M17.5/M17.8/M17.9, M12.2 — Response calibration, preflop drills and Auto-Deal
+
+- Record exact action/size response forecasts with proposal and ESS support at the live hero decision; preserve optional snapshots in archived checkpoints. First actual response per eligible opponent is scored only in the original same-street first-aggression window. New per-decision comparison and grouped dashboard report show missing decisions, reach, expected and observed counts, five reliability bins and separate reach/action Brier errors. No hindsight feeds the Coach.
+- Added ten legal preflop drills covering all six classes, position, stack and wager tiers, with immediate action-specific plain-English teaching, including a blind-steal contrast; no change to real session history or stacks. Lessons are heuristic, not solver grades.
+- Added opt-in Auto-Deal in the practice toolbar: wait two full seconds after settled winner/awards, then rotate to the next hand. Toggle-off, pause, current review, document/workspace visibility, manual deal and bust conditions suspend/cancel it. Persist preference in legacy-compatible saves, retain paused bot-session restoration, and avoid starting hidden review workers.
+- Added statistical, drill, Auto-Deal eligibility and save compatibility unit tests plus Chromium/WebKit integration fixtures for exact prediction persistence, first winner dwell, cancellation and drill isolation. Prior regression 52474065798 and Chromium layout passed; prior WebKit layout 52474065701 failed with a browser internal error during reload. Persistence fixture now closes/reopens within the same storage context; new browser CI is required to confirm. Local build and lint (existing warnings) passed; 189 tests passed.
+
 ## 2026-12-28 — M17.3/M17.4/M17.6/M17.7 — Contextual preflop strategy, sizing calibration and villain coaching
 
 - Added V2 preflop holding classes, exact public wager-increase tier, position, price, player count, effective starting stack and wider single-open heads-up blind defense. Live, sampled response and posterior policies use the same class assessment without persisting private card features; V1 and unversioned likelihoods remain compatible. Every preflop response path now models legal further aggression and a fixed Hero class continuation. Explicit close-comparison strategy tie-break favors raising strong coordinated holdings in position and keeping the pot small with low pairs; decisive comparisons and the existing premium-AA prior remain distinguishable.

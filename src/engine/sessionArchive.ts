@@ -2,7 +2,7 @@ import type {ManualHand} from './manualHand.ts'
 import type {Checkpoint} from './counterfactual.ts'
 import type {BotMove,BotStyle,BotOverrides} from './bots.ts'
 export interface ArchivedHand {number:number;hand:ManualHand;history:BotMove[];checkpoints:Checkpoint[]}
-export interface SavedSession {version:1;hand:ManualHand;history:BotMove[];checkpoints:Checkpoint[];archive:ArchivedHand[];cursor:number;seed:number;number:number;added:number;style:BotStyle;overrides:BotOverrides;manual:boolean;continuous:boolean;rebuy:number}
+export interface SavedSession {version:1;hand:ManualHand;history:BotMove[];checkpoints:Checkpoint[];archive:ArchivedHand[];cursor:number;seed:number;number:number;added:number;style:BotStyle;overrides:BotOverrides;manual:boolean;continuous:boolean;rebuy:number;autoDeal?:boolean}
 export const sessionKey='plometry.practice.v1'
 export function parseSession(raw:string|null):SavedSession|null{
  try{

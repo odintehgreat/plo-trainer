@@ -3,7 +3,9 @@ import { actHand,type ManualHand } from './manualHand.ts'
 import { pot,type Action } from './betting.ts'
 import type { CardCode } from './cards.ts'
 
-export interface Checkpoint {hand:ManualHand;history:BotMove[];chosen:BotMove;style:BotStyle;overrides:BotOverrides}
+import type {ResponsePrediction} from './predictionCalibration.ts'
+
+export interface Checkpoint {hand:ManualHand;history:BotMove[];chosen:BotMove;style:BotStyle;overrides:BotOverrides;prediction?:ResponsePrediction}
 export interface PracticeBranch {hand:ManualHand;history:BotMove[]}
 
 /** Preserve the original deal up to this point, including hidden hands.

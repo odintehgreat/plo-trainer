@@ -1280,3 +1280,19 @@ p {
 .opponent-profile-snapshot { margin-top: .5rem; padding: .45rem .6rem; border: 1px solid #ffffff20; border-radius: .45rem; }
 .opponent-profile-snapshot summary { font-weight: 600; cursor: pointer; }
 .opponent-profile-snapshot small { display: block; margin-top: .35rem; line-height: 1.35; }
+
+/* Standalone drills and retrospective prediction calibration. */
+.auto-deal-status {color:var(--accent);font-size:.88rem}
+.preflop-drill {max-width:880px;margin:16px auto}
+.drill-heading,.drill-facts {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.drill-heading h1,.drill-spot h2 {margin:0}
+.drill-spot {border:1px solid #48634e;border-radius:12px;padding:20px;margin:12px 0;background:#1c3527}
+.drill-facts {justify-content:flex-start;margin:12px 0;font-size:.88rem;color:#d5e2d4}
+.drill-facts span {padding:4px 10px;border:1px solid #637f69;border-radius:6px}
+.drill-cards {display:flex;gap:8px;margin:20px 0}
+.drill-cards .playing-card {width:58px;height:80px;display:flex;align-items:center;justify-content:center;background:#f3f4f6;border:1px solid #c4ccd2;border-radius:6px;font-size:24px}
+.drill-feedback {border-top:1px solid #637f69;padding-top:16px;margin-top:16px}
+.drill-feedback strong {color:var(--accent)}
+.calibration-scroll {overflow-x:auto}
+.prediction-review table th,.prediction-review table td {white-space:nowrap}
+@media(max-width:480px){.topbar{flex-wrap:wrap}.topbar nav{flex-wrap:wrap}.drill-spot{padding:12px}.drill-cards .playing-card{width:48px;height:66px}}

@@ -18,3 +18,9 @@ export function nextSessionConfig(hand:ManualHand,rebuy:number):{scenario:Scenar
  const dealerId=Array.from({length:old.length},(_,i)=>old[(button+i+1)%old.length].id).find(id=>seats.some(s=>s.id===id))!
  return {scenario:{...hand.scenario,seats,dealerId},added}
 }
+
+export const AUTO_DEAL_DELAY_MS=2000
+/** The presentation must signal that the winner and awards are ready first. */
+export function autoDealReady(input:{enabled:boolean;continuous:boolean;active:boolean;visible:boolean;settled:boolean;revealing:boolean;reviewing:boolean;paused:boolean;canContinue:boolean}){
+ return input.enabled&&input.continuous&&input.active&&input.visible&&input.settled&&!input.revealing&&!input.reviewing&&!input.paused&&input.canContinue
+}

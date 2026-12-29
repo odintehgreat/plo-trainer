@@ -361,8 +361,63 @@ try{
   console.log('Premium aces:',kind,width,reason)
  }finally{await page.close()}
  }
+ // Exact pre-action response snapshot, completed-winner dwell, cancellation and isolated drills.
+ for(const motion of ['reduce','no-preference']){
+ const page=await browser.newPage({viewport:{width:390,height:1000},reducedMotion:motion})
+ try{
+  await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:sessionKey,value:JSON.stringify(riverWeakCallSession())})
+  await page.goto('http://localhost:4173')
+  const actions=page.getByRole('group',{name:'Legal poker actions'}),next=page.getByRole('button',{name:'Deal next hand',exact:true}),toggle=page.getByLabel('Auto-Deal')
+  await actions.getByRole('button',{name:'Pot / max',exact:true}).click()
+  await page.getByText('Opponent predictions',{exact:true}).first().click()
+  await page.locator('.response-predictions[data-response-risk="30"]').waitFor({timeout:30000})
+  await toggle.check()
+  await page.evaluate(()=>{
+   window.completedAt=null;window.nextAt=null
+   const observer=new MutationObserver(()=>{
+    if(document.querySelector('.practice-main .board-label')?.textContent==='HAND COMPLETE'&&window.completedAt===null)window.completedAt=performance.now()
+    if(document.querySelector('.hand-strip strong')?.textContent==='Hand 2'&&window.nextAt===null)window.nextAt=performance.now()
+   })
+   observer.observe(document.querySelector('.practice-panel'),{childList:true,subtree:true,characterData:true})
+  })
+  await actions.getByRole('button',{name:'Bet 30',exact:true}).click()
+  await next.waitFor({timeout:30000})
+  const predicted=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).checkpoints.at(-1).prediction,sessionKey)
+  assert.equal(predicted.risk,30);assert.equal(predicted.action,'bet');assert.ok(predicted.effectiveSamples>0)
+  assert.ok(await page.locator('.practice-main .practice-awards').isVisible())
+  if(motion==='reduce'){
+   // Cancel the pending deal while reviewing; opening another workspace must also suspend it.
+   await toggle.uncheck()
+   const review=page.getByText(/Review your decisions/).first()
+   await review.click()
+   await page.getByText('Recorded predictions vs. actual responses',{exact:true}).click()
+   assert.ok(await page.locator('.prediction-review').getByRole('cell',{name:'fold',exact:true}).isVisible())
+   await toggle.check()
+   await page.waitForTimeout(2150)
+   assert.equal(await page.locator('.hand-strip strong').textContent(),'Hand 1')
+   await review.click()
+   await page.getByRole('button',{name:'Preflop drills',exact:true}).click()
+   const drill=page.getByRole('group',{name:'Drill legal actions'})
+   await drill.getByRole('button',{name:/pot\/max/}).click()
+   assert.match(await page.locator('.drill-feedback').textContent(),/top set or either nut flush/)
+   await page.getByRole('button',{name:'Next scenario'}).click()
+   assert.equal(await page.locator('.drill-feedback').count(),0)
+   await page.waitForTimeout(2150)
+   assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).number,sessionKey),1)
+   await page.getByRole('button',{name:'Practice',exact:true}).click()
+  }
+  await page.waitForFunction(()=>window.nextAt!==null,{},{timeout:30000})
+  const elapsed=await page.evaluate(()=>window.nextAt-window.completedAt)
+  assert.ok(elapsed>=1950,'Winner must stay displayed for at least two seconds (observed '+elapsed+'ms)')
+  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),sessionKey)
+  assert.equal(saved.number,2);assert.equal(saved.archive.length,1);assert.equal(saved.autoDeal,true)
+  assert.equal(saved.archive[0].checkpoints.at(-1).prediction.risk,30)
+  await toggle.uncheck()
+ }finally{await page.close()}
+ }
  for(const width of [390,820,1440]){
- const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'})
+ const context=await browser.newContext({viewport:{width,height:1000},reducedMotion:'reduce'})
+ let page=await context.newPage()
  await page.goto('http://localhost:4173')
  await page.getByText('Settings',{exact:true}).first().click()
  await page.getByLabel('Continuous session').check()
@@ -376,7 +431,8 @@ try{
  await page.getByRole('button',{name:'Deal hand',exact:true}).click()
  if(width===390){
   await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'null')?.overrides[2]?.sizingBias===1,sessionKey)
-  await page.reload()
+  // Reopen within the same storage context; WebKit previously errored during reload while a worker was active.
+  await page.close();page=await context.newPage();await page.goto('http://localhost:4173')
   await page.getByText('Settings',{exact:true}).first().click()
   await page.getByText('Individual opponents',{exact:true}).click()
   const preference=page.getByRole('slider',{name:/wager sizing preference/}).first()
@@ -410,7 +466,7 @@ try{
  await next.waitFor({timeout:30000})
  if(hand<3)await next.click({timeout:30000})
  }
- await page.close()
+ await context.close()
  const showdown=await browser.newPage({viewport:{width,height:1000},reducedMotion:'no-preference'})
  await showdown.goto('http://localhost:4173')
  await showdown.getByText('Settings',{exact:true}).first().click()
