@@ -35,3 +35,8 @@ Outstanding: verify 2, 6 and 10 seats at 320, 390, 820 and 1440px; keyboard navi
 
 - Previous regression 52388441458 passed. Both browsers in layout run 52388441413 reached sensitivity clear, then reported one result still mounted rather than zero. The updated event explicitly clears the result, guards rendering by active selection, and waits for detachment in the test. Earlier raise-to and paired confidence assertions passed before that failure.
 - Browser assertions cover selected-size bar normalization on a seeded heads-up opening, conditional/reach labels for capped-call seats, aggression sensitivity result and unavailable sizing mode on river, and read-only pot ledger. Engine fixtures cover normalized probabilities, exact size selection, checks versus calls, future-only sizing effect and matched aggression response changes. Local build, lint (existing warnings) and 138 tests passed. New cross-browser CI and physical tablet tests pending.
+
+## Follow-up: persistent sizing and opponent focus
+
+- Prior regression 52449884440 passed. Both Chromium and WebKit layout jobs (52449884564) reached the river sizing-option assertion. Local Chromium reproduced the discrepancy: the native HTML option's disabled property was true, while Playwright's generic isDisabled returned false. The regression now checks the native property.
+- A focused local Chromium smoke test at 390px passed the sizing slider edit and session reload, restored three-seat roster and per-seat bias, keyboard seat focus, prediction-row focus/clear, unchanged comparison text, and hidden-card invariant. Added corresponding automated cross-browser assertions; full viewport/browser matrix and physical-device review remain pending.

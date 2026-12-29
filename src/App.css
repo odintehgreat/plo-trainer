@@ -1256,3 +1256,10 @@ p {
 .response-predictions{color:#edf3f5}
 .response-predictions small{color:#b8c9c7}
 .response-predictions .response-warning{color:#f5cf8a}
+
+/* Opponent focus is separate from the latest-action and pot-eligibility highlights. */
+.practice-table .seat-response-focus,.response-predictions .response-seat-focus{font:inherit;font-weight:700;color:inherit;padding:1px 4px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;background:transparent;border:1px solid transparent;border-radius:4px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.practice-table .seat-response-focus:hover,.practice-table .seat-response-focus:focus-visible,.response-predictions .response-seat-focus:hover,.response-predictions .response-seat-focus:focus-visible{border-color:#a5d8f2;outline:2px solid #a5d8f2;outline-offset:1px}
+.practice-table .practice-seat[data-response-focused="true"]{box-shadow:0 0 0 3px #b7d9ff,0 3px 8px #0005}
+.practice-table .seat-response-focus[aria-pressed="true"],.response-predictions .response-seat-focus[aria-pressed="true"]{color:#b7d9ff;border-color:#b7d9ff}
+.response-focus-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin-top:6px}

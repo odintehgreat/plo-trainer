@@ -7,7 +7,7 @@ export const botStyles=['Passive','Balanced','Aggressive','Tight-passive','Loose
 export type BotStyle=typeof botStyles[number]
 export type BotOverrides=Record<number,BotProfile>
 export function profileFor(style:BotStyle,overrides:BotOverrides,id:number):BotProfile{return overrides[id]??botProfiles[style]}
-export interface BotMove {id:number;action:Action;amount:number;street:string;potBefore?:number;board?:CardCode[];observation?:ActionObservation}
+export interface BotMove {id:number;action:Action;amount:number;street:string;potBefore?:number;sizing?:{min:number;max:number};board?:CardCode[];observation?:ActionObservation}
 export function actorLegal(state:BettingState){
  if(state.actorId===null)return null
  const live=state.players.filter(p=>!p.folded)

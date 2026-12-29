@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import {parseSession,sessionKey} from './engine/sessionArchive'
 import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
@@ -18,8 +19,12 @@ import './App.css'
 
 function App() {
   const [mode,setMode]=useState<'practice'|'sandbox'>('practice')
-  const [scenario, setScenario] = useState(() => clearCards(presetScenario()))
-  const [selectedId, setSelectedId] = useState(1)
+  const [scenario, setScenario] = useState(() => {
+    // Restore the saved practice roster so per-seat settings remain accessible after reload.
+    try { const saved=parseSession(localStorage.getItem(sessionKey)); if(saved)return clearCards(saved.hand.scenario) } catch { /* optional local storage */ }
+    return clearCards(presetScenario())
+  })
+  const [selectedId, setSelectedId] = useState(scenario.heroId)
   const [target, setTarget] = useState<CardTarget | null>(null)
   const [fourColor, setFourColor] = useState(true)
   const [trials, setTrials] = useState(30_000)

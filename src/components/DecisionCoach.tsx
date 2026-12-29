@@ -12,7 +12,7 @@ import {stackPotRatios} from '../engine/chipDisplay'
 import {seatName} from '../engine/scenario'
 import {useChipDisplay} from './ChipDisplayContext'
 import type {ManualHand} from '../engine/manualHand'
-export function DecisionCoach({hand,style,history,overrides,amount,onEstimates}:{hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides;amount?:number;onEstimates?:(rows:ActionEstimate[])=>void}){
+export function DecisionCoach({hand,style,history,overrides,amount,onEstimates,responseFocusId,onResponseFocus}:{hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides;amount?:number;onEstimates?:(rows:ActionEstimate[])=>void;responseFocusId?:number|null;onResponseFocus?:(id:number|null)=>void}){
  const id=hand.scenario.heroId
  const {amount:chipAmount}=useChipDisplay(hand.betting.bigBlind)
  const ratios=stackPotRatios(hand.betting,id)
@@ -31,7 +31,7 @@ export function DecisionCoach({hand,style,history,overrides,amount,onEstimates}:
  {ratios.length>0&&<details className="spr-context"><summary>SPR {Math.min(...ratios.map(r=>r.spr)).toFixed(2)}{ratios.length>1&&Math.max(...ratios.map(r=>r.spr))!==Math.min(...ratios.map(r=>r.spr))?'–'+Math.max(...ratios.map(r=>r.spr)).toFixed(2):''}</summary><p>Remaining effective stack ÷ current total pot (including current wagers). Varies by opponent; excludes folded and all-in seats.</p>{ratios.map(r=><p key={r.id}>{seatName(hand.scenario,r.id)}: {chipAmount(r.effective)} effective · SPR {r.spr.toFixed(2)}</p>)}</details>}
  {call>0&&<SidePotCoach key={JSON.stringify([hand.betting,scenario,history,infer])} hand={hand} history={history} infer={infer}/>}
  {calculation.error?<p role="alert">{calculation.error} <button onClick={calculation.restart}>Retry</button></p>:equity===undefined?<p>Estimating equity against unknown hands…</p>:<><p>Whole-field showdown equity: <strong>{(equity*100).toFixed(1)}%</strong></p>{ess!==undefined&&<details><summary>{weak?'Low confidence · ':''}Samples {Math.round(ess).toLocaleString()}</summary><p>{Math.round(ess)} effective / {calculation.result?.equity.runouts} proposals. Approximate sampling margin.</p></details>}
- {<ResponseCoach key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer} amount={amount} equity={equity} onEstimates={onEstimates}/>}
+ {<ResponseCoach responseFocusId={responseFocusId} onResponseFocus={onResponseFocus} key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer} amount={amount} equity={equity} onEstimates={onEstimates}/>}
  {!weak&&<details><summary>EV sensitivity</summary><AggressionCoach hand={hand} equity={equity} style={style} overrides={overrides}/></details>}
  </>}
 

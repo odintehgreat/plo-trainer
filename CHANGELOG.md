@@ -2,6 +2,13 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M17.2/M17.4/M17.6 — Persistent sizing profiles and opponent focus
+
+- Added per-seat smaller/neutral/larger wager bias control, preserving fitted weights, target statistics, saved session overrides and historical profile evidence. Restored saved practice roster in table setup so multiway opponent editors survive reload.
+- Added completed-hand observed sizing means in normalized legal-range units, by seat and street with position filters and separate fixed/unknown counts. New human/manual aggressive actions capture public legal bounds; existing bot observations supply their own. No change to legal action rules.
+- Added synchronized keyboard-accessible seat and prediction-row focus, all-opponents reset and distinct seat highlight; per-seat response/range presentation only, with full-field EV, privacy and independent sensitivity unchanged.
+- Regression run 52449884440 passed. Both browser jobs in 52449884564 reached the river sizing-option assertion, which used the generic disabled locator; switched to the native option property. Added focus/reload/privacy browser assertions and three unit tests. Local build, lint (existing warnings), 141 tests and focused 390px Chromium smoke (profile reload/multiway focus/unchanged EV/privacy/native disabled option) passed. Full latest CI/deployment pending.
+
 ## 2026-12-28 — M17.4/M17.6/M17.7 — Aggression and sizing sensitivity, predictive bars
 
 - Matched opponent sensitivity now supports fold, aggression and future-street wager sizing, retaining historical evidence and current profiles. Shows predictive response changes and future aggression/size diagnostics alongside EV changes. Aggression modifies the existing size mixture indirectly; isolated sizing perturbations do not alter immediate response odds.
