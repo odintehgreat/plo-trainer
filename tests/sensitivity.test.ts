@@ -67,13 +67,16 @@ test('aggression and sizing variants preserve unrelated policy fields and normal
  for(const p of [small,base,large]){let sum=0;for(let n=4;n<=20;n++)sum+=sizingProbability(4,20,n,.6,p);assert.ok(Math.abs(sum-1)<1e-9)}
  assert.equal(sensitivityProfile(base,'sizing',4).sizingBias,1)
 })
-test('aggression sweep changes response odds; sizing only changes later paths',()=>{
+test('aggression changes response odds; sizing affects preflop continuation and later streets',()=>{
  const hand=beginHand(presetScenario(),seededRandom(17)),view=publicEquityScenario(hand,1),evidence=publicActionInference(hand,view,[])
  const args:Parameters<typeof responseEV>=[view,hand.betting,evidence,'Balanced',{},24,42,4,false]
  const ag=sensitivity(args,2,'aggression')
  assert.equal(ag.axis,'aggression')
  assert.ok(ag.scenarios[0].options.some((r,i)=>(r.response?.raise??0)<(ag.scenarios[2].options[i].response?.raise??0)))
- assert.throws(()=>sensitivity(args,2,'sizing'),/future streets/)
+ const pre=sensitivity(args,2,'sizing')
+ assert.equal(pre.future,false)
+ assert.equal(pre.axis,'sizing')
+ for(const [i,r] of pre.scenarios[1].options.entries())assert.deepEqual(pre.scenarios[0].options[i].response,r.response)
  args[8]=true
  const sizes=sensitivity(args,2,'sizing')
  assert.equal(sizes.axis,'sizing')

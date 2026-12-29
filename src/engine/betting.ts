@@ -3,10 +3,10 @@ import {DEFAULT_BLINDS,stackFor,validChips} from './stacks.ts'
 export const streets=['Preflop','Flop','Turn','River'] as const
 export type Street=typeof streets[number]
 export interface Contribution {id:number;starting:number;remaining:number;street:number;total:number;folded?:boolean;actedAt?:number}
-export interface BettingState {street:Street;players:Contribution[];bigBlind:number;currentBet:number;lastRaise:number;dealerId:number;actorId:number|null}
+export interface BettingState {street:Street;players:Contribution[];bigBlind:number;currentBet:number;lastRaise:number;preflopRaises?:number;dealerId:number;actorId:number|null}
 export function startBetting(scenario:Scenario):BettingState{
  const blinds=scenario.blinds??DEFAULT_BLINDS
- const state:BettingState={street:'Preflop',dealerId:scenario.dealerId,actorId:null,bigBlind:blinds.big,currentBet:blinds.big,lastRaise:blinds.big,players:scenario.seats.map(seat=>{
+ const state:BettingState={street:'Preflop',preflopRaises:0,dealerId:scenario.dealerId,actorId:null,bigBlind:blinds.big,currentBet:blinds.big,lastRaise:blinds.big,players:scenario.seats.map(seat=>{
  const starting=stackFor(scenario,seat.id),pos=position(scenario,seat.id)
  const posted=Math.min(starting,pos==='BB'?blinds.big:pos==='SB'||pos==='BTN/SB'?blinds.small:0)
  return {id:seat.id,starting,remaining:starting-posted,street:posted,total:posted}
@@ -51,7 +51,7 @@ export function applyAction(state:BettingState,id:number,action:Action,amount=0)
    const next=contribute(state,id,amount)
    const currentBet=next.players.find(p=>p.id===id)!.street
    const increment=currentBet-state.currentBet
-   return mark({...next,currentBet,lastRaise:state.currentBet<state.bigBlind?Math.max(state.bigBlind,currentBet):Math.max(state.lastRaise,increment)})
+   return mark({...next,currentBet,...(state.street==='Preflop'&&state.preflopRaises!==undefined?{preflopRaises:state.preflopRaises+1}:{}),lastRaise:state.currentBet<state.bigBlind?Math.max(state.bigBlind,currentBet):Math.max(state.lastRaise,increment)})
  }
  throw Error('Illegal action or sizing')
 }

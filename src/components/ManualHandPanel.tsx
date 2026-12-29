@@ -1,6 +1,6 @@
 import {aggressiveSizePreview,potSizingPresets} from '../engine/potSizing'
 import {decisionFeedback} from '../engine/decisionFeedback'
-import {premiumPreflopPreference} from '../engine/premiumPreflopAdvice'
+import {strategicPreflopPreference} from '../engine/premiumPreflopAdvice'
 import {recommendAction,type ActionEstimate} from '../engine/actionRecommendation'
 import {observedSizing} from '../engine/sizingStats'
 import {hudStats} from '../engine/hudStats'
@@ -93,7 +93,7 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  const estimateKey=JSON.stringify([activeSeed,history.length,actor,amount,style,overrides])
  const receiveEstimates=useCallback((rows:ActionEstimate[])=>setEstimates({key:estimateKey,rows}),[estimateKey])
  const rows=!quiz&&!manual&&legal&&estimates.key===estimateKey?estimates.rows:[]
- const premiumPick=hand?premiumPreflopPreference(hand.betting,hand.scenario.seats.find(s=>s.id===hand.scenario.heroId)!.cards.filter(c=>c!==null),rows):null
+ const premiumPick=hand?strategicPreflopPreference(hand.betting,hand.scenario.seats.find(s=>s.id===hand.scenario.heroId)!.cards.filter(c=>c!==null),rows):null
  const pick=premiumPick?.choice??recommendAction(rows)
  const favored=(action:string,risk:number)=>pick?.action===action&&pick.risk===risk?'action-favored':undefined
  const lastOpponent=history.filter(m=>m.id!==hand?.scenario.heroId).at(-1)

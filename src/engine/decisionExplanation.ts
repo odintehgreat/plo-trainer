@@ -5,7 +5,7 @@ export interface ExplainableEstimate extends ActionEstimate {
  futureDelta:number
  allFold:number
  reraise:number
- responses:{id:number;fold:number;call:number;check?:number;raise:number;reached:number;effectiveSamples?:number;handEvidence?:HandEvidence}[]
+ responses:{id:number;fold:number;call:number;check?:number;raise:number;reached:number;isolated?:number;effectiveSamples?:number;handEvidence?:HandEvidence}[]
 }
 const labels={uncontested:'Uncontested pots',contested:'Contested showdown',aggression:'Folding to further aggression',future:'Future-street play'} as const
 type Driver=keyof typeof labels

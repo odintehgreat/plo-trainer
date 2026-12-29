@@ -30,6 +30,6 @@ export function OpponentResponseBars({row,hand,focusId,onFocus,opponents}:{oppon
     {r.id===profileId&&opponents?.[r.id]&&<OpponentProfileSnapshot opponent={opponents[r.id]} evidence={r.handEvidence}/>}
    </div>
   })}
-  <small>Reach is the share of simulations where this seat acts before the first opponent bet or raise. Premium preflop aces simulate subsequent raises separately. Conditional bars are not independent fold probabilities.</small>
+  <small>Reach is the share of simulations where this seat acts before the first opponent bet or raise. Preflop simulations model subsequent raises separately. Conditional bars are not independent fold probabilities.</small>
  </section>
 }

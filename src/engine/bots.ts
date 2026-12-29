@@ -4,7 +4,7 @@ export type {BotProfile} from './actionPolicy.ts'
 import type {CardCode} from './cards.ts'
 import {actHand,type ManualHand} from './manualHand.ts'
 import {riverHolding,riverCallPrice,RIVER_POLICY_VERSION,type RiverHolding} from './riverPolicy.ts'
-import {isDoubleSuitedAces,premiumPreflopContext} from './preflopPolicy.ts'
+import {preflopHolding,premiumPreflopContext,type PreflopHolding} from './preflopPolicy.ts'
 export const botStyles=['Passive','Balanced','Aggressive','Tight-passive','Loose-passive','Tight-aggressive','Loose-aggressive'] as const
 export type BotStyle=typeof botStyles[number]
 export type BotOverrides=Record<number,BotProfile>
@@ -15,17 +15,17 @@ export function actorLegal(state:BettingState){
  const live=state.players.filter(p=>!p.folded)
  return legalActions(live.filter(p=>p.remaining>0).length===1?{...state,currentBet:Math.max(...live.map(p=>p.street))}:state,state.actorId)
 }
-export function botMove(state:BettingState,style:BotStyle,random=Math.random,strength=0.5,override?:BotProfile,river?:RiverHolding|null,premiumAces?:boolean):BotMove{
+export function botMove(state:BettingState,style:BotStyle,random=Math.random,strength=0.5,override?:BotProfile,river?:RiverHolding|null,premiumAces?:PreflopHolding):BotMove{
  const legal=actorLegal(state)
  if(!legal||state.actorId===null)throw Error('No active bot')
  const profile=override??botProfiles[style]
- const context={...(typeof premiumAces==='boolean'&&state.street==='Preflop'?premiumPreflopContext(state,state.actorId):{}),...(river&&state.street==='River'?{riverPolicy:RIVER_POLICY_VERSION,riverPrice:riverCallPrice(state,legal.call)}:{}),check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(state),strategy:strategicContext(state,state.actorId)}
+ const context={...(premiumAces!==undefined&&state.street==='Preflop'?premiumPreflopContext(state,state.actorId):{}),...(river&&state.street==='River'?{riverPolicy:RIVER_POLICY_VERSION,riverPrice:riverCallPrice(state,legal.call)}:{}),check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(state),strategy:strategicContext(state,state.actorId)}
  const {aggression,foldCut}=actionThresholds(context,profile,strength,river,premiumAces)
  const r=random()
  let action:Action,amount=0
  if(legal.min!==null&&legal.max!==null&&r<aggression){
  action=legal.aggressive
- amount=sampleSizing(legal.min,legal.max,strength,profile,random)
+ amount=sampleSizing(legal.min,legal.max,strength,profile,random,state.street)
  }else if(legal.check)action='check'
  else if(r>foldCut)action='fold'
  else {action='call';amount=legal.call}
@@ -73,6 +73,6 @@ export function botMoveForHand(hand:ManualHand,style:BotStyle,random=Math.random
  const hole=hand.scenario.seats.find(s=>s.id===id)?.cards.filter((c):c is CardCode=>c!==null)??[]
  const board=hand.scenario.board.filter((c):c is CardCode=>c!==null)
  const strength=createStrengthEvaluator()(hole,board,true),river=hand.betting.street==='River'?riverHolding(hole,board):null
- const move=botMove(hand.betting,style,random,strength,override,river,hand.betting.street==='Preflop'?isDoubleSuitedAces(hole):undefined)
+ const move=botMove(hand.betting,style,random,strength,override,river,hand.betting.street==='Preflop'?preflopHolding(hole):undefined)
  return {...move,board,observation:{...move.observation!,board}}
 }

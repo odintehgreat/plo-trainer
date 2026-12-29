@@ -9,8 +9,9 @@ import {analyzePreflop} from './preflop.ts'
 import {aggressiveSizePreview} from './potSizing.ts'
 import {observedOften,type OpponentContext,type Tendency} from './opponentContext.ts'
 import type {CardCode} from './cards.ts'
-import {premiumPreflopPreference} from './premiumPreflopAdvice.ts'
+import {strategicPreflopPreference} from './premiumPreflopAdvice.ts'
 import {preflopReason} from './preflopReason.ts'
+import {preflopVillainAdvice} from './preflopVillainAdvice.ts'
 
 export type PokerAdvice={choice:ActionEstimate;confidence:'favored'|'tentative'|'strategy';modelNote?:string;title:string;streetTotal?:number;reason:string;lowSamples:boolean}
 
@@ -48,11 +49,11 @@ function handFacts(hole:CardCode[],board:CardCode[]){
 export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],rows:ExplainableEstimate[],equity?:number,opponents:OpponentContext={}):PokerAdvice|null{
  const legal=actorLegal(state)
  if(!legal||!rows.length)return null
- const premium=board.length===0?premiumPreflopPreference(state,hole,rows):null
+ const premium=board.length===0?strategicPreflopPreference(state,hole,rows):null
  if(premium){
-  const {choice,raw,modelClearlyAgrees,modelClearlyDisagrees,lowSamples}=premium
-  const reason=preflopReason(state,hole,choice)
-  const modelNote=modelClearlyAgrees?undefined:modelClearlyDisagrees?'The simplified model distinctly prefers '+pokerActionLabel(state,raw).title.toLowerCase()+'; this is a strategic premium-hand preference.':lowSamples?'Standard preflop strategy; the model sample is too small to rank the choices reliably.':'Standard preflop strategy; the model does not clearly separate the sizes/actions.'
+  const {choice,raw,modelClearlyAgrees,modelClearlyDisagrees,lowSamples,kind}=premium
+  const reason=preflopVillainAdvice(state,hole,choice,rows,preflopReason(state,hole,choice),opponents)
+  const modelNote=kind==='class'?'The estimates are close; this is a starting-hand strategy preference.':modelClearlyAgrees?undefined:modelClearlyDisagrees?'The simplified model distinctly prefers '+pokerActionLabel(state,raw).title.toLowerCase()+'; this is a strategic premium-hand preference.':lowSamples?'Standard preflop strategy; the model sample is too small to rank the choices reliably.':'Standard preflop strategy; the model does not clearly separate the sizes/actions.'
   return {choice,confidence:modelClearlyAgrees?'favored':'strategy',modelNote,...pokerActionLabel(state,choice),reason,lowSamples}
  }
  const valid=(r:ActionEstimate)=>Number.isFinite(r.ev)&&Number.isFinite(r.margin)&&r.margin>=0&&Number.isFinite(r.effectiveSamples)&&r.effectiveSamples>=20&&(
@@ -71,7 +72,7 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
   const foldGain=(best?.branchEV.uncontested??0)-(comparison?.branchEV.uncontested??0)
   const contestedGain=(best?.branchEV.contested??0)-(comparison?.branchEV.contested??0)
   const foldPressure=!!best&&best.allFold>=.15&&foldGain>0&&foldGain>=contestedGain
-  const reason=preflopReason(state,hole,choice,foldPressure)
+  const reason=preflopVillainAdvice(state,hole,choice,rows,preflopReason(state,hole,choice,foldPressure),opponents)
   return {choice,confidence,...pokerActionLabel(state,choice),reason,lowSamples}
  }
  const {rank,name,drawName,isNuts,drawBoard}=handFacts(hole,board)

@@ -3,7 +3,6 @@ import {profileFor} from './bots.ts'
 import type {BotProfile} from './actionPolicy.ts'
 import {responseBatch} from './samplingPolicy.ts'
 import type {ActionEstimate} from './actionRecommendation.ts'
-import {isDoubleSuitedAces} from './preflopPolicy.ts'
 
 export function varyFoldPolicy(base:BotProfile,delta:number):BotProfile{
  const shift=(n:number)=>Math.max(0,Math.min(1,n+delta))
@@ -17,7 +16,7 @@ export function sensitivityProfile(base:BotProfile,axis:SensitivityAxis,delta:nu
  const shift=(n:number)=>Math.max(0,Math.min(1,n+delta))
  if(axis==='fold')return varyFoldPolicy(base,delta)
  if(axis==='aggression')return {...base,aggression:shift(base.aggression),weights:base.weights?{...base.weights,preAgg:shift(base.weights.preAgg),threeBet:shift(base.weights.threeBet),flopAgg:shift(base.weights.flopAgg)}:undefined}
- return {...base,sizingBias:Math.max(-1,Math.min(1,(base.sizingBias??0)+delta))}
+ return {...base,sizingBias:Math.max(-1,Math.min(1,(base.sizingBias??0)+delta)),...(base.streetSizingBias?{streetSizingBias:Object.fromEntries(Object.entries(base.streetSizingBias).map(([street,bias])=>[street,Math.max(-1,Math.min(1,bias+delta))]))}:{})}
 }
 
 /** Self-normalized importance-weighted paired difference and approximate two-SE margin.
@@ -41,7 +40,7 @@ export function sensitivity(args:Parameters<typeof responseEV>,id:number,axis:Se
  const [view,state,evidence,style,overrides,trials=256,seed=42,selected,future=true]=args
  if(!view.seats.some(s=>s.id===id&&id!==view.heroId)||!state.players.some(p=>p.id===id&&!p.folded&&p.remaining>0))throw Error('Choose a live opponent with chips remaining')
  if(!sensitivityAxes.includes(axis))throw Error('Unknown sensitivity axis')
- const premium=state.street==='Preflop'&&isDoubleSuitedAces(view.seats.find(s=>s.id===view.heroId)!.cards.filter(c=>c!==null))
+ const premium=state.street==='Preflop'
  if(axis==='sizing'&&!premium&&(!future||state.street==='River'))throw Error('Sizing sensitivity needs possible future streets')
  const base=profileFor(style,overrides,id)
  // Fixed proposal count and batch across variants. No wall-clock early stop:

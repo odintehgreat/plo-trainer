@@ -306,6 +306,32 @@ try{
   assert.equal(await page.locator('.practice-event').textContent(),'Blinds posted · cards dealt')
  }finally{await page.close()}
  }
+ // Fit optional preflop sizing target and export a seeded train/holdout report.
+ {
+ const page=await browser.newPage({viewport:{width:820,height:1000},reducedMotion:'reduce',acceptDownloads:true})
+ try{
+  await page.goto('http://localhost:4173')
+  await page.getByText('Settings',{exact:true}).first().click()
+  await page.getByText('Individual opponents',{exact:true}).click()
+  await page.getByText('Optional street sizing targets',{exact:true}).click()
+  await page.getByLabel('Preflop sizing target',{exact:true}).fill('60')
+  await page.getByLabel('Hands per candidate').selectOption('100')
+  await page.getByRole('button',{name:/Fit statistical targets/}).click()
+  const report=page.getByRole('region',{name:'Calibration report'})
+  await report.waitFor({timeout:90000})
+  assert.match(await report.textContent(),/independent 200-hand holdout/)
+  assert.match(await report.textContent(),/Street sizing/)
+  await report.getByText('Preflop class, position, raise tier and stack depth · holdout',{exact:true}).click()
+  assert.match(await report.textContent(),/Unraised/)
+  const downloadPromise=page.waitForEvent('download',{timeout:15000})
+  await report.getByRole('button',{name:'Export calibration report (JSON)'}).click()
+  const download=await downloadPromise
+  assert.match(download.suggestedFilename(),/^plometry-calibration-seat-2-seed-42\.json$/)
+  await report.getByRole('button',{name:'Apply fitted policy weights'}).click()
+  await report.waitFor({state:'detached'})
+  assert.equal(await page.getByLabel('Preflop sizing target',{exact:true}).inputValue(),'60')
+ }finally{await page.close()}
+ }
  // Premium aces: the real worker + coach must recommend raising, not limping on the button.
  for(const [kind,width] of [['button',390],['bb',1920],['threeBet',390],['multiway',1920],['capped',390]]){
  const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'})

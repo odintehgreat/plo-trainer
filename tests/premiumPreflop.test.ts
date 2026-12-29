@@ -41,13 +41,16 @@ test('all seven normal bot styles raise double-suited aces almost always on the 
  assert.equal(passive.action,'call','Explicit zero aggression stays zero')
 })
 
-test('versioned likelihood distinguishes premium aces without changing old saved observations or nonpremium policy',()=>{
+test('versioned likelihood distinguishes premium aces and preserves both legacy preflop policies',()=>{
  const h=premiumAcesHand(),o=botMoveForHand(h,'Balanced',()=>.1).observation!
  const ctx={...o.context,sizing:undefined},newObs={...o,context:ctx,action:'raise' as const},old={...newObs,context:{...ctx,preflopPolicy:undefined}}
  assert.ok(holdingLikelihood(old,premiumAces,strength)<.5)
  assert.ok(holdingLikelihood(newObs,premiumAces,strength)>.98)
  const other=['Ks','Kh','Js','Th'] as const
- assert.equal(holdingLikelihood(newObs,[...other],strength),holdingLikelihood(old,[...other],strength))
+ const v1={...newObs,context:{...ctx,preflopPolicy:1}}
+ assert.equal(holdingLikelihood(v1,[...other],strength),holdingLikelihood(old,[...other],strength))
+ assert.ok(holdingLikelihood(newObs,[...other],strength)>holdingLikelihood(v1,[...other],strength))
+ assert.ok(holdingLikelihood(v1,premiumAces,strength)>.98)
  assert.throws(()=>actionThresholds(ctx,o.profile,.9),/holding assessment/)
  const check:ActionContext={...ctx,check:true,call:0,canAggress:false}
  const locked={...newObs,context:check}

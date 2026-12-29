@@ -1,7 +1,7 @@
 import {actorLegal} from './bots.ts'
 import {pot,type BettingState} from './betting.ts'
 import {actionCandidates,actionGap,recommendAction,type ActionEstimate} from './actionRecommendation.ts'
-import {isDoubleSuitedAces} from './preflopPolicy.ts'
+import {isDoubleSuitedAces,preflopHolding,preflopPosition} from './preflopPolicy.ts'
 import type {CardCode} from './cards.ts'
 
 /** Strategy prior for a premium starting hand, separate from the raw EV table.
@@ -31,4 +31,35 @@ export function premiumPreflopPreference(state:BettingState,hole:CardCode[],rows
  const choice=max&&(lowSamples||!gap||gap.gap<=gap.margin)?max:raises[0]
  const modelClearlyAgrees=clear?.action===choice.action&&clear.risk===choice.risk
  return {choice,raw,modelClearlyAgrees,modelClearlyDisagrees:!!clear&&!modelClearlyAgrees,lowSamples,headsUp,onButton}
+}
+
+
+/** A narrow starting-hand tie-break, not a solved action chart. Respect clear
+ * modeled differences and price; otherwise teach value in position and low-pair
+ * pot control. Premium AA keeps its explicit stronger prior. */
+export function strategicPreflopPreference(state:BettingState,hole:CardCode[],rows:ActionEstimate[]){
+ const premium=premiumPreflopPreference(state,hole,rows)
+ if(premium)return {...premium,kind:'premium' as const}
+ if(state.street!=='Preflop')return null
+ const legal=actorLegal(state)
+ if(!legal||legal.max===null||legal.min===null||!rows.length)return null
+ if(!rows.every(r=>Number.isFinite(r.ev)&&Number.isFinite(r.margin)&&r.margin>=0&&Number.isFinite(r.effectiveSamples)&&r.effectiveSamples>=20&&(
+  r.action===(legal.check?'check':'call')&&r.risk===legal.call||
+  r.action===legal.aggressive&&Number.isSafeInteger(r.risk)&&r.risk>=legal.min!&&r.risk<=legal.max!
+ )))return null
+ const passive=rows.find(r=>r.action===(legal.check?'check':'call'))
+ if(!passive||recommendAction(rows))return null
+ const raw=actionCandidates(rows).sort((a,b)=>b.ev-a.ev||a.risk-b.risk)[0]
+ const holding=preflopHolding(hole).tier,live=state.players.filter(p=>!p.folded)
+ const inPosition=live.every(p=>p.id===state.actorId||preflopPosition(state,state.actorId!)>preflopPosition(state,p.id))
+ const close=(r:ActionEstimate)=>{const gap=actionGap(raw,r);return raw.ev-r.ev<=Math.max(state.bigBlind,gap?.margin??0)}
+ let choice:ActionEstimate|undefined
+ if(holding==='Strong'&&state.currentBet<=state.bigBlind&&inPosition&&raw.action!==legal.aggressive&&raw.action!=='fold'){
+  const raises=rows.filter(r=>r.action===legal.aggressive&&r.ev>=0&&close(r)).sort((a,b)=>b.ev-a.ev||b.risk-a.risk)
+  const max=raises.find(r=>r.risk===legal.max),gap=max&&actionGap(raises[0],max)
+  choice=max&&gap&&gap.gap<=gap.margin?max:raises[0]
+ }
+ if(holding==='Low pairs'&&raw.action===legal.aggressive&&state.currentBet<=state.bigBlind&&legal.call/Math.max(1,pot(state)+legal.call)<=.25&&passive.ev>=0&&close(passive))choice=passive
+ if(!choice)return null
+ return {choice,raw,modelClearlyAgrees:false,modelClearlyDisagrees:false,lowSamples:rows.some(r=>r.effectiveSamples<200),kind:'class' as const}
 }

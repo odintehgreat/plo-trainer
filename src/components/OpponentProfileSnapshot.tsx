@@ -1,12 +1,13 @@
 import type {OpponentProfile} from '../engine/opponentContext'
 import type {HandEvidence} from '../engine/responseHandEvidence'
 import type {Count} from '../engine/hudStats'
+import {sizingBiasFor} from '../engine/actionPolicy'
 import {meanSizing} from '../engine/sizingStats'
 
 const pct=(n:number)=>Math.round(n*100)+'%'
 const rate=(c:Count|undefined)=>c?.opportunities?pct(c.hits/c.opportunities)+' ('+c.hits+'/'+c.opportunities+')':'— (0 opportunities)'
 export function OpponentProfileSnapshot({opponent:o,evidence}:{opponent:OpponentProfile;evidence?:HandEvidence}){
- const bias=o.profile.sizingBias??0,mean=meanSizing(o.sizing)
+ const bias=sizingBiasFor(o.profile,o.street),mean=meanSizing(o.sizing)
  return <details className="opponent-profile-snapshot">
   <summary>{o.name} · tendency profile</summary>
   <small><strong>Configured: {o.label}</strong> · sizing {bias<0?'smaller':bias>0?'larger':'neutral'}{bias!==0?' ('+(bias>0?'+':'')+bias.toFixed(2)+')':''}</small>

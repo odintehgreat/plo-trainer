@@ -5,15 +5,17 @@ import type {ArchivedHand} from './sessionArchive.ts'
 import {hudStats,type Count,type HudRow} from './hudStats.ts'
 import {observedSizing,type SizingSummary} from './sizingStats.ts'
 import {RIVER_POLICY_VERSION} from './riverPolicy.ts'
-import {PREFLOP_POLICY_VERSION} from './preflopPolicy.ts'
+import {sizingBiasFor} from './actionPolicy.ts'
+import {streets} from './betting.ts'
+import {PREFLOP_POLICY_VERSION,preflopPosition,type PreflopRaiseTier} from './preflopPolicy.ts'
 
 export type Tendency='check'|'fold'|'call'|'raise'
-export type OpponentProfile={id:number;name:string;label:string;profile:BotProfile;observed:Record<Tendency,Count>;hud?:HudRow;sizing?:SizingSummary;street:string;multiway:boolean}
+export type OpponentProfile={id:number;name:string;label:string;profile:BotProfile;observed:Record<Tendency,Count>;preflopFacing?:Partial<Record<PreflopRaiseTier,Record<Tendency,Count>>>;hud?:HudRow;sizing?:SizingSummary;street:string;multiway:boolean}
 export type OpponentContext=Record<number,OpponentProfile>
 const keys=['preAgg','preFold','threeBet','flopAgg','flopFold'] as const
 /** Targets are descriptive; compare only settings that actually affect the policy. */
 function samePolicy(a:BotProfile,b:BotProfile){
- return a.aggression===b.aggression&&a.fold===b.fold&&(a.sizingBias??0)===(b.sizingBias??0)&&!!a.weights===!!b.weights&&keys.every(k=>a.weights?.[k]===b.weights?.[k])
+ return a.aggression===b.aggression&&a.fold===b.fold&&streets.every(street=>sizingBiasFor(a,street)===sizingBiasFor(b,street))&&!!a.weights===!!b.weights&&keys.every(k=>a.weights?.[k]===b.weights?.[k])
 }
 const counter=():Count=>({hits:0,opportunities:0})
 /** Only prior completed hands, same seat/policy/street and heads-up vs multiway.
@@ -27,6 +29,7 @@ export function opponentContext(state:BettingState,scenario:Scenario,style:BotSt
   if(p.id===scenario.heroId||p.remaining===0)continue
   const profile=profileFor(style,overrides,p.id)
   const observed={check:counter(),fold:counter(),call:counter(),raise:counter()}
+  const preflopFacing:OpponentProfile['preflopFacing']={}
   for(const {hand,history} of pastHands){
    if(!hand.result)continue
    const moves=history.filter(m=>m.id===p.id&&m.street===street&&m.observation&&m.observation.action===m.action&&samePolicy(m.observation.profile,profile)&&m.observation.context.strategy?.street===street&&(street!=='River'||m.observation.context.riverPolicy===RIVER_POLICY_VERSION)&&(street!=='Preflop'||m.observation.context.preflopPolicy===PREFLOP_POLICY_VERSION)&&(m.observation.context.strategy.opponents>1)===multiway)
@@ -34,8 +37,12 @@ export function opponentContext(state:BettingState,scenario:Scenario,style:BotSt
    const facing=moves.find(m=>!m.observation!.context.check&&m.observation!.context.call>0&&['fold','call','raise'].includes(m.action))
    if(check){observed.check.opportunities++;if(check.action==='check')observed.check.hits++}
    if(facing)for(const key of ['fold','call','raise'] as const){observed[key].opportunities++;if(facing.action===key)observed[key].hits++}
+   if(street==='Preflop')for(const tier of ['Raised','Reraised'] as const){
+    const match=moves.find(m=>{const c=m.observation!.context;return c.preflopTier===tier&&c.call>0&&c.canAggress&&c.preflopPosition!==undefined&&Math.abs(c.preflopPosition-preflopPosition(state,p.id))<=.2&&['fold','call','raise'].includes(m.action)})
+    if(match){const counts=preflopFacing[tier]??={check:counter(),fold:counter(),call:counter(),raise:counter()};for(const key of ['fold','call','raise'] as const){counts[key].opportunities++;if(match.action===key)counts[key].hits++}}
+   }
   }
-  result[p.id]={id:p.id,name:seatName(scenario,p.id),label:botStyles.find(s=>samePolicy(botProfiles[s],profile))??'Custom',profile,observed,hud:hud[p.id],sizing:sizes[p.id]?.[street],street,multiway}
+  result[p.id]={id:p.id,name:seatName(scenario,p.id),label:botStyles.find(s=>samePolicy(botProfiles[s],profile))??'Custom',profile,observed,...(street==='Preflop'?{preflopFacing}:{}),hud:hud[p.id],sizing:sizes[p.id]?.[street],street,multiway}
  }
  return result
 }
