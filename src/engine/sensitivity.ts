@@ -6,7 +6,7 @@ import type {ActionEstimate} from './actionRecommendation.ts'
 
 export function varyFoldPolicy(base:BotProfile,delta:number):BotProfile{
  const shift=(n:number)=>Math.max(0,Math.min(1,n+delta))
- return {...base,fold:shift(base.fold),weights:base.weights?{...base.weights,preFold:shift(base.weights.preFold),flopFold:shift(base.weights.flopFold)}:undefined}
+ return {...base,fold:shift(base.fold),weights:base.weights?{...base.weights,preFold:shift(base.weights.preFold),flopFold:shift(base.weights.flopFold)}:undefined,...(base.headsUpWeights?{headsUpWeights:{...base.headsUpWeights,preFold:shift(base.headsUpWeights.preFold),flopFold:shift(base.headsUpWeights.flopFold)}}:{})}
 }
 
 export type SensitivityAxis='fold'|'aggression'|'sizing'
@@ -15,7 +15,7 @@ export function sensitivityProfile(base:BotProfile,axis:SensitivityAxis,delta:nu
  if(delta===0)return base
  const shift=(n:number)=>Math.max(0,Math.min(1,n+delta))
  if(axis==='fold')return varyFoldPolicy(base,delta)
- if(axis==='aggression')return {...base,aggression:shift(base.aggression),weights:base.weights?{...base.weights,preAgg:shift(base.weights.preAgg),threeBet:shift(base.weights.threeBet),flopAgg:shift(base.weights.flopAgg)}:undefined}
+ if(axis==='aggression')return {...base,aggression:shift(base.aggression),weights:base.weights?{...base.weights,preAgg:shift(base.weights.preAgg),threeBet:shift(base.weights.threeBet),flopAgg:shift(base.weights.flopAgg)}:undefined,...(base.headsUpWeights?{headsUpWeights:{...base.headsUpWeights,preAgg:shift(base.headsUpWeights.preAgg),threeBet:shift(base.headsUpWeights.threeBet),flopAgg:shift(base.headsUpWeights.flopAgg)}}:{})}
  return {...base,sizingBias:Math.max(-1,Math.min(1,(base.sizingBias??0)+delta)),...(base.streetSizingBias?{streetSizingBias:Object.fromEntries(Object.entries(base.streetSizingBias).map(([street,bias])=>[street,Math.max(-1,Math.min(1,bias+delta))]))}:{})}
 }
 

@@ -13,7 +13,7 @@ export function OpponentProfileSnapshot({opponent:o,evidence}:{opponent:Opponent
   <summary>{o.name} · tendency profile</summary>
   <small><strong>Configured: {o.label}</strong> · sizing {bias<0?'smaller':bias>0?'larger':'neutral'}{bias!==0?' ('+(bias>0?'+':'')+bias.toFixed(2)+')':''}</small>
   {o.profile.targets&&<small>Targets: VPIP {Math.round(o.profile.targets.vpip)+'%'} · PFR {Math.round(o.profile.targets.pfr)+'%'} · flop c-bet {Math.round(o.profile.targets.flopCbet)+'%'}</small>}
-  <small>Policy weights (not frequencies): aggression {pct(o.profile.aggression)} · fold {pct(o.profile.fold)}{o.profile.weights?' · fitted preflop/flop settings':''}</small>
+  <small>Policy weights (not frequencies): aggression {pct(o.profile.aggression)} · fold {pct(o.profile.fold)}{o.profile.weights?' · fitted preflop/flop settings':o.profile.headsUpWeights?' · two-seat table defense preset':''}</small>
   <small><strong>Observed · retained hands (all policies)</strong></small>
   <small>VPIP {rate(o.hud?.VPIP)} · PFR {rate(o.hud?.PFR)} · flop c-bet {rate(o.hud?.['Flop c-bet'])}</small>
   <small>{o.street} sizing: {mean===null?'—':pct(mean)} of legal range · {o.sizing?.flexible??0} flexible, {o.sizing?.fixed??0} fixed, {o.sizing?.unknown??0} unknown</small>

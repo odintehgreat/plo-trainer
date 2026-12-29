@@ -62,7 +62,7 @@ export function opponentPrompt(move:BotMove){
 
 export const botProfiles:Record<BotStyle,BotProfile>={
  Passive:{aggression:0.07,fold:0.25,archetype:'passive'},Balanced:{aggression:0.20,fold:0.35,archetype:'balanced',weights:{preAgg:.34,preFold:.30,threeBet:.28,flopAgg:.34,flopFold:.35}},Aggressive:{aggression:0.40,fold:0.25,archetype:'aggressive',sizingBias:.2},
- 'Tight-passive':{aggression:0.08,fold:0.55,archetype:'tight-passive'},'Loose-passive':{aggression:0.08,fold:0.12,archetype:'loose-passive'},
+ 'Tight-passive':{aggression:.08,fold:.55,archetype:'tight-passive',headsUpWeights:{preAgg:.22,preFold:.40,threeBet:.16,flopAgg:.13,flopFold:.55}},'Loose-passive':{aggression:0.08,fold:0.12,archetype:'loose-passive'},
  'Tight-aggressive':{aggression:0.38,fold:0.55,archetype:'tight-aggressive',sizingBias:.1,weights:{preAgg:.43,preFold:.52,threeBet:.38,flopAgg:.40,flopFold:.52}},'Loose-aggressive':{aggression:0.48,fold:0.12,archetype:'loose-aggressive',sizingBias:.3,weights:{preAgg:.52,preFold:.16,threeBet:.5,flopAgg:.5,flopFold:.16}}
 }
 export function ownStrength(hand:ManualHand,id:number){

@@ -93,7 +93,7 @@ export function fitProfile(config:Scenario,id:number,profile:BotProfile,style:Bo
   const sizes=Object.fromEntries(targetStreets.map(s=>{const x=r.sizing[s];return [s,loss(x.mean===null?null:100*x.mean,x.flexible,profile.sizingTargets![s]!)]})) as Partial<Record<Street,number>>
   return {pre,post,sizes,total:pre+post+Object.values(sizes).reduce((sum,n)=>sum+n,0)}
  }
- let best={...profile,targets,weights:profile.weights??{preAgg:profile.aggression,preFold:profile.fold,threeBet:profile.aggression,flopAgg:profile.aggression,flopFold:profile.fold}}
+ let best={...profile,targets,weights:profile.weights??(config.seats.length===2?profile.headsUpWeights:undefined)??{preAgg:profile.aggression,preFold:profile.fold,threeBet:profile.aggression,flopAgg:profile.aggression,flopFold:profile.fold}}
  const evalProfile=(p:BotProfile)=>score(simulateProfileReport(config,id,p,style,count,seed,false))
  const total=1+4*(5+targetStreets.length)+2
  let bestScore=evalProfile(best),done=1;const tick=()=>onProgress?.(++done/total)

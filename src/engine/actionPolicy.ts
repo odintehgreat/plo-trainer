@@ -8,8 +8,9 @@ import { analyzePreflop } from './preflop.ts'
 import {riverHolding,riverThresholds,RIVER_POLICY_VERSION,type RiverHolding} from './riverPolicy.ts'
 import {isDoubleSuitedAces,premiumAcesThresholds,preflopHolding,preflopThresholds,PREFLOP_POLICY_VERSION,LEGACY_PREMIUM_PREFLOP_VERSION,type PreflopHolding,type PreflopRaiseTier} from './preflopPolicy.ts'
 
-export interface BotProfile {archetype?:RegArchetype;aggression:number;fold:number;sizingBias?:number;streetSizingBias?:Partial<Record<Street,number>>;sizingTargets?:Partial<Record<Street,number>>;weights?:{preAgg:number;preFold:number;threeBet:number;flopAgg:number;flopFold:number};targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
-export interface ActionContext {regPolicy?:number;tablePressure?:TablePressure;eligiblePrice?:number;preflopPolicy?:number;preflopPosition?:number;preflopTier?:PreflopRaiseTier;preflopEffectiveBB?:number;riverPolicy?:number;riverPrice?:number;check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number;facingRaise?:boolean;hasInitiative?:boolean};sizing?:{min:number;max:number;amount?:number}}
+export interface ContextWeights {preAgg:number;preFold:number;threeBet:number;flopAgg:number;flopFold:number}
+export interface BotProfile {archetype?:RegArchetype;aggression:number;fold:number;sizingBias?:number;streetSizingBias?:Partial<Record<Street,number>>;sizingTargets?:Partial<Record<Street,number>>;weights?:ContextWeights;headsUpWeights?:ContextWeights;targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
+export interface ActionContext {regPolicy?:number;tablePressure?:TablePressure;eligiblePrice?:number;preflopPolicy?:number;preflopPosition?:number;preflopTier?:PreflopRaiseTier;preflopEffectiveBB?:number;riverPolicy?:number;riverPrice?:number;check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{tableSize?:number;street:string;position:number;opponents:number;spr:number;facingRaise?:boolean;hasInitiative?:boolean};sizing?:{min:number;max:number;amount?:number}}
 export interface ActionObservation {action:Action;board:CardCode[];context:ActionContext;profile:BotProfile}
 export interface ActionInference {live:ActionObservation[][];folded:ActionObservation[][]}
 
@@ -20,10 +21,17 @@ export function strategicContext(state:BettingState,id:number){
  const n=state.players.length,button=state.players.findIndex(q=>q.id===state.dealerId)
  const offset=(state.players.findIndex(q=>q.id===id)-button+n)%n
  const order=state.street==='Preflop'?(offset+(n===2?0:n-3)+n)%n:(offset+n-1)%n
- return {facingRaise:state.currentBet>state.bigBlind,hasInitiative:state.initiativeId===id,street:state.street,position:order/Math.max(1,n-1),opponents:live.length,spr:Math.min(p.remaining,Math.max(0,...live.map(q=>q.remaining)))/Math.max(1,pot(state))}
+ return {tableSize:n,facingRaise:state.currentBet>state.bigBlind,hasInitiative:state.initiativeId===id,street:state.street,position:order/Math.max(1,n-1),opponents:live.length,spr:Math.min(p.remaining,Math.max(0,...live.map(q=>q.remaining)))/Math.max(1,pot(state))}
+}
+/** A heads-up preset applies only at a two-seat table, not after folds at a
+ * multiway table. Explicit fitted weights take precedence. Old observations
+ * lack this field and keep their original semantics. */
+export function profileAtTableSize(profile:BotProfile,tableSize?:number):BotProfile{
+ return tableSize===2&&!profile.weights&&profile.headsUpWeights?{...profile,weights:profile.headsUpWeights}:profile
 }
 /** Shared thresholds: the bot uses one random draw, aggression takes precedence over folding. */
 export function actionThresholds(context:ActionContext,profile:BotProfile,strength:number,river?:RiverHolding|null,premiumAces?:boolean|PreflopHolding,postflop?:PostflopHolding|null){
+ profile=profileAtTableSize(profile,context.strategy?.tableSize)
  if(context.regPolicy!==undefined&&context.regPolicy!==REG_POLICY_VERSION)throw Error('Unknown regular policy version')
  if(context.regPolicy!==undefined&&context.strategy?.street!=='Preflop'){
   if(context.regPolicy!==REG_POLICY_VERSION||!postflop||!profile.archetype)throw Error('Regular policy requires versioned postflop assessment')

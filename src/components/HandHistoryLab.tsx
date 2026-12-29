@@ -1,3 +1,4 @@
+import {OpponentLeaguePanel} from './OpponentLeaguePanel'
 import {ForumCaseLab} from './ForumCaseLab'
 import {ImportedDecisionReview} from './ImportedDecisionReview'
 import {useMemo,useState} from 'react'
@@ -35,7 +36,7 @@ export function HandHistoryLab(){
  <div className="control-row"><button type="button" disabled={!text.trim()} onClick={()=>importText(text)}>Import histories</button><button type="button" disabled={!data.hands.length} onClick={download}>Export pseudonymized JSON</button><button type="button" disabled={!data.hands.length} onClick={()=>setClear(v=>!v)}>{clear?'Cancel clear':'Clear imported data'}</button>{clear&&<button type="button" onClick={()=>{try{persist({salt:'',hands:[]});setClear(false);setNotice('Imported histories cleared.')}catch(e){setError(String(e))}}}>Confirm clear</button>}</div>
  {notice&&<p role="status">{notice}</p>}{error&&<p role="alert" style={{whiteSpace:'pre-line'}}>{error}</p>}
  <small>Supported: complete English PokerStars text cash histories, standard blinds, no antes/straddles; unsupported or inconsistent hands are rejected rather than guessed. Up to 1,000 local hands. Forum examples are selective, not a reliable sample of a player's full range.</small>
- <ForumCaseLab/><ImportedDecisionReview hands={data.hands}/><h2>Observed player tendencies</h2><p>{data.hands.length} validated hands · {profiles.length} player/table-size groups. Sample counts matter; results are not solver advice.</p>
+ <ForumCaseLab/><OpponentLeaguePanel/><ImportedDecisionReview hands={data.hands}/><h2>Observed player tendencies</h2><p>{data.hands.length} validated hands · {profiles.length} player/table-size groups. Sample counts matter; results are not solver advice.</p>
  {focused&&<><label>Player and table size <select aria-label="Imported player" value={focused.alias+':'+focused.tableSize} onChange={e=>setSelected(e.target.value)}>{profiles.map(r=><option key={r.alias+':'+r.tableSize} value={r.alias+':'+r.tableSize}>{r.alias} · {r.tableSize} seats · {r.counts.VPIP.opportunities} hands</option>)}</select></label>
  <p><strong>{focused.archetype?'Tentative '+focused.archetype:'Unclassified'}</strong> · Labels require at least 80 hands at 5–6 seats and separated VPIP/PFR thresholds. Heads-up profiles remain descriptive.</p>
  <div className="calibration-scroll"><table><thead><tr>{metrics.map(k=><th key={k}>{k}</th>)}</tr></thead><tbody><tr>{metrics.map(k=><td key={k}>{rate(focused.counts[k])}</td>)}</tr></tbody></table></div>

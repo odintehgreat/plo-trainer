@@ -14,7 +14,8 @@
     "benchmark:future": "node scripts/benchmark-future.ts",
     "benchmark:evaluator": "node scripts/benchmark-evaluator.ts",
     "benchmark:preflop": "node scripts/benchmark-premium-preflop.ts",
-    "benchmark:calibration": "node scripts/benchmark-calibration.ts"
+    "benchmark:calibration": "node scripts/benchmark-calibration.ts",
+    "benchmark:league": "node scripts/benchmark-league.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

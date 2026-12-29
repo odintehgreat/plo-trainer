@@ -15,7 +15,7 @@ export type OpponentContext=Record<number,OpponentProfile>
 const keys=['preAgg','preFold','threeBet','flopAgg','flopFold'] as const
 /** Targets are descriptive; compare only settings that actually affect the policy. */
 function samePolicy(a:BotProfile,b:BotProfile){
- return a.archetype===b.archetype&&a.aggression===b.aggression&&a.fold===b.fold&&streets.every(street=>sizingBiasFor(a,street)===sizingBiasFor(b,street))&&!!a.weights===!!b.weights&&keys.every(k=>a.weights?.[k]===b.weights?.[k])
+ return a.archetype===b.archetype&&a.aggression===b.aggression&&a.fold===b.fold&&streets.every(street=>sizingBiasFor(a,street)===sizingBiasFor(b,street))&&!!a.weights===!!b.weights&&keys.every(k=>a.weights?.[k]===b.weights?.[k]&&a.headsUpWeights?.[k]===b.headsUpWeights?.[k])
 }
 const counter=():Count=>({hits:0,opportunities:0})
 /** Only prior completed hands, same seat/policy/street and heads-up vs multiway.
@@ -32,7 +32,7 @@ export function opponentContext(state:BettingState,scenario:Scenario,style:BotSt
   const preflopFacing:OpponentProfile['preflopFacing']={}
   for(const {hand,history} of pastHands){
    if(!hand.result)continue
-   const moves=history.filter(m=>m.id===p.id&&m.street===street&&m.observation&&m.observation.action===m.action&&samePolicy(m.observation.profile,profile)&&m.observation.context.strategy?.street===street&&(street!=='River'||m.observation.context.riverPolicy===RIVER_POLICY_VERSION)&&(street!=='Preflop'||m.observation.context.preflopPolicy===PREFLOP_POLICY_VERSION)&&(m.observation.context.strategy.opponents>1)===multiway)
+   const moves=history.filter(m=>m.id===p.id&&m.street===street&&m.observation&&m.observation.action===m.action&&samePolicy(m.observation.profile,profile)&&m.observation.context.strategy?.street===street&&(street!=='River'||m.observation.context.riverPolicy===RIVER_POLICY_VERSION)&&(street!=='Preflop'||m.observation.context.preflopPolicy===PREFLOP_POLICY_VERSION)&&(m.observation.context.strategy.opponents>1)===multiway&&(!profile.headsUpWeights||!!profile.weights||(m.observation.context.strategy.tableSize===2)===(state.players.length===2)))
    const check=moves.find(m=>m.observation!.context.check&&m.observation!.context.canAggress&&(m.action==='check'||m.action==='bet'||m.action==='raise'))
    const facing=moves.find(m=>!m.observation!.context.check&&m.observation!.context.call>0&&['fold','call','raise'].includes(m.action))
    if(check){observed.check.opportunities++;if(check.action==='check')observed.check.hits++}

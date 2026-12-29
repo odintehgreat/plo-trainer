@@ -1,4 +1,4 @@
-import type {ActionContext,BotProfile} from './actionPolicy.ts'
+import {profileAtTableSize,type ActionContext,type BotProfile} from './actionPolicy.ts'
 import type {BettingState} from './betting.ts'
 import type {PostflopHolding} from './postflopHolding.ts'
 import {riverThresholds} from './riverPolicy.ts'
@@ -20,7 +20,7 @@ export function isPressureProfile(p:BotProfile){return (p.weights?.threeBet??p.a
 export function publicTablePressure(state:BettingState,id:number,profiles:(id:number)=>BotProfile):TablePressure{
  const actor=state.players.find(p=>p.id===id)
  const funded=state.players.filter(p=>p.id!==id&&!p.folded&&p.remaining>Math.max(0,state.currentBet-p.street)&&!!actor&&actor.remaining>0)
- const others=funded.map(p=>profiles(p.id))
+ const others=funded.map(p=>profileAtTableSize(profiles(p.id),state.players.length))
  return {funded:others.length,aggressive:others.filter(isPressureProfile).length,sticky:others.filter(p=>(p.weights?.flopFold??p.fold)<=.22).length,tight:others.filter(p=>(p.weights?.preFold??p.fold)>=.48).length}
 }
 
