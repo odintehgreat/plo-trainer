@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M17.4/M17.6/M17.7 — Aggression and sizing sensitivity, predictive bars
+
+- Matched opponent sensitivity now supports fold, aggression and future-street wager sizing, retaining historical evidence and current profiles. Shows predictive response changes and future aggression/size diagnostics alongside EV changes. Aggression modifies the existing size mixture indirectly; isolated sizing perturbations do not alter immediate response odds.
+- Added selected-action response bars for each opponent with separate reach probability, conditional fold/call/check/bet-or-raise frequencies, unreached states and reach-specific low-ESS warnings. No private hands exposed or betting rules changed.
+- Prior regression 52388441458 passed; both layout jobs in 52388441413 reached the clear-sensitivity assertion and read the result before it unmounted. Clear now hides results immediately; browser test waits for detachment. Added graphical response and aggression-mode assertions. Local build, lint (existing warnings) and 138 tests passed; latest browser/deployment validation pending.
+
 ## 2026-12-28 — M17.7/M17.8/M16.2 — Paired action confidence and raise-to sizing
 
 - Main response EV now accumulates all candidate pair differences from the same weighted proposals, including virtual fold. Uses stable online moments and conservative simultaneous approximate normal margins. Highlighting requires separation from every evaluated alternative and sufficient ESS; learning feedback uses the same comparison rule. Ordinary individual EV margins remain visible, alongside expandable paired EV gaps.

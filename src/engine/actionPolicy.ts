@@ -4,7 +4,7 @@ import type { CardCode } from './cards.ts'
 import { fiveCardRank } from './madeHand.ts'
 import { analyzePreflop } from './preflop.ts'
 
-export interface BotProfile {aggression:number;fold:number;weights?:{preAgg:number;preFold:number;threeBet:number;flopAgg:number;flopFold:number};targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
+export interface BotProfile {aggression:number;fold:number;sizingBias?:number;weights?:{preAgg:number;preFold:number;threeBet:number;flopAgg:number;flopFold:number};targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
 export interface ActionContext {check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number;facingRaise?:boolean};sizing?:{min:number;max:number;amount?:number}}
 export interface ActionObservation {action:Action;board:CardCode[];context:ActionContext;profile:BotProfile}
 export interface ActionInference {live:ActionObservation[][];folded:ActionObservation[][]}
@@ -104,7 +104,7 @@ export function createStrengthEvaluator(){
 /** Mixture of uniform exploration and three legal size buckets. */
 export function sizingChoices(min:number,max:number,strength:number,profile:BotProfile){
  const sizes=[min,Math.round((min+max)/2),max]
- const large=Math.max(.1,Math.min(.8,.15+.5*strength+.2*profile.aggression))
+ const large=Math.max(.1,Math.min(.8,.15+.5*strength+.2*profile.aggression+.4*Math.max(-1,Math.min(1,profile.sizingBias??0))))
  const first=.7-large*.6,second=Math.max(0,.3-large*.4)
  return {sizes,weights:[first,second,1-first-second]}
 }

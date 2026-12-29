@@ -30,3 +30,8 @@ Outstanding: verify 2, 6 and 10 seats at 320, 390, 820 and 1440px; keyboard navi
 
 - Prior regression 52384659255 passed. Both layout jobs of 52384659256 reached the capped-call sensitivity fixture and timed out at the exact Opponent accessible label; earlier payout and pot-fraction checks did not report failures before that point. Explicit aria-label added; new execution is required to confirm.
 - New browser assertions check raw additional-size slider, derived street-total preview in chips and BB, paired confidence table on the capped call, and sensitivity selection. Local build, 135 tests and lint (existing warnings) passed; browser rerun, deployment and physical tablet validation pending.
+
+## Follow-up: broader sensitivity and response predictions
+
+- Previous regression 52388441458 passed. Both browsers in layout run 52388441413 reached sensitivity clear, then reported one result still mounted rather than zero. The updated event explicitly clears the result, guards rendering by active selection, and waits for detachment in the test. Earlier raise-to and paired confidence assertions passed before that failure.
+- Browser assertions cover selected-size bar normalization on a seeded heads-up opening, conditional/reach labels for capped-call seats, aggression sensitivity result and unavailable sizing mode on river, and read-only pot ledger. Engine fixtures cover normalized probabilities, exact size selection, checks versus calls, future-only sizing effect and matched aggression response changes. Local build, lint (existing warnings) and 138 tests passed. New cross-browser CI and physical tablet tests pending.

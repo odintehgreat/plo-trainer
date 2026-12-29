@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {pairedDifference,sensitivity,varyFoldPolicy} from '../src/engine/sensitivity.ts'
+import {pairedDifference,sensitivity,varyFoldPolicy,sensitivityProfile} from '../src/engine/sensitivity.ts'
+import {actionThresholds,sizingProbability,sizingChoices} from '../src/engine/actionPolicy.ts'
 import {responseEV} from '../src/engine/responseEV.ts'
 import {presetScenario} from '../src/engine/scenario.ts'
 import {beginHand} from '../src/engine/manualHand.ts'
@@ -52,4 +53,36 @@ test('future-street sensitivity aligns candidate sizes and EV gap changes with b
  assert.equal(base.gapChange!.margin,0)
  assert.ok(base.options.every(r=>r.change.mean===0&&r.change.margin===0))
  assert.throws(()=>sensitivity(args,1),/Choose a live opponent/)
+})
+
+test('aggression and sizing variants preserve unrelated policy fields and normalize sizing',()=>{
+ const base={aggression:.4,fold:.3,weights:{preAgg:.3,preFold:.2,threeBet:.5,flopAgg:.6,flopFold:.4}}
+ const context={check:false,call:4,canAggress:true,aggressive:'raise' as const,pot:15,strategy:{street:'Preflop',position:.5,opponents:1,spr:4,facingRaise:true}}
+ const low=sensitivityProfile(base,'aggression',-.2),high=sensitivityProfile(base,'aggression',.2)
+ assert.ok(actionThresholds(context,low,.6).aggression<actionThresholds(context,high,.6).aggression)
+ assert.equal(low.fold,base.fold);assert.equal(high.weights!.preFold,base.weights.preFold)
+ const small=sensitivityProfile(base,'sizing',-.5),large=sensitivityProfile(base,'sizing',.5)
+ assert.deepEqual(actionThresholds(context,small,.6),actionThresholds(context,large,.6))
+ assert.ok(sizingChoices(4,20,.6,small).weights[2]<sizingChoices(4,20,.6,large).weights[2])
+ for(const p of [small,base,large]){let sum=0;for(let n=4;n<=20;n++)sum+=sizingProbability(4,20,n,.6,p);assert.ok(Math.abs(sum-1)<1e-9)}
+ assert.equal(sensitivityProfile(base,'sizing',4).sizingBias,1)
+})
+test('aggression sweep changes response odds; sizing only changes later paths',()=>{
+ const hand=beginHand(presetScenario(),seededRandom(17)),view=publicEquityScenario(hand,1),evidence=publicActionInference(hand,view,[])
+ const args:Parameters<typeof responseEV>=[view,hand.betting,evidence,'Balanced',{},24,42,4,false]
+ const ag=sensitivity(args,2,'aggression')
+ assert.equal(ag.axis,'aggression')
+ assert.ok(ag.scenarios[0].options.some((r,i)=>(r.response?.raise??0)<(ag.scenarios[2].options[i].response?.raise??0)))
+ assert.throws(()=>sensitivity(args,2,'sizing'),/future streets/)
+ args[8]=true
+ const sizes=sensitivity(args,2,'sizing')
+ assert.equal(sizes.axis,'sizing')
+ assert.deepEqual(sizes.scenarios.map(s=>s.sizingBias),[-.5,0,.5])
+ for(const [i,r] of sizes.scenarios[1].options.entries()){
+  assert.deepEqual(sizes.scenarios[0].options[i].response,r.response)
+  assert.deepEqual(sizes.scenarios[2].options[i].response,r.response)
+  for(const s of sizes.scenarios){const f=s.options[i].futureAggression;if(f?.meanPosition!==null&&f?.meanPosition!==undefined)assert.ok(f.meanPosition>=0&&f.meanPosition<=1)}
+ }
+ assert.ok(sizes.scenarios.some(s=>s.options.some(r=>(r.futureAggression?.perPath??0)>0)))
+ assert.ok(sizes.scenarios[0].options.some((r,i)=>r.futureAggression?.meanAmount!==sizes.scenarios[2].options[i].futureAggression?.meanAmount))
 })

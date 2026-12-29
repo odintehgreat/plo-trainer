@@ -208,9 +208,18 @@ try{
    assert.equal(await sensitivity.locator('tbody tr').count(),2,'Call and fold remain matched across policies')
    assert.ok((await sensitivity.locator('.sensitivity-result').textContent()).includes('gap change'))
    assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),'70','Sensitivity is read-only')
+   const predictions=page.getByRole('region',{name:'Selected action opponent predictions'})
+   await predictions.waitFor()
+   assert.equal(await predictions.locator('[data-response-seat]').count(),2)
+   assert.ok((await predictions.textContent()).includes('Reached'))
+   const sizingOption=sensitivity.getByLabel('Sensitivity tendency').locator('option[value="sizing"]')
+   assert.equal(await sizingOption.isDisabled(),true,'River sizing sweep is unavailable')
+   await sensitivity.getByLabel('Sensitivity tendency').selectOption('aggression')
+   await sensitivity.locator('.sensitivity-result').getByRole('columnheader',{name:'More aggressive'}).waitFor({timeout:30000})
+   assert.ok((await sensitivity.locator('.sensitivity-result').textContent()).includes('Opponent predictions'))
    await page.screenshot({path:'visual-results/sensitivity-'+width+'.png'})
    await sensitivity.getByRole('button',{name:'Clear',exact:true}).click()
-   assert.equal(await sensitivity.locator('.sensitivity-result').count(),0)
+   await sensitivity.locator('.sensitivity-result').waitFor({state:'detached'})
 
   }finally{await page.close()}
  }
@@ -223,6 +232,17 @@ try{
  await page.getByRole('button',{name:'Deal hand',exact:true}).click()
  await page.locator('.playback-controls select').selectOption('0')
  const table=page.locator('.practice-main .practice-table')
+ if(width===390){
+  const buttons=page.getByRole('group',{name:'Legal poker actions'})
+  const sizes=buttons.getByRole('group',{name:'Quick pot sizing'})
+  await sizes.getByRole('button',{name:'Pot / max',exact:true}).click()
+  const predictions=page.getByRole('region',{name:'Selected action opponent predictions'})
+  const raw=await buttons.getByRole('slider',{name:'Bet or raise size'}).inputValue()
+  await page.locator('.response-predictions[data-response-risk="'+raw+'"]').waitFor({timeout:30000})
+  const probabilities=await predictions.locator('.response-prediction-bar').first().locator('[data-probability]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.probability)))
+  assert.ok(probabilities.length>=3&&Math.abs(probabilities.reduce((sum,n)=>sum+n,0)-1)<1e-6)
+  assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),'3')
+ }
  for(let hand=1;hand<=3;hand++){
  await table.locator('[data-hero="true"]').waitFor()
  const hero=await table.locator('[data-hero="true"]').boundingBox(),board=await table.locator('.board-area').boundingBox()

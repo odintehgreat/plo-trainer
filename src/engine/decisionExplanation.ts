@@ -4,7 +4,7 @@ export interface ExplainableEstimate extends ActionEstimate {
  futureDelta:number
  allFold:number
  reraise:number
- responses:{id:number;fold:number;call:number;raise:number;reached:number}[]
+ responses:{id:number;fold:number;call:number;check?:number;raise:number;reached:number}[]
 }
 const labels={uncontested:'Uncontested pots',contested:'Contested showdown',aggression:'Folding to further aggression',future:'Future-street play'} as const
 type Driver=keyof typeof labels
@@ -20,7 +20,7 @@ export function explainDecision(rows:ExplainableEstimate[]){
  const contrasts=best.action==='fold'||other.action==='fold'?[]:best.responses.flatMap(r=>{
   const q=other.responses.find(x=>x.id===r.id)
   if(!q)return []
-  return (['fold','call','raise'] as const).map(action=>({id:r.id,action,best:r.reached*r[action],other:q.reached*q[action]}))
+  return (['fold','call','check','raise'] as const).map(action=>({id:r.id,action,best:r.reached*(r[action]??0),other:q.reached*(q[action]??0)}))
  }).sort((a,b)=>Math.abs(b.best-b.other)-Math.abs(a.best-a.other))
  return {best,other,separated,gap:best.ev-other.ev,comparison:actionGap(best,other),alternatives:candidates.slice(1).map(row=>({row,comparison:actionGap(best,row)})),drivers,opponent:contrasts.find(c=>Math.abs(c.best-c.other)>=.05)??null}
 }

@@ -1,0 +1,27 @@
+import type {ManualHand} from '../engine/manualHand'
+import {seatName} from '../engine/scenario'
+import type {responseEV} from '../engine/responseEV'
+import {useChipDisplay} from './ChipDisplayContext'
+
+type Row=ReturnType<typeof responseEV>[number]
+const percent=(n:number)=>Math.round(n*100)+'%'
+export function OpponentResponseBars({row,hand}:{row:Row;hand:ManualHand}){
+ const {format}=useChipDisplay(hand.betting.bigBlind)
+ const aggressive=row.action==='bet'||row.action==='raise'
+ return <section className="response-predictions" aria-label="Selected action opponent predictions" data-response-risk={row.risk}>
+  <h4>Opponent response · {row.action}{row.risk?' +'+format(row.risk):''}</h4>
+  <small>Predicted action if reached · current street only</small>
+  {row.effectiveSamples<200&&<p className="response-warning">Low overall confidence · {Math.round(row.effectiveSamples)} effective samples</p>}
+  {row.responses.map(r=>{
+   const parts=[{key:'fold',label:'Fold',p:r.fold},{key:'call',label:'Call',p:r.call},...(!aggressive||r.check>0?[{key:'check',label:'Check',p:r.check}]:[]),{key:'raise',label:aggressive?'Raise':'Bet/raise',p:r.raise}]
+   return <div className="response-prediction-seat" key={r.id} data-response-seat={r.id}>
+    <div className="response-prediction-heading"><strong>{seatName(hand.scenario,r.id)}</strong><small>Reached {percent(r.reached)}</small></div>
+    {r.reached>0?<><div className="response-prediction-bar" role="img" aria-label={parts.map(p=>p.label+' '+percent(p.p)).join(', ')}>{parts.map(p=><span key={p.key} data-response-action={p.key} data-probability={p.p} style={{width:p.p*100+'%'}} className={'response-segment-'+p.key}/>)}</div>
+      <div className="response-prediction-labels">{parts.map(p=><span key={p.key}><i className={'response-segment-'+p.key}/>{p.label} {percent(p.p)}</span>)}</div>
+      {r.effectiveSamples<200&&<small className="response-warning">Noisy seat estimate · {Math.round(r.effectiveSamples)} effective reached samples</small>}
+    </>:<small>Not reached in sampled paths</small>}
+   </div>
+  })}
+  <small>Reach is the share of simulations where this seat acts before the model stops at further aggression. Conditional bars are not independent fold probabilities.</small>
+ </section>
+}
