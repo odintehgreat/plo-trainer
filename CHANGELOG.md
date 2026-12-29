@@ -2,6 +2,11 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-29 — M18.3/M18.5 — Opponent league and source-linked case collection
+
+- Added seeded cross-play for seven styles and frozen reference presets, duplicate seat-balanced deals, clustered sampling uncertainty, paired BB/100, optional accounting-only rake, opportunity counts and position/starting-hand/result splits. Browser worker supports 2–10 seats, variable depths, mixed fields, cancellation and JSON export. Tight-passive two-seat settings improve all eight preselected held-out comparisons (mean +14.8 BB/100) but still lose against several styles; retain old multiway, passive and loose-passive presets after their trial changes underperformed. See [benchmark audit](audits/2026-12-29-opponent-league.md).
+- Expanded the forum studies from one to 53 distinct linked published hands (192 action-time decisions, ten concepts). Study earlier decisions, choose legal actions, change hypothetical opponent style, optionally reveal Coach, actual choice and documented result. No fabricated missing actions, future-board leakage or population calibration from curated examples. See [source inventory](design/FORUM-CASE-LIBRARY.md).
+
 ## Real hand-history lab and learning roadmap (M18)
 
 - Introduced local validated PokerStars four-card cash hand-history import, pseudonymized records and JSON export, duplicate detection, and observed player/table-size metrics with opportunity and context breakdowns. Tentative 5–6 seat profile seeds are opt-in; unsupported histories are rejected.
