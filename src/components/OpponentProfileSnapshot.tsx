@@ -1,3 +1,4 @@
+import {archetypeNotes} from '../engine/regPolicy'
 import type {OpponentProfile} from '../engine/opponentContext'
 import type {HandEvidence} from '../engine/responseHandEvidence'
 import type {Count} from '../engine/hudStats'
@@ -16,6 +17,7 @@ export function OpponentProfileSnapshot({opponent:o,evidence}:{opponent:Opponent
   <small><strong>Observed · retained hands (all policies)</strong></small>
   <small>VPIP {rate(o.hud?.VPIP)} · PFR {rate(o.hud?.PFR)} · flop c-bet {rate(o.hud?.['Flop c-bet'])}</small>
   <small>{o.street} sizing: {mean===null?'—':pct(mean)} of legal range · {o.sizing?.flexible??0} flexible, {o.sizing?.fixed??0} fixed, {o.sizing?.unknown??0} unknown</small>
+  {o.profile.archetype&&<small>{archetypeNotes[o.profile.archetype].wins} {archetypeNotes[o.profile.archetype].weakness}</small>}
   <small><strong>Comparable decisions · {o.street}, {o.multiway?'multiway':'heads-up'}, same policy</strong></small>
   <small>Check when able to bet/raise: {rate(o.observed.check)}</small>
   <small>Facing a wager: fold {rate(o.observed.fold)} · call {rate(o.observed.call)} · raise {rate(o.observed.raise)}</small>

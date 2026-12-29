@@ -2,6 +2,13 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-29 — M17.4/M17.6 — Research-guided regular archetypes and table-aware Coach
+
+- Added V1 regular-player policy: credible value and draws, selective blockers/pressure, public initiative, eligible price, SPR, field size and configured aggressive/sticky/tight funded opponents. Tight and passive styles keep meaningful defense/value distinctions; LAG pressure is selective and larger-size biased. New default presets have contextual weights. Old action-time likelihood records remain compatible; existing custom overrides without an archetype remain legacy until a preset is chosen.
+- Coach uses supported joint reraises to discourage marginal late-position opens into multiple aggressive seats, preserving clear EV and premium hands. Added heads-up semi-bluff and sticky-opponent pot-control reasons. Presets expose their intended game plan and potential weaknesses.
+- Added seeded, two-/six-seat [regular-player audit](audits/2026-12-29-regular-player-policy.md) across seven archetypes with action opportunities and net BB/100 ± SE; simulation-only, no rake. Passive HU underperformance and sparse later-street opportunities are explicit follow-ups. Calibration reports now include holdout simulated chip return.
+- Fixed the ambiguous previous Auto-Deal browser test locator (both layouts had reached the recorded fold comparison but selected both the header and data cell). Current visual verification pending.
+
 ## 2026-12-29 — M17.7 — Complete postflop response rounds
 
 - Every postflop candidate now samples the first opposing aggression at a legal size and completes that street; Hero uses a fixed own-card made-hand, draw, eligible-price and stack policy to fold/call/reraise. The public first-response forecast still stops at first aggression, and the existing optional future-street simulation starts only after the round closes. Settlement and paired comparisons use actual final contributions, including side pots and refunds.

@@ -1,3 +1,4 @@
+import {REG_POLICY_VERSION} from './regPolicy.ts'
 import {beginHand,actHand} from './manualHand.ts'
 import {botMoveForHand,type BotProfile,type BotStyle,type BotMove,profileFor} from './bots.ts'
 import {seededRandom} from './partialEquity.ts'
@@ -47,7 +48,7 @@ export function simulateProfileReport(config:Scenario,id:number,profile:BotProfi
   let hand=beginHand({...config,dealerId:config.seats[i%config.seats.length].id},random)
   const history:BotMove[]=[]
   for(let step=0;!hand.result&&step<1000;step++){
-   const actor=hand.betting.actorId!,move=botMoveForHand(hand,style,random,actor===id?profile:profileFor(style,{},actor))
+   const actor=hand.betting.actorId!,move=botMoveForHand(hand,style,random,actor===id?profile:profileFor(style,{},actor),{[id]:profile})
    if(actor===id){
     const s=sizingPosition(move),summary=sizes[move.street as Street]
     if(s){summary[s.kind]++;if(s.kind==='flexible'){const x=s.position;summary.sum+=x;summary.squares+=x*x;summary[x<1/3?'small':x<2/3?'middle':'large']++}}
@@ -71,7 +72,9 @@ export function simulateProfileReport(config:Scenario,id:number,profile:BotProfi
   if(!hand.result)throw Error('Simulation exceeded action limit')
   hands.push({number:i+1,hand,history,checkpoints:[]})
  }
- return {hands:count,seed,hud:hudStats(hands)[id]??{},sizing:Object.fromEntries(streets.map(s=>[s,sizingReadout(sizes[s])])) as Record<Street,ReturnType<typeof sizingReadout>>,preflop,river}
+ const net=hands.map(({hand})=>(hand.result!.players.find(p=>p.id===id)!.stack-hand.betting.players.find(p=>p.id===id)!.starting)/hand.betting.bigBlind)
+ const mean=net.reduce((sum,n)=>sum+n,0)/count,variance=net.reduce((sum,n)=>sum+(n-mean)**2,0)/Math.max(1,count-1)
+ return {hands:count,seed,netBB:mean*count,bbPer100:100*mean,standardErrorBB100:100*Math.sqrt(variance/count),hud:hudStats(hands)[id]??{},sizing:Object.fromEntries(streets.map(s=>[s,sizingReadout(sizes[s])])) as Record<Street,ReturnType<typeof sizingReadout>>,preflop,river}
 }
 export function simulateProfile(config:Scenario,id:number,profile:BotProfile,style:BotStyle,count:number,seed:number):HudRow{
  return simulateProfileReport(config,id,profile,style,count,seed,false).hud
@@ -116,5 +119,5 @@ export function fitProfile(config:Scenario,id:number,profile:BotProfile,style:Bo
  }
  const training=simulateProfileReport(config,id,best,style,count,seed);tick()
  const holdoutSeed=(seed^0x9e3779b9)>>>0,holdout=simulateProfileReport(config,id,best,style,count*2,holdoutSeed);tick()
- return {version:1,policyVersions:{preflop:PREFLOP_POLICY_VERSION,river:RIVER_POLICY_VERSION},id,style,tableSize:config.seats.length,scenario:{...config,seats:config.seats.map(s=>({...s,cards:s.cards.map(()=>null)})),board:config.board.map(()=>null)},profile:best,trainingError:Math.sqrt(bestScore.total/(5+targetStreets.length)),training,holdout:holdout.hud,holdoutReport:holdout}
+ return {version:1,policyVersions:{preflop:PREFLOP_POLICY_VERSION,river:RIVER_POLICY_VERSION,regular:REG_POLICY_VERSION},id,style,tableSize:config.seats.length,scenario:{...config,seats:config.seats.map(s=>({...s,cards:s.cards.map(()=>null)})),board:config.board.map(()=>null)},profile:best,trainingError:Math.sqrt(bestScore.total/(5+targetStreets.length)),training,holdout:holdout.hud,holdoutReport:holdout}
 }

@@ -391,7 +391,7 @@ try{
    const review=page.getByText(/Review your decisions/).first()
    await review.click()
    await page.getByText('Recorded predictions vs. actual responses',{exact:true}).click()
-   assert.ok(await page.locator('.prediction-review').getByRole('cell',{name:'fold',exact:true}).isVisible())
+   assert.ok(await page.locator('.prediction-review tbody').getByRole('cell',{name:'fold',exact:true}).isVisible())
    await toggle.check()
    await page.waitForTimeout(2150)
    assert.equal(await page.locator('.hand-strip strong').textContent(),'Hand 1')

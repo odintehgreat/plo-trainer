@@ -11,6 +11,7 @@ import {observedOften,type OpponentContext,type Tendency} from './opponentContex
 import type {CardCode} from './cards.ts'
 import {strategicPreflopPreference} from './premiumPreflopAdvice.ts'
 import {preflopReason} from './preflopReason.ts'
+import {lateOpenPressure,pressurePreference} from './tableAdvice.ts'
 import {preflopVillainAdvice} from './preflopVillainAdvice.ts'
 
 export type PokerAdvice={choice:ActionEstimate;confidence:'favored'|'tentative'|'strategy';modelNote?:string;title:string;streetTotal?:number;reason:string;lowSamples:boolean}
@@ -61,6 +62,8 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
   (r.action===legal.aggressive&&legal.min!==null&&legal.max!==null&&Number.isSafeInteger(r.risk)&&r.risk>=legal.min&&r.risk<=legal.max)
  )
  if(!rows.every(valid)||!rows.some(r=>r.action===(legal.check?'check':'call')&&r.risk===legal.call))return null
+ const tablePreference=state.street==='Preflop'?pressurePreference(state,hole,rows,opponents):null
+ if(tablePreference)return {choice:tablePreference.choice,confidence:'strategy',modelNote:'Close estimates; table-aware strategic preference.',...pokerActionLabel(state,tablePreference.choice),reason:tablePreference.reason,lowSamples:false}
  const candidates=actionCandidates(rows).sort((a,b)=>b.ev-a.ev||a.risk-b.risk)
  const choice=candidates[0],other=candidates[1],clear=recommendAction(rows)
  const best=rows.find(r=>r.action===choice.action&&r.risk===choice.risk)
@@ -72,7 +75,8 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
   const foldGain=(best?.branchEV.uncontested??0)-(comparison?.branchEV.uncontested??0)
   const contestedGain=(best?.branchEV.contested??0)-(comparison?.branchEV.contested??0)
   const foldPressure=!!best&&best.allFold>=.15&&foldGain>0&&foldGain>=contestedGain
-  const reason=preflopVillainAdvice(state,hole,choice,rows,preflopReason(state,hole,choice,foldPressure),opponents)
+  const table=lateOpenPressure(state,hole,rows,opponents)
+  const reason=table&&choice.action!=='raise'?table.reason:preflopVillainAdvice(state,hole,choice,rows,preflopReason(state,hole,choice,foldPressure),opponents)
   return {choice,confidence,...pokerActionLabel(state,choice),reason,lowSamples}
  }
  const {rank,name,drawName,isNuts,drawBoard}=handFacts(hole,board)
@@ -101,8 +105,11 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
   reason=drawName?'Your '+drawName+' can improve, but continuing at this price is not attractive in the model. Save your chips.':holding==='your hand'?'Continuing at this price is not attractive in the model. Save your chips for a better spot.':'Even with '+holding+', continuing at this price is not attractive in the model. Save your chips.'
  }else if(choice.action==='check'){
   if(forcedCheck)reason=future?'No bet is available; check and keep your chips in play.':'No bet is available; check and let the hand reach showdown.'
-  else if(future&&drawName)reason=!closes&&checkReason?'Check with your '+drawName+' to keep the pot small. '+checkReason:'Check '+(closes?'behind ':'')+'with your '+drawName+' to control the pot and '+free+'.'
-  else if(!future&&closes)reason='Check behind and take '+holding+' to showdown without putting in more money.'
+  else if(future&&drawName){
+   const wager=rows.filter(r=>r.action==='bet').sort((a,b)=>b.ev-a.ev)[0]
+   const resistant=wager&&wager.effectiveSamples>=200&&wager.responses.find(r=>opponents[r.id]&&(r.effectiveSamples??0)>=200&&r.reached*(r.call+r.raise)>=.75)
+   reason=!closes&&checkReason?'Check with your '+drawName+' to keep the pot small. '+checkReason:resistant&&wager!.allFold<.25?'Check your '+drawName+' against '+nameOf(resistant.id)+'; the model expects frequent calls or raises. '+(closes?'Take a free card.':'Keep the pot small.') :'Check '+(closes?'behind ':'')+'with your '+drawName+' to control the pot and '+free+'.'
+  }else if(!future&&closes)reason='Check behind and take '+holding+' to showdown without putting in more money.'
   else if(strong)reason='Checking '+(closes?'behind ':'')+'keeps the pot under control with '+holding+'; '+(closes&&future?'you can reassess on the next street.':'you can react to further betting rather than build a larger pot now.')
   else reason='Checking keeps the pot small with '+holding+'. '+(future?(closes?'See the '+next+' for free.':'You may get another card without paying for it.'):'You can avoid making a thin value bet.')
  }else if(choice.action==='call'){
@@ -113,6 +120,8 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
  }else if(isNuts||(strong&&canGetCalls&&contestedGain>0&&!pressure)){
   reason='Bet for value with '+holding+'. '+(weakerCaller&&opponents[weakerCaller.id]?(observed(weakerCaller.id,'call')?nameOf(weakerCaller.id)+' often calls in similar situations; the model expects calls from currently weaker hands.':'The model often has '+nameOf(weakerCaller.id)+' calling with a currently weaker hand.') :caller&&(opponents[caller.id]||headsUpResponse)?(observed(caller.id,'call')?nameOf(caller.id)+' often calls in similar situations, and the model expects frequent calls.':'The model expects '+nameOf(caller.id)+' to call often; look for value from worse hands.'):drawBoard?'Make draws pay to continue, and look for calls from worse hands.':'Look for calls from worse hands.')
   if(choice.action==='raise')reason=reason.replace(/^Bet/,'Raise')
+ }else if(!drawFolder&&drawName&&future&&!strong&&headsUpResponse&&opponents[headsUpResponse.id]&&best!.allFold>=.35&&best!.ev>0){
+  reason=(choice.action==='raise'?'Raise':'Bet')+' your '+drawName+' as a semi-bluff. The model expects '+nameOf(headsUpResponse.id)+' to fold often, and you can still improve if called.'
  }else if(pressure){
   const specific=drawFolder&&opponents[drawFolder.id]?' '+(observed(drawFolder.id,'fold')?nameOf(drawFolder.id)+' often folds in similar situations; the model predicts frequent folds with straight or flush draws.':'The model often has '+nameOf(drawFolder.id)+' folding straight or flush draws.'):folder&&opponents[folder.id]?' '+(observed(folder.id,'fold')?nameOf(folder.id)+' has folded often in similar situations, and the model expects frequent folds.':'The model expects '+nameOf(folder.id)+' to fold often.'):''
   reason=(choice.action==='raise'?'This raise':'This bet')+' puts pressure on opponents and can win the pot without a showdown.'+(specific||' '+(drawName?'Your '+drawName+' gives you ways to improve if called.':drawBoard?'Draws have to pay to keep playing.':isNuts?'You also have the nuts if called.':strong?'Your made hand can still win if called.':'Avoid assuming a call means you are ahead.'))

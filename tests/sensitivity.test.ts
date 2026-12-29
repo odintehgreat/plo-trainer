@@ -69,7 +69,7 @@ test('aggression and sizing variants preserve unrelated policy fields and normal
 })
 test('aggression changes response odds; sizing affects preflop continuation and later streets',()=>{
  const hand=beginHand(presetScenario(),seededRandom(17)),view=publicEquityScenario(hand,1),evidence=publicActionInference(hand,view,[])
- const args:Parameters<typeof responseEV>=[view,hand.betting,evidence,'Balanced',{},24,42,4,false]
+ const args:Parameters<typeof responseEV>=[view,hand.betting,evidence,'Balanced',{},64,42,4,false]
  const ag=sensitivity(args,2,'aggression')
  assert.equal(ag.axis,'aggression')
  assert.ok(ag.scenarios[0].options.some((r,i)=>(r.response?.raise??0)<(ag.scenarios[2].options[i].response?.raise??0)))

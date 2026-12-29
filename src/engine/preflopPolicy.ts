@@ -68,8 +68,13 @@ export function preflopThresholds(context:ActionContext,profile:BotProfile,holdi
  const defense=headsUp?(.14+(raised&&!reraise&&pos<.25?.18:0)):0
  const pricePenalty=(raised?(headsUp?.30:.62):.22)*price
  const stackPenalty=(short&&speculative?.15:0)+(deep&&reraise&&holding.tier!=='Strong'?.07:0)
- const continuation=clamp(b.play+(.35-fo)*.65+.16*late+.035*(headsUp?1:0)+defense-.035*crowd-pricePenalty-(raised?b.penalty*(reraise?1.5:headsUp?.35:.8):0)-stackPenalty,.015,.985)
- const raiseBase=clamp(b.raise*(1+(late*.45))-(raised?b.penalty*.45:0)-(reraise?b.penalty*.35:0)-.025*crowd,holding.tier==='Weak'?.005:.008,.97)
+ const table=context.regPolicy===1?context.tablePressure:undefined
+ const marginal=holding.tier!=='Strong',unopened=!raised
+ const threats=table&&unopened?Math.min(.28,.065*table.aggressive):0
+ const steal=table&&unopened&&pos>=.65&&table.funded<=2?Math.max(0,table.tight-table.sticky-table.aggressive)*.055:0
+ const discipline=table&&marginal&&(profile.archetype==='tight-aggressive'||profile.archetype==='tight-passive')?.045:0
+ const continuation=clamp(b.play+(.35-fo)*.65+.16*late+.035*(headsUp?1:0)+defense-.035*crowd-pricePenalty-(raised?b.penalty*(reraise?1.5:headsUp?.35:.8):0)-stackPenalty-(marginal?threats*.6+discipline:0)+(marginal?steal*.35:0),.015,.985)
+ const raiseBase=clamp(b.raise*(1+(late*.45))-(raised?b.penalty*.45:0)-(reraise?b.penalty*.35:0)-.025*crowd-(marginal?threats:0)+(marginal?steal:0),holding.tier==='Weak'?.005:.008,.97)
  const aggression=context.canAggress?Math.min(context.check?1:continuation,clamp(raiseBase*(raised?(reraise?.42:.82):1)*(ag/.20),0,.97)):0
  return {aggression,foldCut:context.check?1:Math.max(aggression,continuation)}
 }

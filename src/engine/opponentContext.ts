@@ -15,7 +15,7 @@ export type OpponentContext=Record<number,OpponentProfile>
 const keys=['preAgg','preFold','threeBet','flopAgg','flopFold'] as const
 /** Targets are descriptive; compare only settings that actually affect the policy. */
 function samePolicy(a:BotProfile,b:BotProfile){
- return a.aggression===b.aggression&&a.fold===b.fold&&streets.every(street=>sizingBiasFor(a,street)===sizingBiasFor(b,street))&&!!a.weights===!!b.weights&&keys.every(k=>a.weights?.[k]===b.weights?.[k])
+ return a.archetype===b.archetype&&a.aggression===b.aggression&&a.fold===b.fold&&streets.every(street=>sizingBiasFor(a,street)===sizingBiasFor(b,street))&&!!a.weights===!!b.weights&&keys.every(k=>a.weights?.[k]===b.weights?.[k])
 }
 const counter=():Count=>({hits:0,opportunities:0})
 /** Only prior completed hands, same seat/policy/street and heads-up vs multiway.

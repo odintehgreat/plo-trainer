@@ -6,15 +6,16 @@ import {createPosteriorProposal} from './posteriorProposal.ts'
 import {postflopHolding,type PostflopHolding} from './postflopHolding.ts'
 import {postflopContinuation} from './postflopContinuation.ts'
 import {continuationMove,continuationEquity} from './continuationPolicy.ts'
-import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
-import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
-import {actionThresholds,sampleSizing,strategicContext,createStrengthEvaluator,type ActionInference,type ActionObservation} from './actionPolicy.ts'
+import {playAction,advanceRound,returnUncalled,type BettingState} from './betting.ts'
+import {publicTablePressure} from './regPolicy.ts'
+import {actorLegal,botMove,botActionContext,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
+import {actionThresholds,sampleSizing,createStrengthEvaluator,type ActionInference,type ActionObservation} from './actionPolicy.ts'
 import {seededRandom} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
 import {bestMadeHand} from './madeHand.ts'
-import {riverHolding,riverCallPrice,RIVER_POLICY_VERSION,type RiverHolding} from './riverPolicy.ts'
-import {preflopHolding,premiumPreflopContext,preflopContinuation,type PreflopHolding} from './preflopPolicy.ts'
+import {riverHolding,type RiverHolding} from './riverPolicy.ts'
+import {preflopHolding,preflopContinuation,type PreflopHolding} from './preflopPolicy.ts'
 import {addHandEvidence,classifyHolding,emptyHandEvidence,finishHandEvidence,rescaleHandEvidence,type SampleHolding} from './responseHandEvidence.ts'
 
 /** Every current round closes with a fixed legal continuation,
@@ -70,10 +71,12 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
      const hole=deal.players[view.seats.findIndex(s=>s.id===id)],made=bestMadeHand(hole,board)
      holdings.set(id,classifyHolding(hole,board,heroRank,made))
      if(board.length===5)riverHoldings.set(id,riverHolding(hole,board,made))
+     if(profileFor(style,overrides,id).archetype)postflopHoldings.set(id,postflopHolding(hole,board,made)!)
     }
     const river=riverHoldings.get(id)
-    const context={...(preflop?premiumPreflopContext(next,id):{}),...(river?{riverPolicy:RIVER_POLICY_VERSION,riverPrice:riverCallPrice(next,l.call)}:{}),check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next),strategy:strategicContext(next,id)}
-    const {aggression,foldCut}=actionThresholds(context,profileFor(style,overrides,id),strengths.get(id)!,river,premiums.get(id))
+    const profile=profileFor(style,overrides,id),post=postflopHoldings.get(id)
+    const context=botActionContext(next,profile,l,river,premiums.get(id),post,profile.archetype?publicTablePressure(next,id,p=>profileFor(style,overrides,p)):undefined)
+    const {aggression,foldCut}=actionThresholds(context,profile,strengths.get(id)!,river,premiums.get(id),post)
     const r=row.responses.find(r=>r.id===id)!,u=draws.get(id)!
     r.reached+=w;r.reachedSquares+=w*w
     const holding=holdings.get(id)??null
@@ -138,7 +141,7 @@ function continuePreflop(state:BettingState,hero:number,style:BotStyle,overrides
    const move=preflopContinuation(next,legal,premiums.get(hero)!)
    next=playAction(next,id,move.action,move.amount)
   }else{
-   const move=botMove(next,style,random,strengths.get(id)!,profileFor(style,overrides,id),undefined,premiums.get(id))
+   const move=botMove(next,style,random,strengths.get(id)!,profileFor(style,overrides,id),undefined,premiums.get(id),undefined,publicTablePressure(next,id,p=>profileFor(style,overrides,p)))
    linesBySeat.get(id)?.push({...move.observation!,board:[]})
    next=playAction(next,id,move.action,move.amount)
   }
@@ -157,7 +160,9 @@ function continuePostflop(state:BettingState,hero:number,style:BotStyle,override
    next=playAction(next,id,move.action,move.amount)
   }else{
    if(board.length===5&&!rivers.has(id))rivers.set(id,riverHolding(hole,board))
-   const move=botMove(next,style,random,strengths.get(id)!,profileFor(style,overrides,id),rivers.get(id))
+   const profile=profileFor(style,overrides,id)
+   if(profile.archetype&&!holdings.has(id))holdings.set(id,postflopHolding(hole,board)!)
+   const move=botMove(next,style,random,strengths.get(id)!,profile,rivers.get(id),undefined,holdings.get(id),profile.archetype?publicTablePressure(next,id,p=>profileFor(style,overrides,p)):undefined)
    lines.get(id)?.push({...move.observation!,board})
    next=playAction(next,id,move.action,move.amount)
   }
@@ -179,7 +184,7 @@ export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,ov
  const hole=deal.seats.find(s=>s.id===id)!.cards.filter(c=>c!==null)
  const value=strength(hole,board,true)
  const opponents=next.players.filter(p=>!p.folded&&p.id!==id)
- const move=id===deal.heroId?continuationMove(next,hole,board,value,continuationEquity(hole,board,opponents.length,random()*4294967296,opponents.map(p=>profileFor(style,overrides,p.id).fold),strength,12,opponents.map(p=>linesBySeat.get(p.id)??[]))):botMove(next,style,random,value,profileFor(style,overrides,id),next.street==='River'?riverHolding(hole,board):null)
+ const move=id===deal.heroId?continuationMove(next,hole,board,value,continuationEquity(hole,board,opponents.length,random()*4294967296,opponents.map(p=>profileFor(style,overrides,p.id).fold),strength,12,opponents.map(p=>linesBySeat.get(p.id)??[]))):botMove(next,style,random,value,profileFor(style,overrides,id),next.street==='River'?riverHolding(hole,board):null,undefined,profileFor(style,overrides,id).archetype?postflopHolding(hole,board):undefined,publicTablePressure(next,id,p=>profileFor(style,overrides,p)))
  if(id!==deal.heroId){
  if(move.action===legal.aggressive&&legal.min!==null&&legal.max!==null)onAggression?.(id,move.amount,legal.min,legal.max)
  const observation=(move as ReturnType<typeof botMove>).observation!
