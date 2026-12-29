@@ -6,6 +6,7 @@ import {nutValueBetSession} from '../tests/fixtures/nutValueBet.ts'
 import {riverWeakCallSession} from '../tests/fixtures/riverWeakCall.ts'
 import {premiumAcesSession} from '../tests/fixtures/premiumAces.ts'
 import {cappedCallSession} from '../tests/fixtures/cappedCall.ts'
+import {importedHistory} from '../tests/fixtures/importedHistory.ts'
 import {sessionKey} from '../src/engine/sessionArchive.ts'
 await mkdir('visual-results',{recursive:true})
 const engine=process.argv[2]==='webkit'?webkit:chromium
@@ -486,5 +487,24 @@ try{
  await live.screenshot({path:'visual-results/'+width+'-settlement.png'})
  await showdown.close()
  }
+ const historyPage=await browser.newPage({viewport:{width:390,height:1000},reducedMotion:'reduce'})
+ try{
+  await historyPage.goto('http://localhost:4173')
+  await historyPage.getByRole('button',{name:'Hand histories',exact:true}).click()
+  await historyPage.getByLabel('Paste hand histories').fill(importedHistory)
+  await historyPage.getByRole('button',{name:'Import histories',exact:true}).click()
+  await historyPage.getByText('1 imported · 0 duplicates · 0 rejected',{exact:true}).waitFor()
+  await historyPage.getByText('Coach an imported decision',{exact:true}).click()
+  await historyPage.getByLabel('Imported decision',{exact:true}).selectOption('3')
+  const importedTable=historyPage.locator('.history-lab .practice-table')
+  await importedTable.locator('.board-label').filter({hasText:/flop/i}).waitFor()
+  assert.equal(await importedTable.locator('.practice-seat:not([data-hero="true"]) [aria-label="Hidden card"]').count(),4)
+  await historyPage.getByRole('button',{name:'Reveal original choice'}).click()
+  await historyPage.getByText(/Original action: bet 4.00 BB/).waitFor()
+  await historyPage.getByText('Coach an imported decision',{exact:true}).click()
+  await historyPage.getByText('Study a real forum hand: river raise',{exact:true}).click()
+  await historyPage.locator('.history-lab .practice-table .pot-label strong[data-chip-value="10000"]').waitFor()
+  await historyPage.screenshot({path:'visual-results/hand-history-lab.png',fullPage:true})
+ }finally{await historyPage.close()}
  assert.deepEqual(failures,[],'Multiway layout failures')
 }finally{await browser.close()}

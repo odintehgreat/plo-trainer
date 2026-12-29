@@ -3,6 +3,7 @@ import {parseSession,sessionKey} from './engine/sessionArchive'
 import { useIntelligence } from './hooks/useIntelligence'
 import { presets } from './engine/presets'
 import { ScenarioLibrary } from './components/ScenarioLibrary'
+import { HandHistoryLab } from './components/HandHistoryLab'
 import { PreflopDrills } from './components/PreflopDrills'
 import { ManualHandPanel } from './components/ManualHandPanel'
 import { BettingPanel } from './components/BettingPanel'
@@ -19,7 +20,7 @@ import { useEquity } from './hooks/useEquity'
 import './App.css'
 
 function App() {
-  const [mode,setMode]=useState<'practice'|'sandbox'|'drills'>('practice')
+  const [mode,setMode]=useState<'practice'|'sandbox'|'drills'|'histories'>('practice')
   const [scenario, setScenario] = useState(() => {
     // Restore the saved practice roster so per-seat settings remain accessible after reload.
     try { const saved=parseSession(localStorage.getItem(sessionKey)); if(saved)return clearCards(saved.hand.scenario) } catch { /* optional local storage */ }
@@ -100,9 +101,10 @@ function App() {
     <main className={`app-shell${fourColor ? ' four-color' : ''}`}>
       <header className="topbar">
         <a className="brand" href="#" aria-label="PLOmetry home"><span className="brand-mark">P</span><span>PLO<span className="brand-light">metry</span></span></a>
-        <nav className="control-row" aria-label="Workspace"><button className="text-button" aria-pressed={mode==='practice'} onClick={()=>{setMode('practice');setTarget(null)}}>Practice</button><button className="text-button" aria-pressed={mode==='sandbox'} onClick={()=>setMode('sandbox')}>Equity sandbox</button><button className="text-button" aria-pressed={mode==='drills'} onClick={()=>setMode('drills')}>Preflop drills</button></nav>
+        <nav className="control-row" aria-label="Workspace"><button className="text-button" aria-pressed={mode==='practice'} onClick={()=>{setMode('practice');setTarget(null)}}>Practice</button><button className="text-button" aria-pressed={mode==='sandbox'} onClick={()=>setMode('sandbox')}>Equity sandbox</button><button className="text-button" aria-pressed={mode==='drills'} onClick={()=>setMode('drills')}>Preflop drills</button><button className="text-button" aria-pressed={mode==='histories'} onClick={()=>setMode('histories')}>Hand histories</button></nav>
       </header>
       <div className="practice-workspace" hidden={mode!=='practice'}><details className="analysis-section"><summary>Table setup · {scenario.seats.length} players</summary><div className="control-row"><button className="text-button" disabled={scenario.seats.length===MAX_SEATS} onClick={addPlayer}>Add player</button><label>Seat <select value={selectedId} onChange={e=>selectSeat(Number(e.target.value))}>{scenario.seats.map(s=><option key={s.id} value={s.id}>{seatName(scenario,s.id)}</option>)}</select></label><button className="text-button" disabled={scenario.seats.length===MIN_SEATS} onClick={removePlayer}>Remove</button><button className="text-button" onClick={()=>setScenario({...scenario,heroId:selectedId})}>Set hero</button><button className="text-button" onClick={()=>setScenario({...scenario,dealerId:selectedId})}>Set dealer</button></div><StackPanel scenario={scenario} selectedId={selectedId} onChange={setScenario}/><p>Setup changes apply to the next deal.</p></details><ManualHandPanel scenario={scenario} active={mode==='practice'}/></div>
+      {mode==='histories'&&<div className="practice-workspace"><HandHistoryLab/></div>}
       {mode==='drills'&&<div className="practice-workspace"><PreflopDrills fourColor={fourColor}/></div>}
       <div className="workspace" hidden={mode!=='sandbox'}>
         <section className="main-panel">

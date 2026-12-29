@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## Real hand-history lab and learning roadmap (M18)
+
+- Introduced local validated PokerStars four-card cash hand-history import, pseudonymized records and JSON export, duplicate detection, and observed player/table-size metrics with opportunity and context breakdowns. Tentative 5–6 seat profile seeds are opt-in; unsupported histories are rejected.
+- Added action-time coaching of imported hero decisions and one factual Two Plus Two river-raise study with source and hypothetical styles. Real future cards, opponent cards and outcomes do not enter Coach; incomplete forum examples do not enter frequency estimates. No full real-player data corpus included, and normalized JSON restoration is pending.
+- M18 roadmap prioritizes return-aware cross-play and empirical holdout calibration over merely matching aggregate action frequencies. See [regular-player audit](audits/2026-12-29-regular-player-policy.md).
+
 ## 2026-12-29 — M17.4/M17.6 — Research-guided regular archetypes and table-aware Coach
 
 - Added V1 regular-player policy: credible value and draws, selective blockers/pressure, public initiative, eligible price, SPR, field size and configured aggressive/sticky/tight funded opponents. Tight and passive styles keep meaningful defense/value distinctions; LAG pressure is selective and larger-size biased. New default presets have contextual weights. Old action-time likelihood records remain compatible; existing custom overrides without an archetype remain legacy until a preset is chosen.

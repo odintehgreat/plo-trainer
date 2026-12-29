@@ -8,9 +8,19 @@ This is a living, ambitious roadmap, not a gated execution contract. Milestones 
 
 ## Current next iteration
 
-**M17.7 — Postflop same-street continuation:** replace the automatic forfeiture of Hero's entire bet whenever an opponent raises on the flop, turn or river with a bounded legal fold/call/reraise policy based on price, made hand, draws, position and stack. First deliverable: fixed-seed comparisons for value hands, draws, bluff/raise pressure and side-pot situations, keeping the first-response forecast and action-time information boundary unchanged.
+**M18.3 — Win-rate-aware opponent league:** cross-play all archetypes against one another and frozen earlier policies, at heads-up and multiway tables, different effective stacks and independent seeds. Track net BB/100 with uncertainty, action frequencies, costly errors and contextual opportunity counts. First fix the weak heads-up passive policies seen in the initial audit without turning them into indiscriminate callers.
 
-**Useful parallel refinement:** add a drill learning record and targeted retry queue: record the starting-hand class, position, raise tier and selected action, and offer related new spots for frequently missed concepts. Keep the training feedback concise and distinguish a reasonable alternative from a clear strategic mistake.
+**Useful parallel refinement:** expand the curated forum hand library into a set of real, source-linked decision studies. Preserve only the original public action/card facts, record competing strategic hypotheses, and reveal the actual outcome only when verified. Keep these selected examples separate from empirical frequency estimation.
+
+## M18 — Real regulars, empirical profiles and opponent-aware learning (current development phase)
+
+The objective is to model how distinct regulars seek to win, not merely assign aggression/fold probabilities. A style can have exploitable weaknesses without making systematically irrational decisions. Optimize against diverse opponents, measure performance and fit contextual behavior to authorized real histories; do not equate winning in one synthetic pool with being a winning online reg.
+
+- [ ] M18.1 — Real history data path (initial English PokerStars four-card cash text importer, local pseudonymization, validation, duplicate handling, JSON export and action-time review implemented): add other formats and normalized import/export round trips, auditable provenance, larger offline datasets and chronological holdouts. Use own or authorized histories; do not scrape restricted sites or assume forum posts represent a population.
+- [ ] M18.2 — Contextual regular strategies (initial versioned archetypes, initiative, table mix, credible draws/value, selective blocker bluffs, contextual sizing and opponent-aware Coach implemented; imported 5–6 seat profile seeds supported): refine position/stack/board-dependent ranges and intelligent counters. Separate player-type intentions, actual observed statistics and simulated decisions.
+- [ ] M18.3 — Win-rate-aware league: reproducible cross-play matrix versus diverse and frozen opponents, stack depths, table sizes, independent seeds, optional rake, distribution of BB/100 and uncertainty; diagnose costly decisions and compare improvements on held-out opponents. Initial 7,000-hand baseline recorded in regular-player audit, not a fitted winning policy.
+- [ ] M18.4 — Empirical contextual fit and holdout: fit profiles to chronologically separated permitted histories, validate action and chosen-size prediction by table/position/street/price/initiative, handle selection bias and sparse samples, compare individual vs pool estimates, learn adaptive opponent weaknesses without showdown leakage. Coach should distinguish observed evidence from hypothetical model evidence.
+- [ ] M18.5 — Case studies and targeted learning (first source-linked PLO100 river raise and imported decision review implemented): curate public decision facts and independently sourced analysis, present alternate player assumptions, show original action/outcome only when known, and build drill retry history for recurring misconceptions. Forum examples are teaching material, not population calibration data.
 
 ## Immediate priority — graphical practice experience (M16)
 
@@ -46,7 +56,7 @@ Replace opaque aggression/fold inputs with interpretable poker statistics and ca
 - [ ] M17.9 — Learning feedback (first-response calibration in completed decision review and session dashboard implemented): compare learner decisions with modeled alternatives, track opportunity-based statistics by position and street, identify recurring patterns with adequate sample sizes, and distinguish descriptive tendencies from strategic errors.
 - [ ] M17.10 — Reference audit (PokerTracker, DriveHUD and Hand2Note conventions reviewed; PLO-specific trainer comparison pending): review current poker training/HUD documentation (including PLO-specific products), record sources and metric definitions, identify meaningful differences across products, and avoid unsupported claims of solver equivalence or real-world population calibration.
 
-Execution order: M17.1 and M17.10 establish definitions; M17.2–M17.4 establish measurable opponent behavior; M17.5–M17.7 integrate the model into graphical coaching; M17.8 runs throughout; M17.9 closes the learning loop. This batch supersedes isolated M7.8/M8.3 and M8.5/M8.10 work as the next development priority, while retaining those milestone IDs as cross-references.
+Execution order: M17.1 and M17.10 establish definitions; M17.2–M17.4 establish measurable opponent behavior; M17.5–M17.7 integrate the model into graphical coaching; M17.8 runs throughout; M17.9 closes the learning loop. M18 now extends this batch as the next development priority and supersedes isolated M7.8/M8.3 and M8.5/M8.10 work, while retaining those milestone IDs as cross-references.
 
 ## Priority delivery path — playable coaching prototype
 

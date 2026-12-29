@@ -1296,3 +1296,7 @@ p {
 .calibration-scroll {overflow-x:auto}
 .prediction-review table th,.prediction-review table td {white-space:nowrap}
 @media(max-width:480px){.topbar{flex-wrap:wrap}.topbar nav{flex-wrap:wrap}.drill-spot{padding:12px}.drill-cards .playing-card{width:48px;height:66px}}
+.history-lab {max-width:1000px;margin:16px auto}
+.history-lab textarea {display:block;width:100%;box-sizing:border-box;margin:8px 0}
+.history-lab table {width:100%;white-space:nowrap}
+.history-lab a {color:var(--accent)}
