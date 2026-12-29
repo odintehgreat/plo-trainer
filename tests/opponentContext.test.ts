@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {RIVER_POLICY_VERSION} from '../src/engine/riverPolicy.ts'
 import {opponentContext,observedOften} from '../src/engine/opponentContext.ts'
 import {botProfiles,type BotMove} from '../src/engine/bots.ts'
 import {settleHand} from '../src/engine/settlement.ts'
@@ -13,13 +14,14 @@ import type {CardCode} from '../src/engine/cards.ts'
 
 test('comparable history counts first opportunity per completed hand, excludes changed policies, forced checks and crowd/street mismatches',()=>{
  const {hand}=nutValueBetSession(),profile=botProfiles.Passive
- const move=(action:BotMove['action'],check:boolean,canAggress=true):BotMove=>({id:2,action,amount:check?0:5,street:'River',observation:{action,board:[],profile,context:{check,call:check?0:5,canAggress,pot:30,aggressive:check?'bet':'raise',strategy:{street:'River',opponents:1,position:1,spr:2}}}})
+ const move=(action:BotMove['action'],check:boolean,canAggress=true):BotMove=>({id:2,action,amount:check?0:5,street:'River',observation:{action,board:[],profile,context:{riverPolicy:RIVER_POLICY_VERSION,check,call:check?0:5,canAggress,pot:30,aggressive:check?'bet':'raise',strategy:{street:'River',opponents:1,position:1,spr:2}}}})
  const done={...hand,result:settleHand({...hand.betting,actorId:null},hand.scenario)}
  const archive=(history:BotMove[],number:number):ArchivedHand=>({number,hand:done,history,checkpoints:[]})
  const check=move('check',true),call=move('call',false),fold=move('fold',false)
  const wrong={...check,observation:{...check.observation!,profile:botProfiles.Aggressive}}
  const crowd={...check,observation:{...check.observation!,context:{...check.observation!.context,strategy:{...check.observation!.context.strategy!,opponents:2}}}}
- const past=[archive([move('check',true,false),check,move('bet',true),call,fold],1),archive([wrong,crowd,{...check,street:'Turn'},fold],2),{...archive([check,call],3),hand}]
+ const legacy={...check,observation:{...check.observation!,context:{...check.observation!.context,riverPolicy:undefined}}}
+ const past=[archive([legacy,move('check',true,false),check,move('bet',true),call,fold],1),archive([wrong,crowd,{...check,street:'Turn'},fold],2),{...archive([check,call],3),hand}]
  const o=opponentContext(hand.betting,hand.scenario,'Passive',{},past)[2]
  assert.deepEqual(o.observed,{check:{hits:1,opportunities:1},fold:{hits:1,opportunities:2},call:{hits:1,opportunities:2},raise:{hits:0,opportunities:2}})
  assert.equal(o.label,'Passive')

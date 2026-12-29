@@ -4,6 +4,7 @@ import type {BettingState} from './betting.ts'
 import type {ArchivedHand} from './sessionArchive.ts'
 import {hudStats,type Count,type HudRow} from './hudStats.ts'
 import {observedSizing,type SizingSummary} from './sizingStats.ts'
+import {RIVER_POLICY_VERSION} from './riverPolicy.ts'
 
 export type Tendency='check'|'fold'|'call'|'raise'
 export type OpponentProfile={id:number;name:string;label:string;profile:BotProfile;observed:Record<Tendency,Count>;hud?:HudRow;sizing?:SizingSummary;street:string;multiway:boolean}
@@ -27,7 +28,7 @@ export function opponentContext(state:BettingState,scenario:Scenario,style:BotSt
   const observed={check:counter(),fold:counter(),call:counter(),raise:counter()}
   for(const {hand,history} of pastHands){
    if(!hand.result)continue
-   const moves=history.filter(m=>m.id===p.id&&m.street===street&&m.observation&&m.observation.action===m.action&&samePolicy(m.observation.profile,profile)&&m.observation.context.strategy?.street===street&&(m.observation.context.strategy.opponents>1)===multiway)
+   const moves=history.filter(m=>m.id===p.id&&m.street===street&&m.observation&&m.observation.action===m.action&&samePolicy(m.observation.profile,profile)&&m.observation.context.strategy?.street===street&&(street!=='River'||m.observation.context.riverPolicy===RIVER_POLICY_VERSION)&&(m.observation.context.strategy.opponents>1)===multiway)
    const check=moves.find(m=>m.observation!.context.check&&m.observation!.context.canAggress&&(m.action==='check'||m.action==='bet'||m.action==='raise'))
    const facing=moves.find(m=>!m.observation!.context.check&&m.observation!.context.call>0&&['fold','call','raise'].includes(m.action))
    if(check){observed.check.opportunities++;if(check.action==='check')observed.check.hits++}

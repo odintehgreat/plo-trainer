@@ -2,6 +2,13 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M17.4/M11.4 — River showdown-aware opponent decisions
+
+- Fixed high-card and shared-board-only river overcalling: the prior generic scalar fold formula left large call intervals after draws were already disabled. New river-only policy evaluates legal PLO made ranks, board threats, cheap bluff catches, eligible committed-pot price, multiple opponents and style. Recognized nuts never fold; occasional cheap heads-up weak calls and blocker bluffs remain. Earlier streets and the conditional sizing mixture are unchanged.
+- Live, calibration, posterior likelihood, response and future opponent simulations share the versioned policy. Old observations retain their original likelihood; legacy river decisions no longer count as comparable current-policy history. No private features persisted. Coach continues to describe aggressive plays with board nuts as value seeking rather than pure fold pressure.
+- Seeded audit (`npm run benchmark:river -- 5000`): matched old/new probabilities across 10,000 complete simulated hands, 145 meaningful-price board-only/high-card opportunities with zero actual new calls, and 62 recognized-nut opportunities all continued. Legacy/new projected call averages for meaningful weak hands: heads-up 65.69% → 0.33% (38 opportunities); six seats 52.62% → 0.18% (107). See the river audit for definitions, sources, actual counts and limitations; no empirical human calibration.
+- Previous regression 52462508423 and Chromium/WebKit layout 52462508343 passed. Local build, lint (existing warnings), 162 tests and targeted Chromium smoke at 390/1920px passed: deterministic formerly loose river call now folds, hidden cards remain private, and nuts value recommendation/set-size retained. Added cross-browser fixture. Latest full CI and deployment pending.
+
 ## 2026-12-28 — M17.6/M11.4 — Opponent-specific coaching and focused tendency profiles
 
 - Coach now names an opponent when adequately sampled model responses support checking for a possible free card, seeking value from calls, or pressure through folds. Previous completed same-policy, same-street, heads-up/multiway first-opportunity counts may corroborate the prediction when sufficiently supported. Sparse history and mixed/changed policy evidence do not drive advice.

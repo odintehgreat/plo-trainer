@@ -1,5 +1,5 @@
 import type { EquityResult } from 'pi-poker-eval'
-import { actionLikelihood,createStrengthEvaluator,type ActionInference } from './actionPolicy.ts'
+import { holdingLikelihood,createStrengthEvaluator,type ActionInference } from './actionPolicy.ts'
 import { createCompletionSampler } from './partialEquity.ts'
 import type { EquityInput } from './scenario.ts'
 
@@ -22,7 +22,7 @@ export function calculateActionEquity(input:EquityInput,evidence:ActionInference
   if(i%interval===0)onProgress?.(i/trials)
   const deal=sample()
   let log=0
-  observations.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board,!!o.context.strategy)))})
+  observations.forEach((line,j)=>{for(const o of line)log+=Math.log(holdingLikelihood(o,deal.players[j],strength))})
   if(!Number.isFinite(log))continue
   if(log>maxLog){
    const scale=Math.exp(maxLog-log)

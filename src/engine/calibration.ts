@@ -1,5 +1,5 @@
 import {beginHand,actHand} from './manualHand.ts'
-import {botMove,ownStrength,type BotProfile,type BotStyle,type BotMove,profileFor} from './bots.ts'
+import {botMoveForHand,type BotProfile,type BotStyle,type BotMove,profileFor} from './bots.ts'
 import {seededRandom} from './partialEquity.ts'
 import {hudStats} from './hudStats.ts'
 import type {Scenario} from './scenario.ts'
@@ -12,7 +12,7 @@ export function simulateProfile(config:Scenario,id:number,profile:BotProfile,sty
  const history:BotMove[]=[]
  for(let step=0;!hand.result&&step<1000;step++){
  const actor=hand.betting.actorId!
- const move=botMove(hand.betting,style,random,ownStrength(hand,actor),actor===id?profile:profileFor(style,{},actor))
+ const move=botMoveForHand(hand,style,random,actor===id?profile:profileFor(style,{},actor))
  history.push(move);hand=actHand(hand,actor,move.action,move.amount,random)
  }
  if(!hand.result)throw Error('Simulation exceeded action limit')

@@ -10,6 +10,7 @@ import {seededRandom} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
 import {bestMadeHand} from './madeHand.ts'
+import {riverHolding,riverCallPrice,RIVER_POLICY_VERSION,type RiverHolding} from './riverPolicy.ts'
 import {addHandEvidence,classifyHolding,emptyHandEvidence,finishHandEvidence,rescaleHandEvidence,type SampleHolding} from './responseHandEvidence.ts'
 
 /** Current-round fold-to-aggression baseline followed by optional fixed-policy future streets.
@@ -47,7 +48,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   const strengths=new Map(view.seats.map((s,j)=>[s.id,strength(deal.players[j],prepared.input!.board,true)]))
   const draws=new Map(view.seats.map(s=>[s.id,random()]))
   const payoffs:number[]=[]
-  const holdings=new Map<number,SampleHolding|null>()
+  const holdings=new Map<number,SampleHolding|null>(),riverHoldings=new Map<number,RiverHolding|null>()
   for(const row of rows){
    const linesBySeat=new Map<number,ActionObservation[]>(view.seats.map((s,j)=>[s.id,[...(evidence.live[j]??[])]]))
    let next=playAction(state,hero,row.action,row.risk)
@@ -56,11 +57,16 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
     const id=next.actorId,l=actorLegal(next)
     if(!l)throw Error('Unexpected response actor')
     if(id===hero){next=playAction(next,id,l.check?'check':'fold');continue}
-    const context={check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next),strategy:strategicContext(next,id)}
-    const {aggression,foldCut}=actionThresholds(context,profileFor(style,overrides,id),strengths.get(id)!)
+    if(heroRank&&!holdings.has(id)){
+     const hole=deal.players[view.seats.findIndex(s=>s.id===id)],made=bestMadeHand(hole,board)
+     holdings.set(id,classifyHolding(hole,board,heroRank,made))
+     if(board.length===5)riverHoldings.set(id,riverHolding(hole,board,made))
+    }
+    const river=riverHoldings.get(id)
+    const context={...(river?{riverPolicy:RIVER_POLICY_VERSION,riverPrice:riverCallPrice(next,l.call)}:{}),check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next),strategy:strategicContext(next,id)}
+    const {aggression,foldCut}=actionThresholds(context,profileFor(style,overrides,id),strengths.get(id)!,river)
     const r=row.responses.find(r=>r.id===id)!,u=draws.get(id)!
     r.reached+=w;r.reachedSquares+=w*w
-    if(heroRank&&!holdings.has(id))holdings.set(id,classifyHolding(deal.players[view.seats.findIndex(s=>s.id===id)],board,heroRank))
     const holding=holdings.get(id)??null
     if(u<aggression){r.raise+=w;addHandEvidence(r.holding,holding,'raise',w);raised=true;break}
     const fold=!l.check&&u>foldCut
@@ -108,11 +114,11 @@ export function rolloutFuture(state:BettingState,deal:Scenario,style:BotStyle,ov
  const hole=deal.seats.find(s=>s.id===id)!.cards.filter(c=>c!==null)
  const value=strength(hole,board,true)
  const opponents=next.players.filter(p=>!p.folded&&p.id!==id)
- const move=id===deal.heroId?continuationMove(next,hole,board,value,continuationEquity(hole,board,opponents.length,random()*4294967296,opponents.map(p=>profileFor(style,overrides,p.id).fold),strength,12,opponents.map(p=>linesBySeat.get(p.id)??[]))):botMove(next,style,random,value,profileFor(style,overrides,id))
+ const move=id===deal.heroId?continuationMove(next,hole,board,value,continuationEquity(hole,board,opponents.length,random()*4294967296,opponents.map(p=>profileFor(style,overrides,p.id).fold),strength,12,opponents.map(p=>linesBySeat.get(p.id)??[]))):botMove(next,style,random,value,profileFor(style,overrides,id),next.street==='River'?riverHolding(hole,board):null)
  if(id!==deal.heroId){
  if(move.action===legal.aggressive&&legal.min!==null&&legal.max!==null)onAggression?.(id,move.amount,legal.min,legal.max)
- const context={check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(next),strategy:strategicContext(next,id),...(move.action===legal.aggressive&&legal.min!==null&&legal.max!==null?{sizing:{min:legal.min,max:legal.max,amount:move.amount}}:{})}
- const line=linesBySeat.get(id)??[];line.push({action:move.action,board,context,profile:profileFor(style,overrides,id)});linesBySeat.set(id,line)
+ const observation=(move as ReturnType<typeof botMove>).observation!
+ const line=linesBySeat.get(id)??[];line.push({...observation,board});linesBySeat.set(id,line)
  }
  next=playAction(next,id,move.action,move.amount)
  }

@@ -95,7 +95,7 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
   else reason='Call with '+holding+' rather than build a bigger pot by raising. '+(future?'Keep your options open for the next street.':'You can win at showdown without needing to turn the hand into a bluff.')
  }else if(board.length<3){
   reason=pressure?'Raise to put pressure on players still in the hand and potentially win the pot now. '+(name?'Your '+name+' can still make strong hands if called.':'You still have four cards to work with if called.'):name?'Raise to build a pot with your '+name+' and put pressure on the other players.':'Raise to put pressure on the other players and take the initiative.'
- }else if(strong&&canGetCalls&&contestedGain>0&&!pressure){
+ }else if(isNuts||(strong&&canGetCalls&&contestedGain>0&&!pressure)){
   reason='Bet for value with '+holding+'. '+(weakerCaller&&opponents[weakerCaller.id]?(observed(weakerCaller.id,'call')?nameOf(weakerCaller.id)+' often calls in similar situations; the model expects calls from currently weaker hands.':'The model often has '+nameOf(weakerCaller.id)+' calling with a currently weaker hand.') :caller&&(opponents[caller.id]||headsUpResponse)?(observed(caller.id,'call')?nameOf(caller.id)+' often calls in similar situations, and the model expects frequent calls.':'The model expects '+nameOf(caller.id)+' to call often; look for value from worse hands.'):drawBoard?'Make draws pay to continue, and look for calls from worse hands.':'Look for calls from worse hands.')
   if(choice.action==='raise')reason=reason.replace(/^Bet/,'Raise')
  }else if(pressure){

@@ -7,8 +7,7 @@ export type HandEvidenceMoments={draw:number;draw2:number;drawFold:number;call:n
 export type SampleHolding={draw:boolean;worse:boolean}
 export const emptyHandEvidence=():HandEvidenceMoments=>({draw:0,draw2:0,drawFold:0,call:0,call2:0,worseCall:0})
 /** Current legal PLO made rank only; direct draw completions need not be winning outs. */
-export function classifyHolding(hole:CardCode[],board:CardCode[],heroRank:ReturnType<typeof bestMadeHand>):SampleHolding|null{
- const made=bestMadeHand(hole,board)
+export function classifyHolding(hole:CardCode[],board:CardCode[],heroRank:ReturnType<typeof bestMadeHand>,made=bestMadeHand(hole,board)):SampleHolding|null{
  if(!made||!heroRank)return null
  const d=drawFeatures(hole,board,made.rank[0])
  return {draw:d.flush||d.straightOuts>0,worse:compareRanks(made.rank,heroRank.rank)<0}

@@ -5,6 +5,7 @@ import {startBetting,type BettingState} from '../src/engine/betting.ts'
 import {presetScenario} from '../src/engine/scenario.ts'
 import {type ExplainableEstimate} from '../src/engine/decisionExplanation.ts'
 import {cappedRiver} from './fixtures/cappedCall.ts'
+import {nutValueBetSession} from './fixtures/nutValueBet.ts'
 import {responseEV} from '../src/engine/responseEV.ts'
 import {publicEquityScenario,publicActionInference} from '../src/engine/coaching.ts'
 import type {CardCode} from '../src/engine/cards.ts'
@@ -125,4 +126,15 @@ test('prior passive behavior only corroborates a supported check; wider-field ag
  assert.doesNotMatch(pokerAdvice(state,flushDraw,drawBoard,[check,bet],.3,opponents)!.reason,/Villain has checked often/)
  check.responses[0].effectiveSamples=30;check.reraise=.1
  assert.doesNotMatch(pokerAdvice(state,flushDraw,drawBoard,[check,bet],.3,opponents)!.reason,/Villain has checked often/)
+})
+
+test('river nuts betting is a value play even when many opponents fold in the model',()=>{
+ const {hand}=nutValueBetSession()
+ const hole=hand.scenario.seats[0].cards.filter(c=>c!==null),board=hand.scenario.board.filter(c=>c!==null)
+ const check=row('check',0,30),bet=row('bet',30,38,{uncontested:24,contested:14,aggression:0})
+ bet.allFold=.8
+ bet.responses[0].fold=.8;bet.responses[0].call=.2
+ const result=pokerAdvice(hand.betting,hole,board,[check,bet],1)!
+ assert.match(result.reason,/value.*nuts/i)
+ assert.doesNotMatch(result.reason,/pressure/)
 })

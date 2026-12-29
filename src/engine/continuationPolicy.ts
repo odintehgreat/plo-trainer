@@ -1,4 +1,4 @@
-import {actionLikelihood,type ActionObservation} from './actionPolicy.ts'
+import {holdingLikelihood,type ActionObservation} from './actionPolicy.ts'
 import {actorLegal} from './bots.ts'
 import {pot,type BettingState,type Action} from './betting.ts'
 import {strategicContext} from './actionPolicy.ts'
@@ -30,7 +30,7 @@ export function continuationEquity(hole:CardCode[],board:CardCode[],opponents:nu
  // Still evaluate every action likelihood to preserve the importance weight.
  if(!lost){const cmp=compareRanks(bestMadeHand(h,deal.board)!.rank,hero);if(cmp>0)lost=true;else if(cmp===0)tied++}
  const line=lines[j-1]??[]
- if(line.length){for(const o of line)log+=Math.log(actionLikelihood(o,strength(h,o.board,!!o.context.strategy)))}else log+=Math.log(1+(weights[j-1]??0)*strength(h,board,true))
+ if(line.length){for(const o of line)log+=Math.log(holdingLikelihood(o,h,strength))}else log+=Math.log(1+(weights[j-1]??0)*strength(h,board,true))
  }
  if(!Number.isFinite(log))continue
  if(log>maxLog){const scale=Math.exp(maxLog-log);total*=scale;share*=scale;maxLog=log}

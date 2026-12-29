@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {multiwayShowdown} from '../tests/fixtures/multiwayShowdown.ts'
 import {nutValueBetSession} from '../tests/fixtures/nutValueBet.ts'
+import {riverWeakCallSession} from '../tests/fixtures/riverWeakCall.ts'
 import {cappedCallSession} from '../tests/fixtures/cappedCall.ts'
 import {sessionKey} from '../src/engine/sessionArchive.ts'
 await mkdir('visual-results',{recursive:true})
@@ -260,6 +261,23 @@ try{
    await sensitivity.getByRole('button',{name:'Clear',exact:true}).click()
    await sensitivity.locator('.sensitivity-result').waitFor({state:'detached'})
 
+  }finally{await page.close()}
+ }
+ // A high-card loose-passive villain must not routinely pay off a pot-sized river value bet.
+ {
+  const page=await browser.newPage({viewport:{width:390,height:1000},reducedMotion:'reduce'})
+  try{
+   await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:sessionKey,value:JSON.stringify(riverWeakCallSession())})
+   await page.goto('http://localhost:4173')
+   const actions=page.getByRole('group',{name:'Legal poker actions'})
+   await actions.getByRole('button',{name:'Pot / max',exact:true}).click()
+   await actions.getByRole('button',{name:'Bet 30',exact:true}).click()
+   await page.getByRole('button',{name:'Next opponent action',exact:true}).click()
+   await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'null')?.hand?.result,sessionKey)
+   const move=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).history.at(-1),sessionKey)
+   assert.equal(move.action,'fold')
+   assert.equal(move.observation.context.riverPolicy,1)
+   assert.equal(await page.locator('.practice-main [data-seat-id="2"] [aria-label="Hidden card"]').count(),4)
   }finally{await page.close()}
  }
  // A river nuts value bet: one poker-sized recommendation, and setting it never wagers chips.

@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts",
     "benchmark:posterior": "node scripts/benchmark-posterior.ts",
+    "benchmark:river": "node scripts/benchmark-river.ts",
     "benchmark:future": "node scripts/benchmark-future.ts",
     "benchmark:evaluator": "node scripts/benchmark-evaluator.ts"
   },

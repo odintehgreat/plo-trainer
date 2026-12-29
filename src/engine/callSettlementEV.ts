@@ -1,5 +1,5 @@
 import type {BettingState} from './betting.ts'
-import {actionLikelihood,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
+import {holdingLikelihood,createStrengthEvaluator,type ActionInference} from './actionPolicy.ts'
 import {createCompletionSampler} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
@@ -19,7 +19,7 @@ export function callSettlementEV(view:Scenario,state:BettingState,evidence:Actio
  if(i>=1&&performance.now()-started>=budgetMs)break
  proposals++
  const deal=sample();let log=0
- lines.forEach((line,j)=>{for(const o of line)log+=Math.log(actionLikelihood(o,strength(deal.players[j],o.board,!!o.context.strategy)))})
+ lines.forEach((line,j)=>{for(const o of line)log+=Math.log(holdingLikelihood(o,deal.players[j],strength))})
  if(!Number.isFinite(log))continue
  if(log>maxLog){const scale=Math.exp(maxLog-log);weight*=scale;squares*=scale*scale;net*=scale;net2*=scale;payouts.forEach((p,j)=>{payouts[j]=p*scale});maxLog=log}
  const w=Math.exp(log-maxLog)

@@ -3,6 +3,7 @@ import {actionThresholds,sampleSizing,createStrengthEvaluator,strategicContext,t
 export type {BotProfile} from './actionPolicy.ts'
 import type {CardCode} from './cards.ts'
 import {actHand,type ManualHand} from './manualHand.ts'
+import {riverHolding,riverCallPrice,RIVER_POLICY_VERSION,type RiverHolding} from './riverPolicy.ts'
 export const botStyles=['Passive','Balanced','Aggressive','Tight-passive','Loose-passive','Tight-aggressive','Loose-aggressive'] as const
 export type BotStyle=typeof botStyles[number]
 export type BotOverrides=Record<number,BotProfile>
@@ -13,12 +14,12 @@ export function actorLegal(state:BettingState){
  const live=state.players.filter(p=>!p.folded)
  return legalActions(live.filter(p=>p.remaining>0).length===1?{...state,currentBet:Math.max(...live.map(p=>p.street))}:state,state.actorId)
 }
-export function botMove(state:BettingState,style:BotStyle,random=Math.random,strength=0.5,override?:BotProfile):BotMove{
+export function botMove(state:BettingState,style:BotStyle,random=Math.random,strength=0.5,override?:BotProfile,river?:RiverHolding|null):BotMove{
  const legal=actorLegal(state)
  if(!legal||state.actorId===null)throw Error('No active bot')
  const profile=override??botProfiles[style]
- const context={check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(state),strategy:strategicContext(state,state.actorId)}
- const {aggression,foldCut}=actionThresholds(context,profile,strength)
+ const context={...(river&&state.street==='River'?{riverPolicy:RIVER_POLICY_VERSION,riverPrice:riverCallPrice(state,legal.call)}:{}),check:legal.check,call:legal.call,canAggress:legal.min!==null&&legal.max!==null,aggressive:legal.aggressive,pot:pot(state),strategy:strategicContext(state,state.actorId)}
+ const {aggression,foldCut}=actionThresholds(context,profile,strength,river)
  const r=random()
  let action:Action,amount=0
  if(legal.min!==null&&legal.max!==null&&r<aggression){
@@ -33,10 +34,9 @@ export function runBots(hand:ManualHand,style:BotStyle,random=Math.random,limit=
  const moves:BotMove[]=[]
  let current=hand
  while(!current.result&&current.betting.actorId!==null&&current.betting.actorId!==current.scenario.heroId&&moves.length<limit){
- const move=botMove(current.betting,style,random,ownStrength(current,current.betting.actorId),overrides[current.betting.actorId])
- const beforeBoard=current.scenario.board.filter((c):c is CardCode=>c!==null)
+ const move=botMoveForHand(current,style,random,overrides[current.betting.actorId])
  current=actHand(current,move.id,move.action,move.amount,random)
- moves.push({...move,board:beforeBoard,observation:{...move.observation!,board:beforeBoard}})
+ moves.push(move)
  }
  return {hand:current,moves}
 }
@@ -63,4 +63,15 @@ export function ownStrength(hand:ManualHand,id:number){
  const hole=hand.scenario.seats.find(s=>s.id===id)?.cards.filter((c):c is CardCode=>c!==null)??[]
  const board=hand.scenario.board.filter((c):c is CardCode=>c!==null)
  return createStrengthEvaluator()(hole,board,true)
+}
+
+/** Actual bots and calibration see only their own hole cards and current board.
+ * Save public policy version, never the private holding assessment. */
+export function botMoveForHand(hand:ManualHand,style:BotStyle,random=Math.random,override?:BotProfile):BotMove{
+ const id=hand.betting.actorId!
+ const hole=hand.scenario.seats.find(s=>s.id===id)?.cards.filter((c):c is CardCode=>c!==null)??[]
+ const board=hand.scenario.board.filter((c):c is CardCode=>c!==null)
+ const strength=createStrengthEvaluator()(hole,board,true),river=hand.betting.street==='River'?riverHolding(hole,board):null
+ const move=botMove(hand.betting,style,random,strength,override,river)
+ return {...move,board,observation:{...move.observation!,board}}
 }
