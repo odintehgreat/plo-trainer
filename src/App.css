@@ -1263,3 +1263,16 @@ p {
 .practice-table .practice-seat[data-response-focused="true"]{box-shadow:0 0 0 3px #b7d9ff,0 3px 8px #0005}
 .practice-table .seat-response-focus[aria-pressed="true"],.response-predictions .response-seat-focus[aria-pressed="true"]{color:#b7d9ff;border-color:#b7d9ff}
 .response-focus-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin-top:6px}
+
+/* The live coach leads with a single concrete play; the numerical evidence is optional. */
+.practice-coaching .decision-coach{padding:0;border:0;background:transparent}
+.poker-recommendation{border:1px solid #52646a;border-radius:10px;padding:12px 14px;background:#192a32;color:#edf3f5;margin:6px 0 12px;overflow-wrap:anywhere}
+.poker-advice-favored{border-color:#4f9b72;background:#18322c}
+.poker-recommendation h4{font-size:1.42rem;line-height:1.2;letter-spacing:-.02em;margin:4px 0!important}
+.poker-recommendation p{line-height:1.45;font-size:1rem;margin:10px 0!important}
+.poker-recommendation small{color:#b9cbd0}.poker-recommendation .coach-model-note{display:block;font-size:.72rem;margin-top:8px}
+.poker-recommendation .coach-uncertainty{font-size:.82rem;color:#f5cf8a}
+.poker-recommendation button{margin:4px 6px 0 0;min-height:36px}
+.coach-waiting{font-size:.92rem;color:var(--muted,#adbec4)}
+.coach-advanced,.coach-opponent-disclosure{border-top:1px solid var(--border);padding:7px 0}
+.coach-advanced>summary,.coach-opponent-disclosure>summary{font-size:.88rem;font-weight:600;cursor:pointer}

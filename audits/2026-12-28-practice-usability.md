@@ -40,3 +40,9 @@ Outstanding: verify 2, 6 and 10 seats at 320, 390, 820 and 1440px; keyboard navi
 
 - Prior regression 52449884440 passed. Both Chromium and WebKit layout jobs (52449884564) reached the river sizing-option assertion. Local Chromium reproduced the discrepancy: the native HTML option's disabled property was true, while Playwright's generic isDisabled returned false. The regression now checks the native property.
 - A focused local Chromium smoke test at 390px passed the sizing slider edit and session reload, restored three-seat roster and per-seat bias, keyboard seat focus, prediction-row focus/clear, unchanged comparison text, and hidden-card invariant. Added corresponding automated cross-browser assertions; full viewport/browser matrix and physical-device review remain pending.
+
+
+## Follow-up: simplified poker-first coach
+
+- Prior regression 52457284553 passed; Chromium layout job 162277446371 timed out at aggression sensitivity's column header, while WebKit job 162277446721 timed out waiting for a 340ms collection node. Use explicit column scope and header text for the former and observe real collection-node insertions before the action for the latter. Neither is claimed fixed across both browsers until rerun.
+- Focused Chromium smoke at 390/1920px verified the recommendation, collapsed numerical diagnostics and selected-response disclosure, capped-call eligibility, focus preserving EV and hidden information, and the aggression sensitivity result. A separate deterministic 390px river nuts fixture displayed Bet pot with a value rationale; Set suggested size changed the slider without changing the pot. Latest full viewport matrix, WebKit verification and physical-device review remain pending.

@@ -1,3 +1,4 @@
+import {potSizingPresets} from './potSizing.ts'
 import {pairedActionMoments} from './pairedActionEV.ts'
 import {responseBatch,adaptiveResponseBatch} from './samplingPolicy.ts'
 import {createPosteriorProposal} from './posteriorProposal.ts'
@@ -17,7 +18,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  const prepared=prepareEquity(view)
  if(!prepared.input||state.actorId!==hero||!legal)return []
  if(view.seats.some(s=>s.id!==hero&&s.cards.some(c=>c!==null)))throw Error('Response model requires hidden opponents')
- const sizes=legal.min===null||legal.max===null?[]:[...new Set([legal.min,Math.round((legal.min+legal.max)/2),legal.max,...(selected!==undefined&&Number.isSafeInteger(selected)&&selected>=legal.min&&selected<=legal.max?[selected]:[])])].sort((a,b)=>a-b)
+ const sizes=legal.min===null||legal.max===null?[]:[...new Set([...potSizingPresets(state).map(p=>p.amount),...(selected!==undefined&&Number.isSafeInteger(selected)&&selected>=legal.min&&selected<=legal.max?[selected]:[])])].sort((a,b)=>a-b)
  const initialBatch=proposalBatch??responseBatch(view.seats.length,[...evidence.live,...evidence.folded].reduce((n,l)=>n+l.length,0))
  const sample=createPosteriorProposal({...prepared.input,players:[...prepared.input.players,...evidence.folded.map(()=>[])]},evidence,seed,initialBatch)
  const strength=createStrengthEvaluator(),random=seededRandom(seed^0x9e3779b9)

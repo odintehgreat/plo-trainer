@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M16.4/M11.2/M11.4/M17.6 — Poker-first coaching
+
+- The default coach gives one modeled action with a short poker reason: value, pressure, draw potential, pot control or showdown. An uncertain lead is explicitly tentative; severely undersampled or invalid estimates withhold advice. Reasons use only hero cards, public situation and simulated outcomes, including sufficiently sampled heads-up calls/checks; they do not prove actual villain holdings or strategy optimality.
+- Standard candidate wagers now include minimum, one-third, half, two-thirds and full pot/max plus the exact custom size; labels use poker-native fractions, all-ins and raise-to totals. Selecting the suggestion sets the size without wagering. Removed always-visible numerical action-button EV hints and moved the separate opponent prompt and all preserved numerical diagnostics into optional details. Focus automatically opens opponent predictions.
+- Prior regression 52457284553 passed; Chromium layout 52457284435 reached aggression sensitivity and timed out on its header, WebKit timed out observing transient chip collection. Added explicit column-header scope/text assertion and a pre-action collection insertion observer. Added recommendation and non-committing size browser checks. Focused Chromium smoke passed at 390/1920px for the nuts call, details, focus and aggression sensitivity, plus a heads-up river nuts value-bet/set-size fixture at 390px. Local production build, lint (existing warnings) and 149 tests passed. Full latest cross-browser runs and deployment pending.
+
 ## 2026-12-28 — M17.2/M17.4/M17.6 — Persistent sizing profiles and opponent focus
 
 - Added per-seat smaller/neutral/larger wager bias control, preserving fitted weights, target statistics, saved session overrides and historical profile evidence. Restored saved practice roster in table setup so multiway opponent editors survive reload.

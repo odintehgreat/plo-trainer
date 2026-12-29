@@ -18,7 +18,7 @@ Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten p
 - Design for configurable multiway situations, including cards, positions, stacks, betting history, ranges, and opponent tendencies as the trainer evolves.
 - Teach the reasoning behind decisions, not merely an answer. Support both mathematical analysis and opponent-specific strategic exploration.
 - Preserve correct PLO rules. Distinguish exact calculations, simulations, model assumptions, and strategic heuristics. Never present an unsupported strategy as proven optimal.
-- Keep live practice visually comparable to a commercial poker client: table and actions first, compact situation-specific coaching second. Hide static explanations, methodology, setup and advanced diagnostics behind optional disclosures; keep material uncertainty and errors visible.
+- Keep live practice visually comparable to a commercial poker client: table and actions first, compact situation-specific coaching second. Lead the live coach with one poker-native suggested action and a short plain-English reason; label tentative preferences honestly. Keep methodology, setup and advanced diagnostics behind optional disclosures; keep material uncertainty and errors visible.
 - Keep the poker engine and strategy models separate from presentation where practical. Favor responsive, intuitive interfaces and maintainable architecture without premature abstraction.
 - Use GitHub for source and lightweight automated checks, and retain Cloudflare Pages as the existing hosting platform. Avoid unnecessary infrastructure.
 

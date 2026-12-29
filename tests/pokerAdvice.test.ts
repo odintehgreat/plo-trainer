@@ -1,0 +1,95 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {pokerAdvice,pokerActionLabel} from '../src/engine/pokerAdvice.ts'
+import {startBetting,type BettingState} from '../src/engine/betting.ts'
+import {presetScenario} from '../src/engine/scenario.ts'
+import {type ExplainableEstimate} from '../src/engine/decisionExplanation.ts'
+import {cappedRiver} from './fixtures/cappedCall.ts'
+import {responseEV} from '../src/engine/responseEV.ts'
+import {publicEquityScenario,publicActionInference} from '../src/engine/coaching.ts'
+import type {CardCode} from '../src/engine/cards.ts'
+
+const flop=(closes=false):BettingState=>{
+ const s=startBetting(presetScenario())
+ return {...s,street:'Flop',actorId:1,currentBet:0,lastRaise:2,players:s.players.map(p=>({...p,total:15,street:0,remaining:p.starting-15,actedAt:closes&&p.id!==1?0:undefined}))}
+}
+const topSet:CardCode[]=['Ah','Ad','Kc','Qc'],wet:CardCode[]=['As','9h','4h']
+const flushDraw:CardCode[]=['Ah','Kh','Jc','Td'],drawBoard:CardCode[]=['2h','9h','4d']
+const row=(action:string,risk:number,ev:number,branchEV={uncontested:0,contested:ev,aggression:0}):ExplainableEstimate=>({action,risk,ev,margin:.25,effectiveSamples:500,branchEV,futureDelta:0,allFold:0,reraise:0,responses:[{id:2,fold:.1,call:.8,check:0,raise:.1,reached:1,effectiveSamples:500}]})
+
+test('recommended standard sizing is named accurately, including raise-to and capped all-ins',()=>{
+ const s=flop()
+ assert.deepEqual(pokerActionLabel(s,{action:'bet',risk:20}),{title:'Bet ⅔ pot',streetTotal:20})
+ assert.deepEqual(pokerActionLabel(s,{action:'bet',risk:30}),{title:'Bet pot',streetTotal:30})
+ const pre=startBetting(presetScenario())
+ assert.deepEqual(pokerActionLabel(pre,{action:'raise',risk:5}),{title:'Raise pot',streetTotal:6})
+ const capped={...pre,players:pre.players.map(p=>p.id===pre.actorId?{...p,remaining:4}:p)}
+ assert.deepEqual(pokerActionLabel(capped,{action:'raise',risk:4}),{title:'Raise all-in',streetTotal:5})
+})
+
+test('a top set value bet uses a concise contextual poker reason',()=>{
+ const rows=[row('check',0,1),row('bet',20,4),row('bet',30,8)]
+ const a=pokerAdvice(flop(),topSet,wet,rows,.75)!
+ assert.equal(a.title,'Bet pot')
+ assert.equal(a.confidence,'favored')
+ assert.match(a.reason,/value.*top set/i)
+ assert.match(a.reason,/call/i)
+ assert.doesNotMatch(a.reason,/guarantee|EV|effective samples/)
+})
+
+test('a check behind closes betting; out-of-position draw advice only promises a possible free card',()=>{
+ const rows=[row('check',0,5),row('bet',20,1)]
+ rows[0].responses=[{id:2,fold:0,call:0,raise:.15,check:.85,reached:1,effectiveSamples:500}]
+ const behind=pokerAdvice(flop(true),flushDraw,drawBoard,rows)!
+ assert.equal(behind.title,'Check')
+ assert.match(behind.reason,/behind.*flush draw.*turn for free/)
+ const first=pokerAdvice(flop(),flushDraw,drawBoard,rows)!
+ assert.match(first.reason,/expects this opponent to check often.*free card is possible/)
+ rows[0].responses[0].effectiveSamples=30
+ assert.match(pokerAdvice(flop(),flushDraw,drawBoard,rows)!.reason,/if everyone checks/)
+})
+
+test('wager pressure uses modeled folds and draw language without asserting that drawing hands fold',()=>{
+ const bet=row('bet',20,4,{uncontested:6,contested:-1,aggression:-1})
+ bet.allFold=.5
+ const a=pokerAdvice(flop(),flushDraw,drawBoard,[row('check',0,1),bet])!
+ assert.equal(a.title,'Bet ⅔ pot')
+ assert.match(a.reason,/pressure.*without a showdown/)
+ assert.match(a.reason,/flush draw.*improve if called/)
+ assert.doesNotMatch(a.reason,/drawing hands (will |would )?fold/)
+})
+
+test('virtual fold and capped call use the actual model choice, not unconditional equity advice',()=>{
+ const h=cappedRiver(),hole=h.scenario.seats[0].cards.filter(c=>c!==null),board=h.scenario.board.filter(c=>c!==null)
+ const call=pokerAdvice(h.betting,hole,board,[row('call',5,40)])!
+ assert.equal(call.title,'Call')
+ assert.match(call.reason,/nuts.*all-in/)
+ assert.equal(pokerAdvice(h.betting,['7s','2h','4d','5h'],board,[row('call',5,-4)])?.title,'Fold')
+})
+
+test('uncertain comparisons remain tentative; unsupported or stale selections are withheld',()=>{
+ const a=row('check',0,1),b=row('bet',20,1.2)
+ assert.equal(pokerAdvice(flop(),flushDraw,drawBoard,[a,b])?.confidence,'tentative')
+ assert.equal(pokerAdvice(flop(),flushDraw,drawBoard,[a,{...b,effectiveSamples:100}])?.lowSamples,true)
+ assert.equal(pokerAdvice(flop(),flushDraw,drawBoard,[a,{...b,effectiveSamples:19}]),null)
+ assert.equal(pokerAdvice(flop(),flushDraw,drawBoard,[a,{...b,risk:99}]),null)
+ assert.equal(pokerAdvice(flop(),flushDraw,drawBoard,[a,{...b,ev:NaN}]),null)
+})
+
+test('response model evaluates legal standard poker sizes and a custom wager, with paired comparisons',()=>{
+ const scenario=presetScenario()
+ scenario.seats[0].cards=topSet
+ scenario.board=[...wet,null,null]
+ const hand={scenario,betting:flop()},view=publicEquityScenario(hand,1),evidence=publicActionInference(hand,view,[])
+ const rows=responseEV(view,hand.betting,evidence,'Balanced',{},8,42,17,false)
+ assert.deepEqual(rows.filter(r=>r.action==='bet').map(r=>r.risk),[2,10,15,17,20,30])
+ assert.ok(rows.every(r=>r.paired.length===rows.length-1))
+})
+
+test('a dangerous board does not turn top set into the nuts or invent an opponent holding',()=>{
+ const board:CardCode[]=['As','Ks','Qs']
+ const a=pokerAdvice(flop(),topSet,board,[row('check',0,1),row('bet',20,4)],.3)!
+ assert.equal(a.title,'Bet ⅔ pot')
+ assert.match(a.reason,/top set/)
+ assert.doesNotMatch(a.reason,/the nuts|opponent has|will fold/)
+})

@@ -2,6 +2,7 @@ import {chromium,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {multiwayShowdown} from '../tests/fixtures/multiwayShowdown.ts'
+import {nutValueBetSession} from '../tests/fixtures/nutValueBet.ts'
 import {cappedCallSession} from '../tests/fixtures/cappedCall.ts'
 import {sessionKey} from '../src/engine/sessionArchive.ts'
 await mkdir('visual-results',{recursive:true})
@@ -98,8 +99,10 @@ try{
    await actions.getByRole('button',{name:'Pot / max',exact:true}).click()
    await actions.getByRole('button',{name:/^raise to \d+/i}).click()
    const flights=table.locator('.practice-collect-pile')
-   await Promise.all([flights.first().waitFor({state:'attached',timeout:5000}),actions.getByRole('button',{name:/^Call /}).click()])
-   assert.equal(await flights.count(),2,'Both chip stacks animate into the pot')
+   // Record real DOM insertions before the click; collection lasts only 340ms.
+   await page.evaluate(()=>{window.collectionInsertions=0;const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node instanceof Element&&node.matches('.practice-collect-pile'))window.collectionInsertions++});observer.observe(document.querySelector('.practice-main .practice-table'),{childList:true,subtree:true})})
+   await actions.getByRole('button',{name:/^Call /}).click()
+   await page.waitForFunction(()=>window.collectionInsertions===2,{},{timeout:5000})
    await flights.first().waitFor({state:'detached',timeout:5000})
    assert.equal(await table.locator('[data-wager-id]').count(),0)
    assert.equal(await flights.count(),0)
@@ -178,6 +181,15 @@ try{
    await page.getByText('Individual opponents',{exact:true}).click()
    assert.equal(await page.getByRole('slider',{name:/wager sizing preference/}).count(),2,'Restored multiway roster retains all opponent editors')
    await page.getByText('Settings',{exact:true}).first().click()
+   const headline=page.getByRole('region',{name:'Coach recommendation'})
+   await headline.locator('[data-coach-action="call"]').waitFor({timeout:30000})
+   assert.match(await headline.textContent(),/nuts/)
+   assert.ok((await headline.textContent()).includes('45 chips'))
+   assert.equal(await page.getByRole('region',{name:'Decision comparison'}).isVisible(),false,'Decision math starts collapsed')
+   assert.equal(await page.getByRole('region',{name:'Selected action opponent predictions'}).isVisible(),false,'Opponent detail starts collapsed')
+   assert.equal(await page.locator('.practice-actions .action-ev').count(),0,'No EV numbers on the action buttons')
+   await headline.screenshot({path:'visual-results/coach-headline-'+width+'.png'})
+   await page.getByText('Detailed analysis',{exact:true}).click()
    const coach=page.getByRole('region',{name:'Pot-aware call coaching'})
    await coach.waitFor()
    assert.equal(await coach.locator('[data-call-eligible]').getAttribute('data-call-eligible'),'45')
@@ -212,6 +224,7 @@ try{
    assert.equal(await sensitivity.locator('tbody tr').count(),2,'Call and fold remain matched across policies')
    assert.ok((await sensitivity.locator('.sensitivity-result').textContent()).includes('gap change'))
    assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),'70','Sensitivity is read-only')
+   await page.getByText('Opponent predictions',{exact:true}).first().click()
    const predictions=page.getByRole('region',{name:'Selected action opponent predictions'})
    await predictions.waitFor()
    assert.equal(await predictions.locator('[data-response-seat]').count(),2)
@@ -234,13 +247,31 @@ try{
    const sizingOption=sensitivity.getByLabel('Sensitivity tendency').locator('option[value="sizing"]')
    assert.equal(await sizingOption.evaluate(option=>option.disabled),true,'River sizing sweep is unavailable')
    await sensitivity.getByLabel('Sensitivity tendency').selectOption('aggression')
-   await sensitivity.locator('.sensitivity-result').getByRole('columnheader',{name:'More aggressive'}).waitFor({timeout:30000})
+   await sensitivity.locator('.sensitivity-result th').filter({hasText:'More aggressive'}).waitFor({timeout:30000})
    assert.ok((await sensitivity.locator('.sensitivity-result').textContent()).includes('Opponent predictions'))
    await page.screenshot({path:'visual-results/sensitivity-'+width+'.png'})
    await sensitivity.getByRole('button',{name:'Clear',exact:true}).click()
    await sensitivity.locator('.sensitivity-result').waitFor({state:'detached'})
 
   }finally{await page.close()}
+ }
+ // A river nuts value bet: one poker-sized recommendation, and setting it never wagers chips.
+ {
+ const page=await browser.newPage({viewport:{width:390,height:1000},reducedMotion:'reduce'})
+ try{
+  await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:sessionKey,value:JSON.stringify(nutValueBetSession())})
+  await page.goto('http://localhost:4173')
+  const headline=page.getByRole('region',{name:'Coach recommendation'}),choice=headline.locator('[data-coach-action="bet"]')
+  await choice.waitFor({timeout:30000})
+  assert.match(await headline.textContent(),/value.*nuts/i)
+  const risk=await choice.getAttribute('data-coach-risk')
+  const table=page.locator('.practice-main .practice-table'),before=await table.locator('.pot-label strong').getAttribute('data-chip-value')
+  const actions=page.getByRole('group',{name:'Legal poker actions'})
+  await headline.getByRole('button',{name:'Set suggested size'}).click()
+  assert.equal(await actions.getByRole('slider',{name:'Bet or raise size'}).inputValue(),risk)
+  assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),before)
+  assert.equal(await page.locator('.practice-event').textContent(),'Blinds posted · cards dealt')
+ }finally{await page.close()}
  }
  for(const width of [390,820,1440]){
  const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'})
@@ -273,6 +304,7 @@ try{
   await sizes.getByRole('button',{name:'Pot / max',exact:true}).click()
   const predictions=page.getByRole('region',{name:'Selected action opponent predictions'})
   const raw=await buttons.getByRole('slider',{name:'Bet or raise size'}).inputValue()
+  await page.getByText('Opponent predictions',{exact:true}).first().click()
   await page.locator('.response-predictions[data-response-risk="'+raw+'"]').waitFor({timeout:30000})
   const probabilities=await predictions.locator('.response-prediction-bar').first().locator('[data-probability]').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.probability)))
   assert.ok(probabilities.length>=3&&Math.abs(probabilities.reduce((sum,n)=>sum+n,0)-1)<1e-6)
