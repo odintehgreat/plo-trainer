@@ -4,9 +4,10 @@ import type { CardCode } from './cards.ts'
 import { fiveCardRank } from './madeHand.ts'
 import { analyzePreflop } from './preflop.ts'
 import {riverHolding,riverThresholds,RIVER_POLICY_VERSION,type RiverHolding} from './riverPolicy.ts'
+import {isDoubleSuitedAces,premiumAcesThresholds,PREFLOP_POLICY_VERSION} from './preflopPolicy.ts'
 
 export interface BotProfile {aggression:number;fold:number;sizingBias?:number;weights?:{preAgg:number;preFold:number;threeBet:number;flopAgg:number;flopFold:number};targets?:{vpip:number;pfr:number;threeBet:number;flopCbet:number;foldFlopCbet:number}}
-export interface ActionContext {riverPolicy?:number;riverPrice?:number;check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number;facingRaise?:boolean};sizing?:{min:number;max:number;amount?:number}}
+export interface ActionContext {preflopPolicy?:number;preflopPosition?:number;riverPolicy?:number;riverPrice?:number;check:boolean;call:number;canAggress:boolean;aggressive:'bet'|'raise';pot:number;strategy?:{street:string;position:number;opponents:number;spr:number;facingRaise?:boolean};sizing?:{min:number;max:number;amount?:number}}
 export interface ActionObservation {action:Action;board:CardCode[];context:ActionContext;profile:BotProfile}
 export interface ActionInference {live:ActionObservation[][];folded:ActionObservation[][]}
 
@@ -20,10 +21,14 @@ export function strategicContext(state:BettingState,id:number){
  return {facingRaise:state.currentBet>state.bigBlind,street:state.street,position:order/Math.max(1,n-1),opponents:live.length,spr:Math.min(p.remaining,Math.max(0,...live.map(q=>q.remaining)))/Math.max(1,pot(state))}
 }
 /** Shared thresholds: the bot uses one random draw, aggression takes precedence over folding. */
-export function actionThresholds(context:ActionContext,profile:BotProfile,strength:number,river?:RiverHolding|null){
+export function actionThresholds(context:ActionContext,profile:BotProfile,strength:number,river?:RiverHolding|null,premiumAces?:boolean){
  if(context.riverPolicy!==undefined){
   if(context.riverPolicy!==RIVER_POLICY_VERSION||context.strategy?.street!=='River'||!river)throw Error('River policy requires a valid versioned holding assessment')
   return riverThresholds(context,profile,river)
+ }
+ if(context.preflopPolicy!==undefined){
+  if(context.preflopPolicy!==PREFLOP_POLICY_VERSION||context.strategy?.street!=='Preflop'||typeof premiumAces!=='boolean')throw Error('Preflop policy requires a valid versioned holding assessment')
+  if(premiumAces)return premiumAcesThresholds(context,profile)
  }
  if(context.strategy){
  const s=context.strategy,price=context.call/Math.max(1,context.pot+context.call)
@@ -41,9 +46,9 @@ export function actionThresholds(context:ActionContext,profile:BotProfile,streng
  const foldCut=context.check?1:1-Math.max(0.02,Math.min(0.7,profile.fold+context.call/(context.pot+context.call)-0.45*strength))
  return {aggression,foldCut}
 }
-export function actionLikelihood(observation:ActionObservation,strength:number,river?:RiverHolding|null){
+export function actionLikelihood(observation:ActionObservation,strength:number,river?:RiverHolding|null,premiumAces?:boolean){
  const {context,profile,action}=observation
- const {aggression,foldCut}=actionThresholds(context,profile,strength,river)
+ const {aggression,foldCut}=actionThresholds(context,profile,strength,river,premiumAces)
  if(action===context.aggressive)return aggression*(context.sizing?.amount!==undefined?sizingProbability(context.sizing.min,context.sizing.max,context.sizing.amount,strength,profile):1)
  if(action==='check')return context.check?1-aggression:0
  if(action==='fold')return context.check?0:1-Math.max(aggression,foldCut)
@@ -54,7 +59,7 @@ export function actionLikelihood(observation:ActionObservation,strength:number,r
 /** Recompute current or legacy action likelihood using the recorded public
  * version and action-time board; never put private holding features in history. */
 export function holdingLikelihood(o:ActionObservation,hole:CardCode[],strength:(hole:CardCode[],board:CardCode[],strategic:boolean)=>number){
- return actionLikelihood(o,strength(hole,o.board,!!o.context.strategy),o.context.riverPolicy===RIVER_POLICY_VERSION?riverHolding(hole,o.board):undefined)
+ return actionLikelihood(o,strength(hole,o.board,!!o.context.strategy),o.context.riverPolicy===RIVER_POLICY_VERSION?riverHolding(hole,o.board):undefined,o.context.preflopPolicy===PREFLOP_POLICY_VERSION?isDoubleSuitedAces(hole):undefined)
 }
 
 /** Same strength heuristic as the bot, with lazy two-hole-card category caching per board.

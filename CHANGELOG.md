@@ -2,6 +2,14 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M17.4/M17.7/M16.4 — Premium preflop aces
+
+- Corrected the automatic loss of Hero's wager at the first further opponent aggression for double-suited aces preflop. Legal continuation samples reraises and sizes and plays out the round, using a fixed premium-hand value raising/calling policy; future-street rollouts remain optional. First-pass prediction bars still stop at the first further aggression.
+- All normal bot archetypes now strongly favor raising/reraising double-suited aces, particularly on the button heads-up. Zero configured aggression remains respected. Versioned observations store public context only; legacy preflop likelihoods retain their original interpretation.
+- Coach uses an explicit premium-hand strategy preference with legal cap and deep multiway exception, defaults to pot when sizes are unresolved, and discloses any model disagreement or low samples. Action highlight and feedback follow the same preference; preflop sizing sensitivity works with future streets disabled.
+- Seeded audit (`npm run benchmark:preflop -- 600`): heads-up BTN As Ah Js Th, all seven opponent archetypes rank pot raise above call; prior aggressive/loose-aggressive models had preferred calling. Compare [audit](audits/2026-12-28-premium-preflop.md). This is a narrow heuristic, not calibrated starting-hand ranges or optimal play.
+- Prior regression 52464883905 and Chromium/WebKit layout 52464883952 passed. Local build, lint (existing warnings), 170 tests including eight new regressions passed. Added cross-browser saved-session checks for button, BB, three-bet, multiway and capped call; local browser unavailable, so live-interface CI/deployment verification pending.
+
 ## 2026-12-28 — M17.4/M11.4 — River showdown-aware opponent decisions
 
 - Fixed high-card and shared-board-only river overcalling: the prior generic scalar fold formula left large call intervals after draws were already disabled. New river-only policy evaluates legal PLO made ranks, board threats, cheap bluff catches, eligible committed-pot price, multiple opponents and style. Recognized nuts never fold; occasional cheap heads-up weak calls and blocker bluffs remain. Earlier streets and the conditional sizing mixture are unchanged.

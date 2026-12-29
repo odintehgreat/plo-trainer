@@ -12,7 +12,8 @@
     "benchmark:posterior": "node scripts/benchmark-posterior.ts",
     "benchmark:river": "node scripts/benchmark-river.ts",
     "benchmark:future": "node scripts/benchmark-future.ts",
-    "benchmark:evaluator": "node scripts/benchmark-evaluator.ts"
+    "benchmark:evaluator": "node scripts/benchmark-evaluator.ts",
+    "benchmark:preflop": "node scripts/benchmark-premium-preflop.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

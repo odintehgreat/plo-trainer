@@ -4,6 +4,7 @@ import {mkdir} from 'node:fs/promises'
 import {multiwayShowdown} from '../tests/fixtures/multiwayShowdown.ts'
 import {nutValueBetSession} from '../tests/fixtures/nutValueBet.ts'
 import {riverWeakCallSession} from '../tests/fixtures/riverWeakCall.ts'
+import {premiumAcesSession} from '../tests/fixtures/premiumAces.ts'
 import {cappedCallSession} from '../tests/fixtures/cappedCall.ts'
 import {sessionKey} from '../src/engine/sessionArchive.ts'
 await mkdir('visual-results',{recursive:true})
@@ -303,6 +304,32 @@ try{
   assert.equal(await actions.getByRole('slider',{name:'Bet or raise size'}).inputValue(),risk)
   assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),before)
   assert.equal(await page.locator('.practice-event').textContent(),'Blinds posted · cards dealt')
+ }finally{await page.close()}
+ }
+ // Premium aces: the real worker + coach must recommend raising, not limping on the button.
+ for(const [kind,width] of [['button',390],['bb',1920],['threeBet',390],['multiway',1920],['capped',390]]){
+ const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'})
+ try{
+  await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:sessionKey,value:JSON.stringify(premiumAcesSession(kind))})
+  await page.goto('http://localhost:4173')
+  const headline=page.getByRole('region',{name:'Coach recommendation'})
+  const choice=headline.locator(kind==='capped'?'[data-coach-action="call"]':'[data-coach-action="raise"]')
+  await choice.waitFor({timeout:30000})
+  const reason=await headline.textContent()
+  assert.match(reason,kind==='capped'?/no legal raise/i:/value.*double-suited aces/i)
+  if(kind==='button')assert.match(reason,/button heads-up/i)
+  const table=page.locator('.practice-main .practice-table'),before=await table.locator('.pot-label strong').getAttribute('data-chip-value')
+  assert.equal(await table.locator('.practice-seat:not([data-hero="true"]) [aria-label="Hidden card"]').count(),kind==='multiway'?20:4)
+  if(kind!=='capped'){
+   const actions=page.getByRole('group',{name:'Legal poker actions'}),slider=actions.getByRole('slider',{name:'Bet or raise size'})
+   const risk=Number(await choice.getAttribute('data-coach-risk'))
+   assert.ok(risk>=Number(await slider.getAttribute('min'))&&risk<=Number(await slider.getAttribute('max')))
+   const select=headline.getByRole('button',{name:'Set suggested size'})
+   if(await select.count())await select.click()
+   assert.equal(Number(await slider.inputValue()),risk)
+   assert.equal(await table.locator('.pot-label strong').getAttribute('data-chip-value'),before,'Coach size selection is noncommitting')
+  }
+  console.log('Premium aces:',kind,width,reason)
  }finally{await page.close()}
  }
  for(const width of [390,820,1440]){

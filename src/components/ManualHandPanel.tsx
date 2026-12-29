@@ -1,5 +1,6 @@
 import {aggressiveSizePreview,potSizingPresets} from '../engine/potSizing'
 import {decisionFeedback} from '../engine/decisionFeedback'
+import {premiumPreflopPreference} from '../engine/premiumPreflopAdvice'
 import {recommendAction,type ActionEstimate} from '../engine/actionRecommendation'
 import {observedSizing} from '../engine/sizingStats'
 import {hudStats} from '../engine/hudStats'
@@ -78,7 +79,7 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  continueBots(beginHand(next.scenario,random.current),[])
  setArchive(prev=>[...prev,{number:handNumber,hand,history,checkpoints}].slice(-50));setActiveSeed(n);setHandNumber(v=>v+1);setResponseFocus(null);setAdded(v=>v+next.added);setCheckpoints([]);setPaused(false);setError('')
  }catch(e){setError(String(e))}}
- const act=(action:Action,n=0)=>{try{if(hand&&hand.betting.actorId!==null){const id=hand.betting.actorId,l=actorLegal(hand.betting);const move={id,action,...(l&&action===l.aggressive&&l.min!==null&&l.max!==null?{sizing:{min:l.min,max:l.max}}:{}),amount:action==='call'?(actorLegal(hand.betting)?.call??0):n,street:hand.betting.street,potBefore:pot(hand.betting),board:hand.scenario.board.filter((c):c is CardCode=>c!==null)};const next=actHand(hand,id,action,n,random.current);continueBots(next,[...history,move]);if(id===hand.scenario.heroId&&!manual&&!quiz){const feedback=decisionFeedback(rows,action,move.amount);if(feedback)recordFeedback({...feedback,street:move.street,checkpoint:{hand,history,chosen:move,style,overrides}})}if(id===hand.scenario.heroId)setCheckpoints(prev=>[...prev,{hand,history,chosen:move,style,overrides}])}setError('')}catch(e){setError(String(e))}}
+ const act=(action:Action,n=0)=>{try{if(hand&&hand.betting.actorId!==null){const id=hand.betting.actorId,l=actorLegal(hand.betting);const move={id,action,...(l&&action===l.aggressive&&l.min!==null&&l.max!==null?{sizing:{min:l.min,max:l.max}}:{}),amount:action==='call'?(actorLegal(hand.betting)?.call??0):n,street:hand.betting.street,potBefore:pot(hand.betting),board:hand.scenario.board.filter((c):c is CardCode=>c!==null)};const next=actHand(hand,id,action,n,random.current);continueBots(next,[...history,move]);if(id===hand.scenario.heroId&&!manual&&!quiz){const feedback=premiumPick&&!premiumPick.modelClearlyAgrees?null:decisionFeedback(rows,action,move.amount);if(feedback)recordFeedback({...feedback,street:move.street,checkpoint:{hand,history,chosen:move,style,overrides}})}if(id===hand.scenario.heroId)setCheckpoints(prev=>[...prev,{hand,history,chosen:move,style,overrides}])}setError('')}catch(e){setError(String(e))}}
  const completed=hand?.result&&!revealing?[...archive,{number:handNumber,hand,history,checkpoints}]:archive
  const stats=sessionStats(completed)
  const state=hand?.betting
@@ -92,7 +93,8 @@ export function ManualHandPanel({scenario}:{scenario:Scenario}){
  const estimateKey=JSON.stringify([activeSeed,history.length,actor,amount,style,overrides])
  const receiveEstimates=useCallback((rows:ActionEstimate[])=>setEstimates({key:estimateKey,rows}),[estimateKey])
  const rows=!quiz&&!manual&&legal&&estimates.key===estimateKey?estimates.rows:[]
- const pick=recommendAction(rows)
+ const premiumPick=hand?premiumPreflopPreference(hand.betting,hand.scenario.seats.find(s=>s.id===hand.scenario.heroId)!.cards.filter(c=>c!==null),rows):null
+ const pick=premiumPick?.choice??recommendAction(rows)
  const favored=(action:string,risk:number)=>pick?.action===action&&pick.risk===risk?'action-favored':undefined
  const lastOpponent=history.filter(m=>m.id!==hand?.scenario.heroId).at(-1)
  return <ChipDisplayContext.Provider value={unit}><section className="analysis-section practice-panel" data-amount-unit={unit}><div className="practice-toolbar"><button type="button" onClick={start}>{hand?'New session':'Deal hand'}</button><label>Display amounts <select aria-label="Display amounts" value={unit} onChange={e=>{const value=e.target.value as ChipUnit;setUnit(value);try{localStorage.setItem('plometry.displayUnit',value)}catch{/* preference is optional */}}}><option value="chips">Chips</option><option value="bb">Big blinds</option></select></label><details className="practice-settings"><summary>Settings</summary><div className="control-row"><label><input type="checkbox" checked={manual} onChange={e=>{setManual(e.target.checked);setResponseFocus(null);setArchive([]);setHand(null);setHistory([]);setCheckpoints([])}}/> Manual mode</label><label>Bot style <select disabled={!!hand&&!hand.result} value={style} onChange={e=>setStyle(e.target.value as BotStyle)}>{botStyles.map(s=><option key={s}>{s}</option>)}</select></label><label>Practice seed <input type="number" min={0} max={4294967295} value={seed} placeholder="Random" onChange={e=>setSeed(e.target.value)}/></label><label><input type="checkbox" checked={continuous} onChange={e=>setContinuous(e.target.checked)}/> Continuous session</label>{continuous&&<label>Opponent rebuy (0 = leave) <input type="number" min={0} max={1000000000} value={rebuy} onChange={e=>setRebuy(Number(e.target.value))}/></label>}<label><input type="checkbox" checked={quiz} onChange={e=>setQuiz(e.target.checked)}/> Think first</label></div>

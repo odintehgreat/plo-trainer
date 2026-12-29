@@ -3,6 +3,7 @@ import {profileFor} from './bots.ts'
 import type {BotProfile} from './actionPolicy.ts'
 import {responseBatch} from './samplingPolicy.ts'
 import type {ActionEstimate} from './actionRecommendation.ts'
+import {isDoubleSuitedAces} from './preflopPolicy.ts'
 
 export function varyFoldPolicy(base:BotProfile,delta:number):BotProfile{
  const shift=(n:number)=>Math.max(0,Math.min(1,n+delta))
@@ -40,7 +41,8 @@ export function sensitivity(args:Parameters<typeof responseEV>,id:number,axis:Se
  const [view,state,evidence,style,overrides,trials=256,seed=42,selected,future=true]=args
  if(!view.seats.some(s=>s.id===id&&id!==view.heroId)||!state.players.some(p=>p.id===id&&!p.folded&&p.remaining>0))throw Error('Choose a live opponent with chips remaining')
  if(!sensitivityAxes.includes(axis))throw Error('Unknown sensitivity axis')
- if(axis==='sizing'&&(!future||state.street==='River'))throw Error('Sizing sensitivity needs possible future streets')
+ const premium=state.street==='Preflop'&&isDoubleSuitedAces(view.seats.find(s=>s.id===view.heroId)!.cards.filter(c=>c!==null))
+ if(axis==='sizing'&&!premium&&(!future||state.street==='River'))throw Error('Sizing sensitivity needs possible future streets')
  const base=profileFor(style,overrides,id)
  // Fixed proposal count and batch across variants. No wall-clock early stop:
  // differing stopping points would invalidate the pairing.

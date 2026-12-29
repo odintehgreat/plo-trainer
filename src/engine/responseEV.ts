@@ -5,15 +5,17 @@ import {createPosteriorProposal} from './posteriorProposal.ts'
 import {continuationMove,continuationEquity} from './continuationPolicy.ts'
 import {playAction,advanceRound,returnUncalled,pot,type BettingState} from './betting.ts'
 import {actorLegal,botMove,profileFor,type BotStyle,type BotOverrides} from './bots.ts'
-import {actionThresholds,strategicContext,createStrengthEvaluator,type ActionInference,type ActionObservation} from './actionPolicy.ts'
+import {actionThresholds,sampleSizing,strategicContext,createStrengthEvaluator,type ActionInference,type ActionObservation} from './actionPolicy.ts'
 import {seededRandom} from './partialEquity.ts'
 import {prepareEquity,type Scenario} from './scenario.ts'
 import {settleHand} from './settlement.ts'
 import {bestMadeHand} from './madeHand.ts'
 import {riverHolding,riverCallPrice,RIVER_POLICY_VERSION,type RiverHolding} from './riverPolicy.ts'
+import {isDoubleSuitedAces,premiumPreflopContext,premiumAcesContinuation} from './preflopPolicy.ts'
 import {addHandEvidence,classifyHolding,emptyHandEvidence,finishHandEvidence,rescaleHandEvidence,type SampleHolding} from './responseHandEvidence.ts'
 
-/** Current-round fold-to-aggression baseline followed by optional fixed-policy future streets.
+/** Current-round fold-to-aggression baseline (except premium preflop aces),
+ * followed by optional fixed-policy future streets.
  * Inputs must be public: hero cards only, plus action-time observations. */
 export type ResponseTrial = {index:number;log:number;payoffs:number[]}
 export function responseEV(view:Scenario,state:BettingState,evidence:ActionInference,style:BotStyle,overrides:BotOverrides,trials=600,seed=42,selected?:number,future=true,budgetMs=Infinity,proposalBatch?:number,observe?:(trial:ResponseTrial)=>void,trackOpponent?:number){
@@ -29,6 +31,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  const rows=candidates.map(({action,risk})=>({action,risk,ev:0,ev2:0,futureDelta:0,branchEV:{uncontested:0,contested:0,aggression:0},allFold:0,reraise:0,futureAggression:{count:0,amount:0,flexibleCount:0,position:0},responses:view.seats.filter(s=>s.id!==hero).map(s=>({id:s.id,fold:0,call:0,check:0,raise:0,reached:0,reachedSquares:0,holding:emptyHandEvidence()}))}))
  const pairs=pairedActionMoments([...candidates,...(!legal.check?[{action:'fold',risk:0}]:[])])
  const board=prepared.input.board,heroRank=board.length>=3?bestMadeHand(prepared.input.players[view.seats.findIndex(s=>s.id===hero)],board):null
+ const preflop=state.street==='Preflop',heroPremium=preflop&&isDoubleSuitedAces(prepared.input.players[view.seats.findIndex(s=>s.id===hero)])
  const started=performance.now()
  let proposals=0,total=0,squares=0,maxLog=-Infinity
  for(let i=0;i<trials;i++){
@@ -46,6 +49,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
   const w=Math.exp(log-maxLog);total+=w;squares+=w*w
   const completed={...view,board:deal.board,seats:view.seats.map((s,j)=>({...s,cards:deal.players[j]}))}
   const strengths=new Map(view.seats.map((s,j)=>[s.id,strength(deal.players[j],prepared.input!.board,true)]))
+  const premiums=new Map(preflop?view.seats.map((s,j)=>[s.id,isDoubleSuitedAces(deal.players[j])] as const):[])
   const draws=new Map(view.seats.map(s=>[s.id,random()]))
   const payoffs:number[]=[]
   const holdings=new Map<number,SampleHolding|null>(),riverHoldings=new Map<number,RiverHolding|null>()
@@ -53,6 +57,7 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
    const linesBySeat=new Map<number,ActionObservation[]>(view.seats.map((s,j)=>[s.id,[...(evidence.live[j]??[])]]))
    let next=playAction(state,hero,row.action,row.risk)
    let raised=false
+   const extraRandom=seededRandom(seed^Math.imul(i+1,0x85ebca6b))
    while(next.actorId!==null){
     const id=next.actorId,l=actorLegal(next)
     if(!l)throw Error('Unexpected response actor')
@@ -63,12 +68,20 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
      if(board.length===5)riverHoldings.set(id,riverHolding(hole,board,made))
     }
     const river=riverHoldings.get(id)
-    const context={...(river?{riverPolicy:RIVER_POLICY_VERSION,riverPrice:riverCallPrice(next,l.call)}:{}),check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next),strategy:strategicContext(next,id)}
-    const {aggression,foldCut}=actionThresholds(context,profileFor(style,overrides,id),strengths.get(id)!,river)
+    const context={...(preflop?premiumPreflopContext(next,id):{}),...(river?{riverPolicy:RIVER_POLICY_VERSION,riverPrice:riverCallPrice(next,l.call)}:{}),check:l.check,call:l.call,canAggress:l.min!==null&&l.max!==null,aggressive:l.aggressive,pot:pot(next),strategy:strategicContext(next,id)}
+    const {aggression,foldCut}=actionThresholds(context,profileFor(style,overrides,id),strengths.get(id)!,river,premiums.get(id))
     const r=row.responses.find(r=>r.id===id)!,u=draws.get(id)!
     r.reached+=w;r.reachedSquares+=w*w
     const holding=holdings.get(id)??null
-    if(u<aggression){r.raise+=w;addHandEvidence(r.holding,holding,'raise',w);raised=true;break}
+    if(u<aggression){
+     r.raise+=w;addHandEvidence(r.holding,holding,'raise',w);raised=true
+     if(heroPremium&&l.min!==null&&l.max!==null){
+      const size=sampleSizing(l.min,l.max,strengths.get(id)!,profileFor(style,overrides,id),extraRandom)
+      linesBySeat.get(id)?.push({action:l.aggressive,board,context:{...context,sizing:{min:l.min,max:l.max,amount:size}},profile:profileFor(style,overrides,id)})
+      next=playAction(next,id,l.aggressive,size)
+     }
+     break
+    }
     const fold=!l.check&&u>foldCut
     if(fold)r.fold+=w;else if(l.check)r.check+=w;else r.call+=w
     const action=fold?'fold':l.check?'check':'call'
@@ -76,7 +89,11 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
     linesBySeat.get(id)?.push({action,board:prepared.input!.board,context,profile:profileFor(style,overrides,id)})
     next=playAction(next,id,action)
    }
-   if(raised){row.reraise+=w;row.branchEV.aggression-=w*row.risk;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;payoffs.push(-row.risk);continue}
+   if(raised){
+    row.reraise+=w
+    if(!heroPremium){row.branchEV.aggression-=w*row.risk;row.ev-=w*row.risk;row.ev2+=w*row.risk*row.risk;payoffs.push(-row.risk);continue}
+    next=continuePremiumPreflop(next,hero,style,overrides,strengths,premiums,extraRandom,linesBySeat)
+   }
    const uncontested=next.players.filter(p=>!p.folded).length===1
    if(uncontested)row.allFold+=w
    const baseline=settleHand({...returnUncalled(next),street:'River',actorId:null},completed)
@@ -98,6 +115,26 @@ export function responseEV(view:Scenario,state:BettingState,evidence:ActionInfer
  if(!total)throw Error('No supported response samples')
  const paired=pairs.finish()
  return rows.map((row,i)=>({...row,paired:paired[i],ev:row.ev/total,futureDelta:row.futureDelta/total,branchEV:{uncontested:row.branchEV.uncontested/total,contested:row.branchEV.contested/total,aggression:row.branchEV.aggression/total},margin:2*Math.sqrt(Math.max(0,row.ev2/total-(row.ev/total)**2)/(total*total/squares)),allFold:row.allFold/total,reraise:row.reraise/total,proposals,elapsedMs:Number.isFinite(budgetMs)?performance.now()-started:0,effectiveSamples:total*total/squares,futureAggression:{perPath:row.futureAggression.count/total,meanAmount:row.futureAggression.count?row.futureAggression.amount/row.futureAggression.count:null,meanPosition:row.futureAggression.flexibleCount?row.futureAggression.position/row.futureAggression.flexibleCount:null},responses:row.responses.map(r=>({id:r.id,fold:r.reached?r.fold/r.reached:0,call:r.reached?r.call/r.reached:0,check:r.reached?r.check/r.reached:0,raise:r.reached?r.raise/r.reached:0,reached:r.reached/total,effectiveSamples:r.reachedSquares?r.reached*r.reached/r.reachedSquares:0,...(heroRank?{handEvidence:finishHandEvidence(r.holding,total)}:{})}))}))
+}
+
+/** Close the actual preflop round after an opponent raises. First-response
+ * bars intentionally stop before this continuation; settlement includes it. */
+function continuePremiumPreflop(state:BettingState,hero:number,style:BotStyle,overrides:BotOverrides,strengths:Map<number,number>,premiums:Map<number,boolean>,random:()=>number,linesBySeat:Map<number,ActionObservation[]>){
+ let next=state,steps=0
+ while(next.actorId!==null){
+  if(++steps>1000)throw Error('Preflop continuation action limit')
+  const id=next.actorId,legal=actorLegal(next)
+  if(!legal)throw Error('Missing preflop continuation action')
+  if(id===hero){
+   const move=premiumAcesContinuation(legal)
+   next=playAction(next,id,move.action,move.amount)
+  }else{
+   const move=botMove(next,style,random,strengths.get(id)!,profileFor(style,overrides,id),undefined,premiums.get(id))
+   linesBySeat.get(id)?.push({...move.observation!,board:[]})
+   next=playAction(next,id,move.action,move.amount)
+  }
+ }
+ return next
 }
 
 /** Heuristic hero continuation and configured opponent policies, not optimized strategies. Each actor sees only its own cards and the street prefix. */

@@ -9,6 +9,10 @@ Sources:
 
 HUD products distinguish hand frequencies from conditional opportunities and derived ratios. Definitions vary, especially aggression frequency and cold calls. No external PLO population targets were established by this review; PLO-specific trainer comparison remains outstanding.
 
+## Premium starting-hand policy
+
+Double-suited AA raise/reraise behavior is a strategic prior, not a fitted PFR/3-bet target or a population frequency. Versioned observations preserve historical likelihood and exclude earlier untagged preflop decisions from comparable opportunities, while descriptive VPIP/PFR and sizing still pool retained hands. Validate the new behavior by starting-hand class, position, table size, effective stack, open/limp/raise tier and legal opportunity. Report opportunity counts, actual action and size distributions, independent holdout seeds and uncertainty rather than inferring a premium-hand action rate from pooled PFR. See [premium preflop audit](../audits/2026-12-28-premium-preflop.md).
+
 ## Implemented measurement
 Completed hands only; per seat and optional position filter. VPIP = hands with voluntary preflop contribution / dealt hands; PFR = hands with preflop aggression / dealt hands. Forced blinds excluded. WTSD = contested showdowns / flops seen; W$SD = positive payout at contested showdown / contested showdowns; WWSF = positive payout / flops seen. Split awards count as wins. AFq = bets and raises / all recorded actions on the street (including folds and checks). Fold facing wager = folds / recorded fold, call or raise decisions; this is not fold to c-bet. RFI and 3-bet are preliminary first legal opportunity counters for bots only; short raises currently count as raises, and a prior limp excludes RFI. Zero opportunities are omitted, not reported as zero percent.
 
