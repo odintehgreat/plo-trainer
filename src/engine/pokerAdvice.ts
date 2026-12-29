@@ -7,6 +7,7 @@ import {boardNuts,boardTexture} from './boardIntelligence.ts'
 import {drawFeatures} from './posteriorRanges.ts'
 import {analyzePreflop} from './preflop.ts'
 import {aggressiveSizePreview} from './potSizing.ts'
+import {observedOften,type OpponentContext,type Tendency} from './opponentContext.ts'
 import type {CardCode} from './cards.ts'
 
 export type PokerAdvice={choice:ActionEstimate;confidence:'favored'|'tentative';title:string;streetTotal?:number;reason:string;lowSamples:boolean}
@@ -42,7 +43,7 @@ function handFacts(hole:CardCode[],board:CardCode[]){
 
 /** One educational preference over the same legal evaluated actions.
  * The reason is a poker interpretation, not proof of what made a simulated hand fold. */
-export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],rows:ExplainableEstimate[],equity?:number):PokerAdvice|null{
+export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],rows:ExplainableEstimate[],equity?:number,opponents:OpponentContext={}):PokerAdvice|null{
  const legal=actorLegal(state)
  if(!legal||!rows.length)return null
  const valid=(r:ActionEstimate)=>Number.isFinite(r.ev)&&Number.isFinite(r.margin)&&r.margin>=0&&Number.isFinite(r.effectiveSamples)&&r.effectiveSamples>=20&&(
@@ -68,12 +69,22 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
  const pressure=!!best&&best.allFold>=.15&&foldGain>0&&foldGain>=contestedGain
  const canGetCalls=!!best&&best.responses.some(r=>r.reached*r.call>=.2)
  const headsUpResponse=best?.responses.length===1&&!lowSamples&&(best.responses[0].effectiveSamples??0)>=200?best.responses[0]:undefined
+ // Only name a reached seat when the relevant model subset is sufficiently sampled.
+ const supported=!lowSamples?(best?.responses??[]).filter(r=>(r.effectiveSamples??0)>=200):[]
+ const frequent=(action:'check'|'fold'|'call')=>supported.filter(r=>r.reached*(r[action]??0)>=.65).sort((a,b)=>b.reached*(b[action]??0)-a.reached*(a[action]??0))[0]
+ const drawFolder=supported.filter(r=>r.handEvidence&&r.handEvidence.drawEffectiveSamples>=200&&r.handEvidence.drawFoldRate>=.65&&r.handEvidence.drawFoldPath>=.15).sort((a,b)=>b.handEvidence!.drawFoldPath-a.handEvidence!.drawFoldPath)[0]
+ const weakerCaller=supported.filter(r=>r.handEvidence&&r.handEvidence.callEffectiveSamples>=200&&r.handEvidence.worseAmongCalls>=.65&&r.handEvidence.worseCallPath>=.20).sort((a,b)=>b.handEvidence!.worseCallPath-a.handEvidence!.worseCallPath)[0]
+ const checker=frequent('check'),folder=frequent('fold'),caller=frequent('call')
+ const nameOf=(id:number)=>opponents[id]?.name??'this opponent'
+ const observed=(id:number,action:Tendency)=>observedOften(opponents[id]?.observed[action])
+ const checks=checker&&(best?.reraise??1)<=.35&&(opponents[checker.id]||headsUpResponse)
+ const checkReason=checks&&checker?(observed(checker.id,'check')?nameOf(checker.id)+' has checked often in similar situations, and the model expects another check. A free card is possible.':'The model expects '+nameOf(checker.id)+' to check often, so a free card is possible.'):null
  let reason:string
  if(choice.action==='fold'){
   reason=drawName?'Your '+drawName+' can improve, but continuing at this price is not attractive in the model. Save your chips.':holding==='your hand'?'Continuing at this price is not attractive in the model. Save your chips for a better spot.':'Even with '+holding+', continuing at this price is not attractive in the model. Save your chips.'
  }else if(choice.action==='check'){
   if(forcedCheck)reason=future?'No bet is available; check and keep your chips in play.':'No bet is available; check and let the hand reach showdown.'
-  else if(future&&drawName)reason=!closes&&headsUpResponse&&headsUpResponse.reached*(headsUpResponse.check??0)>=.65?'Check with your '+drawName+' to keep the pot small. The model expects this opponent to check often, so a free card is possible.':'Check '+(closes?'behind ':'')+'with your '+drawName+' to control the pot and '+free+'.'
+  else if(future&&drawName)reason=!closes&&checkReason?'Check with your '+drawName+' to keep the pot small. '+checkReason:'Check '+(closes?'behind ':'')+'with your '+drawName+' to control the pot and '+free+'.'
   else if(!future&&closes)reason='Check behind and take '+holding+' to showdown without putting in more money.'
   else if(strong)reason='Checking '+(closes?'behind ':'')+'keeps the pot under control with '+holding+'; '+(closes&&future?'you can reassess on the next street.':'you can react to further betting rather than build a larger pot now.')
   else reason='Checking keeps the pot small with '+holding+'. '+(future?(closes?'See the '+next+' for free.':'You may get another card without paying for it.'):'You can avoid making a thin value bet.')
@@ -85,10 +96,11 @@ export function pokerAdvice(state:BettingState,hole:CardCode[],board:CardCode[],
  }else if(board.length<3){
   reason=pressure?'Raise to put pressure on players still in the hand and potentially win the pot now. '+(name?'Your '+name+' can still make strong hands if called.':'You still have four cards to work with if called.'):name?'Raise to build a pot with your '+name+' and put pressure on the other players.':'Raise to put pressure on the other players and take the initiative.'
  }else if(strong&&canGetCalls&&contestedGain>0&&!pressure){
-  reason='Bet for value with '+holding+'. '+(headsUpResponse&&headsUpResponse.reached*headsUpResponse.call>=.65?'The model expects this opponent to call often; look for value from worse hands.':drawBoard?'Make draws pay to continue, and look for calls from worse hands.':'Look for calls from worse hands.') 
+  reason='Bet for value with '+holding+'. '+(weakerCaller&&opponents[weakerCaller.id]?(observed(weakerCaller.id,'call')?nameOf(weakerCaller.id)+' often calls in similar situations; the model expects calls from currently weaker hands.':'The model often has '+nameOf(weakerCaller.id)+' calling with a currently weaker hand.') :caller&&(opponents[caller.id]||headsUpResponse)?(observed(caller.id,'call')?nameOf(caller.id)+' often calls in similar situations, and the model expects frequent calls.':'The model expects '+nameOf(caller.id)+' to call often; look for value from worse hands.'):drawBoard?'Make draws pay to continue, and look for calls from worse hands.':'Look for calls from worse hands.')
   if(choice.action==='raise')reason=reason.replace(/^Bet/,'Raise')
  }else if(pressure){
-  reason=(choice.action==='raise'?'This raise':'This bet')+' puts pressure on opponents and can win the pot without a showdown. '+(drawName?'Your '+drawName+' gives you ways to improve if called.':drawBoard?'Draws have to pay to keep playing.':isNuts?'You also have the nuts if called.':strong?'Your made hand can still win if called.':'Avoid assuming a call means you are ahead.')
+  const specific=drawFolder&&opponents[drawFolder.id]?' '+(observed(drawFolder.id,'fold')?nameOf(drawFolder.id)+' often folds in similar situations; the model predicts frequent folds with straight or flush draws.':'The model often has '+nameOf(drawFolder.id)+' folding straight or flush draws.'):folder&&opponents[folder.id]?' '+(observed(folder.id,'fold')?nameOf(folder.id)+' has folded often in similar situations, and the model expects frequent folds.':'The model expects '+nameOf(folder.id)+' to fold often.'):''
+  reason=(choice.action==='raise'?'This raise':'This bet')+' puts pressure on opponents and can win the pot without a showdown.'+(specific||' '+(drawName?'Your '+drawName+' gives you ways to improve if called.':drawBoard?'Draws have to pay to keep playing.':isNuts?'You also have the nuts if called.':strong?'Your made hand can still win if called.':'Avoid assuming a call means you are ahead.'))
  }else if(drawName&&future&&!strong){
   reason='Use your '+drawName+' as a semi-bluff: apply pressure now, with a chance to improve if called.'
  }else if(strong){

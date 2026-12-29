@@ -1,7 +1,7 @@
 import type {ActionEstimate} from '../engine/actionRecommendation'
 import {SidePotCoach} from './SidePotCoach'
 import {ResponseCoach} from './ResponseCoach'
-import {useState} from 'react'
+import {useMemo,useState} from 'react'
 import {AggressionCoach} from './AggressionCoach'
 import {lineEvidence} from '../engine/inference'
 import {type BotStyle,type BotMove,type BotOverrides} from '../engine/bots'
@@ -12,7 +12,10 @@ import {stackPotRatios} from '../engine/chipDisplay'
 import {seatName} from '../engine/scenario'
 import {useChipDisplay} from './ChipDisplayContext'
 import type {ManualHand} from '../engine/manualHand'
-export function DecisionCoach({hand,style,history,overrides,amount,onEstimates,responseFocusId,onResponseFocus,onChooseSize}:{hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides;amount?:number;onEstimates?:(rows:ActionEstimate[])=>void;responseFocusId?:number|null;onResponseFocus?:(id:number|null)=>void;onChooseSize?:(n:number)=>void}){
+import type {ArchivedHand} from '../engine/sessionArchive'
+import {opponentContext} from '../engine/opponentContext'
+export function DecisionCoach({hand,style,history,overrides,amount,onEstimates,responseFocusId,onResponseFocus,onChooseSize,pastHands}:{pastHands?:ArchivedHand[];hand:ManualHand;style:BotStyle;history:BotMove[];overrides:BotOverrides;amount?:number;onEstimates?:(rows:ActionEstimate[])=>void;responseFocusId?:number|null;onResponseFocus?:(id:number|null)=>void;onChooseSize?:(n:number)=>void}){
+ const opponents=useMemo(()=>opponentContext(hand.betting,hand.scenario,style,overrides,pastHands),[hand.betting,hand.scenario,style,overrides,pastHands])
  const id=hand.scenario.heroId
  const {amount:chipAmount}=useChipDisplay(hand.betting.bigBlind)
  const ratios=stackPotRatios(hand.betting,id)
@@ -29,7 +32,7 @@ export function DecisionCoach({hand,style,history,overrides,amount,onEstimates,r
  const weak=ess!==undefined&&ess<200
  const lastOpponent=history.filter(m=>m.id!==id&&m.street===hand.betting.street).at(-1)
  return <section className="analysis-section decision-coach" aria-label="Decision coach">
- <ResponseCoach responseFocusId={responseFocusId} onResponseFocus={onResponseFocus} onChooseSize={onChooseSize} key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer} amount={amount} equity={weak?undefined:equity} onEstimates={onEstimates}>
+ <ResponseCoach opponents={opponents} responseFocusId={responseFocusId} onResponseFocus={onResponseFocus} onChooseSize={onChooseSize} key={JSON.stringify([hand.betting,scenario,history,infer,style,overrides])} hand={hand} style={style} overrides={overrides} history={history} infer={infer} amount={amount} equity={weak?undefined:equity} onEstimates={onEstimates}>
  <details className="coach-options"><summary>Model settings</summary><label><input type="checkbox" checked={infer} onChange={e=>setInfer(e.target.checked)}/> Condition equity on observed bot actions</label></details>
  {ratios.length>0&&<details className="spr-context"><summary>Effective stack-to-pot ratio (SPR)</summary><p>Remaining effective stack ÷ current total pot (including current wagers). Varies by opponent; excludes folded and all-in seats.</p>{ratios.map(r=><p key={r.id}>{seatName(hand.scenario,r.id)}: {chipAmount(r.effective)} effective · SPR {r.spr.toFixed(2)}</p>)}</details>}
  {call>0&&<SidePotCoach key={JSON.stringify([hand.betting,scenario,history,infer])} hand={hand} history={history} infer={infer}/>}

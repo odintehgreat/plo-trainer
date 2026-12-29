@@ -1276,3 +1276,7 @@ p {
 .coach-waiting{font-size:.92rem;color:var(--muted,#adbec4)}
 .coach-advanced,.coach-opponent-disclosure{border-top:1px solid var(--border);padding:7px 0}
 .coach-advanced>summary,.coach-opponent-disclosure>summary{font-size:.88rem;font-weight:600;cursor:pointer}
+
+.opponent-profile-snapshot { margin-top: .5rem; padding: .45rem .6rem; border: 1px solid #ffffff20; border-radius: .45rem; }
+.opponent-profile-snapshot summary { font-weight: 600; cursor: pointer; }
+.opponent-profile-snapshot small { display: block; margin-top: .35rem; line-height: 1.35; }

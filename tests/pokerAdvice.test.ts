@@ -8,6 +8,7 @@ import {cappedRiver} from './fixtures/cappedCall.ts'
 import {responseEV} from '../src/engine/responseEV.ts'
 import {publicEquityScenario,publicActionInference} from '../src/engine/coaching.ts'
 import type {CardCode} from '../src/engine/cards.ts'
+import {opponentContext} from '../src/engine/opponentContext.ts'
 
 const flop=(closes=false):BettingState=>{
  const s=startBetting(presetScenario())
@@ -92,4 +93,36 @@ test('a dangerous board does not turn top set into the nuts or invent an opponen
  assert.equal(a.title,'Bet ⅔ pot')
  assert.match(a.reason,/top set/)
  assert.doesNotMatch(a.reason,/the nuts|opponent has|will fold/)
+})
+
+test('villain-specific draw and value explanations require sufficient subset evidence and material reach',()=>{
+ const state=flop(),opponents=opponentContext(state,presetScenario(),'Passive',{})
+ opponents[2].name='Villain'
+ opponents[2].observed.call={hits:19,opportunities:20}
+ const bet=row('bet',20,6)
+ bet.responses[0].handEvidence={drawEffectiveSamples:0,drawFoldRate:0,drawFoldPath:0,callEffectiveSamples:300,worseAmongCalls:.8,worseCallPath:.6}
+ assert.match(pokerAdvice(state,topSet,wet,[row('check',0,1),bet],.75,opponents)!.reason,/Villain often calls.*currently weaker hands/)
+ bet.responses[0].handEvidence.callEffectiveSamples=30
+ assert.doesNotMatch(pokerAdvice(state,topSet,wet,[row('check',0,1),bet],.75,opponents)!.reason,/currently weaker/)
+ bet.responses[0].handEvidence.callEffectiveSamples=300
+ bet.responses[0].handEvidence.worseCallPath=.01
+ assert.doesNotMatch(pokerAdvice(state,topSet,wet,[row('check',0,1),bet],.75,opponents)!.reason,/currently weaker/)
+ bet.allFold=.6;bet.branchEV={uncontested:8,contested:-1,aggression:-1}
+ bet.responses[0].handEvidence={drawEffectiveSamples:300,drawFoldRate:.8,drawFoldPath:.25,callEffectiveSamples:0,worseAmongCalls:0,worseCallPath:0}
+ assert.match(pokerAdvice(state,flushDraw,drawBoard,[row('check',0,1),bet],.3,opponents)!.reason,/Villain folding straight or flush draws/)
+ bet.responses[0].handEvidence.drawEffectiveSamples=199
+ assert.doesNotMatch(pokerAdvice(state,flushDraw,drawBoard,[row('check',0,1),bet],.3,opponents)!.reason,/folding straight or flush draws/)
+})
+
+test('prior passive behavior only corroborates a supported check; wider-field aggression prevents a free-card prediction',()=>{
+ const state=flop(),opponents=opponentContext(state,presetScenario(),'Passive',{})
+ opponents[2].name='Villain';opponents[2].observed.check={hits:25,opportunities:25}
+ const check=row('check',0,6),bet=row('bet',20,1)
+ check.responses=[{id:2,fold:0,call:0,check:.9,raise:.1,reached:1,effectiveSamples:500}]
+ assert.match(pokerAdvice(state,flushDraw,drawBoard,[check,bet],.3,opponents)!.reason,/Villain has checked often.*model expects another check/)
+ check.responses.push({id:3,fold:0,call:0,check:.2,raise:.8,reached:.9,effectiveSamples:450})
+ check.reraise=.82
+ assert.doesNotMatch(pokerAdvice(state,flushDraw,drawBoard,[check,bet],.3,opponents)!.reason,/Villain has checked often/)
+ check.responses[0].effectiveSamples=30;check.reraise=.1
+ assert.doesNotMatch(pokerAdvice(state,flushDraw,drawBoard,[check,bet],.3,opponents)!.reason,/Villain has checked often/)
 })

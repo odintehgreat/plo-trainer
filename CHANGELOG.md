@@ -2,6 +2,13 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-28 — M17.6/M11.4 — Opponent-specific coaching and focused tendency profiles
+
+- Coach now names an opponent when adequately sampled model responses support checking for a possible free card, seeking value from calls, or pressure through folds. Previous completed same-policy, same-street, heads-up/multiway first-opportunity counts may corroborate the prediction when sufficiently supported. Sparse history and mixed/changed policy evidence do not drive advice.
+- The response model tracks sampled direct draws that fold and currently weaker made hands that call using conditional subset ESS and material joint path shares. This uses only current public board and sampled hidden holdings, does not introduce new random draws or alter fixed-count EV, and never claims actual cards, winning outs, or guaranteed behavior. General poker reasons remain when evidence is weak. Added classification may reduce proposals within the fixed time budget; latency is not yet benchmarked.
+- Inside the optional selected-action predictions, open the focused villain's tendency profile (automatically offered heads-up) for configured policy/targets/sizing, pooled retained VPIP/PFR/c-bet and sizing counts, comparable opportunity counts, and modeled holding evidence. Whole-table EV and recommendation do not depend on focus or historical dashboard statistics. No archive migration.
+- Previous regression 52460538616 and both Chromium/WebKit layout jobs in 52460538659 passed. Local build, lint (existing warnings), 155 tests and focused Chromium smoke at 390/1920px passed for multiway capped calls, heads-up nuts value bets, optional profiles, focus, unchanged recommendation and hidden-card privacy. Added focused-profile assertions to the cross-browser regression. Latest full CI and deployment pending.
+
 ## 2026-12-28 — M16.4/M11.2/M11.4/M17.6 — Poker-first coaching
 
 - The default coach gives one modeled action with a short poker reason: value, pressure, draw potential, pot control or showdown. An uncertain lead is explicitly tentative; severely undersampled or invalid estimates withhold advice. Reasons use only hero cards, public situation and simulated outcomes, including sufficiently sampled heads-up calls/checks; they do not prove actual villain holdings or strategy optimality.

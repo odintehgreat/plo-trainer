@@ -3,12 +3,16 @@ import {seatName} from '../engine/scenario'
 import type {responseEV} from '../engine/responseEV'
 import {useChipDisplay} from './ChipDisplayContext'
 
+import type {OpponentContext} from '../engine/opponentContext'
+import {OpponentProfileSnapshot} from './OpponentProfileSnapshot'
+
 type Row=ReturnType<typeof responseEV>[number]
 const percent=(n:number)=>Math.round(n*100)+'%'
-export function OpponentResponseBars({row,hand,focusId,onFocus}:{row:Row;hand:ManualHand;focusId?:number|null;onFocus?:(id:number|null)=>void}){
+export function OpponentResponseBars({row,hand,focusId,onFocus,opponents}:{opponents?:OpponentContext;row:Row;hand:ManualHand;focusId?:number|null;onFocus?:(id:number|null)=>void}){
  const {format}=useChipDisplay(hand.betting.bigBlind)
  const focusable=(id:number)=>hand.betting.players.some(p=>p.id===id&&!p.folded&&p.remaining>0)
  const activeFocus=row.responses.some(r=>r.id===focusId&&focusable(r.id))?focusId:null
+ const profileId=activeFocus??(Object.keys(opponents??{}).length===1?Number(Object.keys(opponents!)[0]):null)
  const aggressive=row.action==='bet'||row.action==='raise'
  return <section className="response-predictions" aria-label="Selected action opponent predictions" data-response-risk={row.risk}>
   <h4>Opponent response · {row.action}{row.risk?' +'+format(row.risk):''}</h4>
@@ -23,6 +27,7 @@ export function OpponentResponseBars({row,hand,focusId,onFocus}:{row:Row;hand:Ma
       <div className="response-prediction-labels">{parts.map(p=><span key={p.key}><i className={'response-segment-'+p.key}/>{p.label} {percent(p.p)}</span>)}</div>
       {r.effectiveSamples<200&&<small className="response-warning">Noisy seat estimate · {Math.round(r.effectiveSamples)} effective reached samples</small>}
     </>:<small>Not reached in sampled paths</small>}
+    {r.id===profileId&&opponents?.[r.id]&&<OpponentProfileSnapshot opponent={opponents[r.id]} evidence={r.handEvidence}/>}
    </div>
   })}
   <small>Reach is the share of simulations where this seat acts before the model stops at further aggression. Conditional bars are not independent fold probabilities.</small>
