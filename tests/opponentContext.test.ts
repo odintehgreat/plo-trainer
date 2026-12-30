@@ -25,7 +25,7 @@ test('comparable history counts first opportunity per completed hand, excludes c
  const o=opponentContext(hand.betting,hand.scenario,'Passive',{},past)[2]
  assert.deepEqual(o.observed,{check:{hits:1,opportunities:1},fold:{hits:1,opportunities:2},call:{hits:1,opportunities:2},raise:{hits:0,opportunities:2}})
  assert.equal(o.label,'Passive')
- assert.equal(o.hud?.VPIP.opportunities,2)
+ assert.equal(o.hud,undefined) // fabricated metadata-only fixture is not a legal HUD hand
  assert.equal(observedOften(o.observed.check),false)
  assert.equal(observedOften({hits:20,opportunities:20}),true)
  assert.equal(observedOften({hits:12,opportunities:20}),false)

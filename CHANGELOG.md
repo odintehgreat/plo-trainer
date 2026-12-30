@@ -2,6 +2,12 @@
 
 Record delivered changes here, newest first. Distinguish implemented behavior from proposed work and note validation limitations.
 
+## 2026-12-29 — M19.1 — Verifiable player-profile development
+
+- Pivoted the ongoing roadmap toward backend archetype credibility, street-specific contracts, legal opportunity measurement, independent validation and opponent-aware coaching.
+- Unified simulated/manual/imported HUD on a replay-validated v2 ledger; added steal/defense, limp/cold call, 4-bet and raise-tier responses, c-bet responses and advanced postflop action statistics, AFq/AF distinction, position and context breakdowns. Invalid practice archives are disclosed and excluded; league audits fail closed.
+- Added reproducible all-style profile audit across 33,600 seat-balanced replays, matched legal spot tests and a Coach fold-equity contrast regression; expose audit counts through the existing league details and JSON export. No default profile/policy weights changed: later-street c-bet and several multiway defense samples are too thin, and the next phase will tune based on evidence rather than guesswork. See [baseline](audits/2026-12-29-profile-baseline.md).
+
 ## 2026-12-29 — M18.4/M18.5 — Chronological empirical fits and case-study journal
 
 - Preserved unambiguous source timestamps; added version 2 normalized restores with exact public ledger validation, namespace-scoped pseudonyms, deduplication/conflict detection, legacy local migration and timestamp recovery on matching reimport. No original names, raw hand histories or salt in exports.

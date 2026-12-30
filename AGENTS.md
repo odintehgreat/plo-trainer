@@ -8,7 +8,7 @@ Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten p
 
 - Shoot for the moon. Prefer ambitious experimentation and rapid iteration over excessive caution, bureaucracy, or incrementalism.
 - Agents have broad authority to design, implement, refactor, test, commit, and deploy ordinary project changes without repeated approval. Make reasonable decisions independently.
-- Follow the playable coaching priority path in ROADMAP.md. Prioritize a graphical, integrated practice table over further mathematical sophistication until the core visual playing experience is complete.
+- The practice baseline is established. Prioritize backend opponent-profile realism, auditable behavior on every street, reproducible comparisons and opponent-aware coaching. Keep the interface compact; add visual controls mainly to expose useful evidence.
 - Treat the roadmap as a living direction, not a rigid execution contract. Pursue promising ideas, challenge existing assumptions, and simplify or discard unsuccessful approaches.
 - Ask the owner only when a decision materially changes the project's mission, introduces meaningful recurring costs, exposes private data or secrets, or risks irreversible loss. Ordinary production changes do not require separate approval.
 - Production is a place to learn. Favor reversible changes, useful feedback, and quick fixes over mandatory release ceremonies. Run proportionate checks when practical; disclose failures and limitations rather than inventing evidence or imposing blanket gates.
@@ -17,7 +17,7 @@ Build an ambitious, customizable Pot-Limit Omaha trainer supporting two to ten p
 
 - Design for configurable multiway situations, including cards, positions, stacks, betting history, ranges, and opponent tendencies as the trainer evolves.
 - Teach the reasoning behind decisions, not merely an answer. Support both mathematical analysis and opponent-specific strategic exploration.
-- Preserve correct PLO rules. Distinguish exact calculations, simulations, model assumptions, and strategic heuristics. Never present an unsupported strategy as proven optimal.
+- Preserve correct PLO rules. Measure real legal opportunities, not just configured aggression weights; verify each archetype with matched decision tests, independent simulation seeds and held-out authorized histories when available. Flag sparse or contradictory behavior instead of claiming realism. Distinguish exact calculations, simulations, model assumptions, and strategic heuristics. Never present an unsupported strategy as proven optimal.
 - Keep live practice visually comparable to a commercial poker client: table and actions first, compact situation-specific coaching second. Lead the live coach with one poker-native suggested action and a short plain-English reason; label tentative preferences honestly. Keep methodology, setup and advanced diagnostics behind optional disclosures; keep material uncertainty and errors visible.
 - Keep the poker engine and strategy models separate from presentation where practical. Favor responsive, intuitive interfaces and maintainable architecture without premature abstraction.
 - Use GitHub for source and lightweight automated checks, and retain Cloudflare Pages as the existing hosting platform. Avoid unnecessary infrastructure.

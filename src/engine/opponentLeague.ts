@@ -3,7 +3,8 @@ import {PREFLOP_POLICY_VERSION} from './preflopPolicy.ts'
 import {botMoveForHand,type BotMove,type BotProfile,type BotOverrides} from './bots.ts'
 import {beginHand,actHand} from './manualHand.ts'
 import {seededRandom} from './partialEquity.ts'
-import {hudStats,type HudRow} from './hudStats.ts'
+import {archivedHudHand,measureHud,mergeHud,HUD_VERSION,type HudRow} from './hudStats.ts'
+import {auditDecision} from './profileAudit.ts'
 import {preflopHolding} from './preflopPolicy.ts'
 import {postflopHolding} from './postflopHolding.ts'
 import {position,type Scenario} from './scenario.ts'
@@ -53,7 +54,7 @@ export function playLeagueHand(c:LeagueConfig,lineup:readonly BotProfile[],i:num
 export function runLeagueMatch(c:LeagueConfig,focal:BotProfile,opponents:readonly BotProfile[]){
  verify(c)
  if(opponents.length!==c.tableSize-1)throw Error('Supply one policy per opposing seat')
- const byPosition:Record<string,Moments>={},byStart:Record<string,Moments>={},byExit:Record<string,Moments>={},decisions:HudRow={},hud:HudRow={},returns:number[]=[]
+ const byPosition:Record<string,Moments>={},byStart:Record<string,Moments>={},byExit:Record<string,Moments>={},decisions:HudRow={},hud:HudRow={},hudByPosition:Record<string,HudRow>={},contextual:Record<string,HudRow>={},returns:number[]=[]
  let totalRakeBB=0,largeLosses=0,largeWins=0
  for(let i=0;i<c.hands;i++){
   const focalIndex=i%c.tableSize,focus=focalIndex+1,dealIndex=Math.floor(i/c.tableSize)
@@ -66,7 +67,9 @@ export function runLeagueMatch(c:LeagueConfig,focal:BotProfile,opponents:readonl
   const own=history.filter(m=>m.id===focus),fold=own.find(m=>m.action==='fold')
   add(byPosition[position(hand.scenario,focus)]??=moments(),x);add(byStart[tier]??=moments(),x)
   add(byExit[fold?fold.street+' fold':hand.betting.players.filter(p=>!p.folded).length===1?'Uncontested win':'Showdown']??=moments(),x)
-  for(const [key,c] of Object.entries(hudStats([archived])[focus]??{})){const agg=hud[key]??={hits:0,opportunities:0};agg.hits+=c.hits;agg.opportunities+=c.opportunities}
+  const ledger=archivedHudHand(archived),measured=measureHud(ledger)[focus],pos=position(hand.scenario,focus)
+  mergeHud(hud,measured);mergeHud(hudByPosition[pos]??={},measured)
+  for(let j=0;j<ledger.decisions.length;j++)if(ledger.decisions[j].id===focus)auditDecision(contextual,ledger.decisions[j],hole,history[j].board??[],pos)
   for(const m of own){
    const ctx=m.observation!.context,aggressive=m.action==='raise'||m.action==='bet'
    if(m.street==='Preflop'&&ctx.canAggress&&ctx.preflopTier==='Unraised'){
@@ -85,7 +88,7 @@ export function runLeagueMatch(c:LeagueConfig,focal:BotProfile,opponents:readonl
   }
  }
  const split=(m:Record<string,Moments>)=>Object.fromEntries(Object.entries(m).map(([k,v])=>[k,{hands:v.n,netBB:v.sum,bbPer100:v.sum*100/v.n}]))
- return {config:c,policyVersions:{regular:REG_POLICY_VERSION,preflop:PREFLOP_POLICY_VERSION},focalProfile:focal,opponentProfiles:[...opponents],...clusteredLeagueSummary(returns,c.tableSize),largeLosses,largeWins,totalRakeBB,hud,decisions,byPosition:split(byPosition),byStartingHand:split(byStart),byExit:split(byExit),returns}
+ return {config:c,policyVersions:{regular:REG_POLICY_VERSION,preflop:PREFLOP_POLICY_VERSION},focalProfile:focal,opponentProfiles:[...opponents],...clusteredLeagueSummary(returns,c.tableSize),largeLosses,largeWins,totalRakeBB,hudVersion:HUD_VERSION,hud,hudByPosition,contextual,decisions,byPosition:split(byPosition),byStartingHand:split(byStart),byExit:split(byExit),returns}
 }
 /** Each deal is replayed with the focal profile in every seat. These are
  * dependent observations. Cluster standard errors by the distinct deal. */

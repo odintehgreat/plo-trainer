@@ -1,6 +1,6 @@
 import type {ImportedHand,ImportedMove} from './handHistory.ts'
 import {botProfiles,type BotProfile,type BotStyle} from './bots.ts'
-import type {Count} from './hudStats.ts'
+import {importedHudHand,measureHud,mergeHud,type Count} from './hudStats.ts'
 export interface ImportedProfile {alias:string;tableSize:number;counts:Record<string,Count>;situations:Record<string,Record<string,Count>>;position:Record<string,Record<string,Count>>;archetype:BotStyle|null}
 const add=(row:Record<string,Count>,key:string,hit:boolean)=>{const c=row[key]??={hits:0,opportunities:0};c.opportunities++;c.hits+=Number(hit)}
 const aggression=(m:ImportedMove)=>m.action==='raise'||m.action==='bet'
@@ -18,31 +18,13 @@ export function inferImportedArchetype(tableSize:number,counts:Record<string,Cou
 }
 export function importedProfiles(hands:ImportedHand[]){
  const map=new Map<string,ImportedProfile>()
- for(const h of hands)for(const p of h.players){
+ for(const h of hands){
+  const measured=measureHud(importedHudHand(h))
+  for(const p of h.players){
   const tableSize=h.players.length,key=p.alias+':'+tableSize
   if(!map.has(key))map.set(key,{alias:p.alias,tableSize,counts:{},situations:{},position:{},archetype:null})
-  const r=map.get(key)!,pre=h.moves.filter(m=>m.street==='Preflop'),own=pre.filter(m=>m.seat===p.seat)
-  const vpip=own.some(m=>aggression(m)||m.action==='call'&&m.amount>0),pfr=own.some(aggression)
-  const pos=r.position[p.position]??={}
-  for(const row of [r.counts,pos]){add(row,'VPIP',vpip);add(row,'PFR',pfr)}
-  let raises=0,limped=false,rfi=false,three=false
-  for(const m of pre){
-   if(m.seat===p.seat&&m.canRaise){
-    if(!raises&&!limped&&!rfi){add(r.counts,'RFI',aggression(m));add(pos,'RFI',aggression(m));rfi=true}
-    if(raises===1&&!three){add(r.counts,'3-bet',aggression(m));add(pos,'3-bet',aggression(m));three=true}
-   }
-   if(aggression(m))raises++;if(!raises&&m.action==='call')limped=true
-  }
-  const initiative=pre.filter(aggression).at(-1)?.seat,flop=h.moves.filter(m=>m.street==='Flop')
-  const firstBet=flop.findIndex(aggression),cb=flop.findIndex((m,i)=>m.seat===initiative&&m.canRaise&&(m.action==='check'||m.action==='bet')&&(firstBet<0||i<=firstBet))
-  if(cb>=0){
-   if(initiative===p.seat)add(r.counts,'Flop c-bet',flop[cb].action==='bet')
-   if(flop[cb].action==='bet'){
-    const tail=flop.slice(cb+1),raise=tail.findIndex(aggression)
-    const response=tail.find((m,i)=>m.seat===p.seat&&p.seat!==initiative&&(raise<0||i<=raise)&&m.call>0)
-    if(response)add(r.counts,'Flop fold to c-bet',response.action==='fold')
-   }
-  }
+  const r=map.get(key)!,pos=r.position[p.position]??={}
+  mergeHud(r.counts,measured[p.seat]);mergeHud(pos,measured[p.seat])
   // Count public decision opportunities rather than total hands; separate
   // price/crowd, street and position. No unseen cards inferred.
   for(const m of h.moves.filter(m=>m.seat===p.seat)){
@@ -51,6 +33,7 @@ export function importedProfiles(hands:ImportedHand[]){
    const bucket=r.situations[key]??={}
    for(const a of ['fold','call','check','raise'] as const)add(bucket,a,a==='raise'?aggression(m):m.action===a)
   }
+ }
  }
  const out=[...map.values()]
  for(const r of out)r.archetype=inferImportedArchetype(r.tableSize,r.counts)
